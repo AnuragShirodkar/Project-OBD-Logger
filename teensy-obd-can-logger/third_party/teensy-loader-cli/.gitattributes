@@ -1,0 +1,4 @@
+# Preserve upstream bytes, including their existing whitespace.
+source/** -text whitespace=-trailing-space,-space-before-tab,-blank-at-eof
+LICENSES/** -text whitespace=-trailing-space,-space-before-tab,-blank-at-eof
+bin/*.exe binary

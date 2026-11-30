@@ -161,6 +161,15 @@ recovery needs a separate validated workflow because normal identity/preparation
 be unavailable. Interrupted programming does not guarantee the old firmware survives.
 This package does not add dual-image storage, automatic rollback or an SD bootloader.
 
+## Bundled programming dependency
+
+The separate [CLI redistribution decision](teensy-loader-redistribution.md) covers
+the pinned standalone loader. The software handoff includes its Windows executable,
+matching source, GPLv3 licence, toolchain notices and build instructions under
+`third_party/teensy-loader-cli` relative to the project/handoff root. Ship those
+materials with the app dependency; they are not part of a customer `.skfw` file.
+Do not infer permission to bundle the graphical loader or other PJRC software.
+
 ## App messages and test cases
 
 Use clear messages: "Invalid update file", "Update signature not trusted",
