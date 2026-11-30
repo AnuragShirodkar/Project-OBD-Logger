@@ -1,0 +1,24 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "title": "SkiDrive protocol 1 reply JSON after @UPDATE prefix",
+  "type": "object", "additionalProperties": true,
+  "required": ["protocol", "product", "display_name", "device_type", "id", "firmware", "hardware", "operating_mode", "state", "sd_mounted", "oled_ready", "logging_fault", "sd_failures", "log_drops", "capture_drops", "can_esr1", "stop_reason", "flash_enabled"],
+  "properties": {
+    "protocol": {"type": "integer", "const": 1},
+    "product": {"const": "SkiDrive"},
+    "display_name": {"type": "string", "minLength": 1},
+    "device_type": {"const": "OBD_LOGGER"},
+    "id": {"type": "string", "pattern": "^OBD_[0-9]+$"},
+    "firmware": {"type": "string", "minLength": 1},
+    "hardware": {"type": "string", "pattern": "^[A-Za-z0-9_.-]{1,32}$"},
+    "operating_mode": {"enum": ["obd", "can", "unknown"]},
+    "state": {"enum": ["not_prepared", "preparing", "ready", "failed"]},
+    "sd_mounted": {"type": "boolean"}, "oled_ready": {"type": "boolean"},
+    "logging_fault": {"type": "boolean"},
+    "sd_failures": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "log_drops": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "capture_drops": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "can_esr1": {"type": "integer", "minimum": 0, "maximum": 4294967295},
+    "stop_reason": {"type": "string"}, "flash_enabled": {"const": false}
+  }
+}

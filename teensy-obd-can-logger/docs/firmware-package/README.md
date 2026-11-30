@@ -1,6 +1,7 @@
 # SkiDrive normal-Teensy firmware package handoff
 
-Status: integration template, package format version 1. No logger firmware changed or flashed.
+Status: package format version1; prototype identity implemented in build
+`1.2.0-dev10-usb-handoff`. This is not a signed customer release.
 This is a Windows-team implementation contract, not a completed customer updater.
 
 ## What to give the software team
@@ -81,9 +82,12 @@ For normal Teensy, package signing protects the official app's update path. It
 does not prevent someone bypassing the app and programming a different HEX.
 It does not encrypt the firmware or conceal the Teensy platform.
 
-1. Assign an actual hardware revision and implement that same value in device_info.
-   Current local firmware reports `hardware: "unassigned"`; customer installation
-   must remain blocked until this compatibility identity is implemented and tested.
+1. Match provisioned hardware to device_info. The user-assigned current prototype
+   revision is **SKIDRIVE_T41_PROTO_A**, centrally defined in ProductIdentity.h
+   from dev10. Production PCBs need their own revision. Devices still reporting
+   `unassigned` remain blocked until a separate trusted provisioning/recovery step
+   installs and verifies the assigned identity. Source changes do not update an
+   already-flashed device. Do not relabel a new PCB to fit this prototype profile.
 2. Compile the approved source using the approved Teensy core, USB type and libraries.
    Export the `.hex`. Record source commit, tool versions and bench results in the
    internal release record. The package filename is not proof of build provenance.
@@ -150,7 +154,8 @@ actual flash automatically when its result is uncertain. Cancel is safe before
 programming; once writing starts, tell the user to keep USB connected and wait.
 Do not claim percentage progress unless the uploader exposes a reliable measure.
 
-Existing protocol examples and limitations are in `../firmware-update-usb.md`.
+Exact [USB protocol](firmware-update-usb.md), [reply schema](usb-update-reply.schema.json)
+and formatter-generated examples are included inside this handoff folder.
 The recovery button enters programming mode when application firmware is unresponsive;
 recovery needs a separate validated workflow because normal identity/preparation may
 be unavailable. Interrupted programming does not guarantee the old firmware survives.

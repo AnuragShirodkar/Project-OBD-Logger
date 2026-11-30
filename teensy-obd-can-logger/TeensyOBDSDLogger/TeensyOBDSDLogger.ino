@@ -18,7 +18,8 @@
 #include "Readiness.h"
 #include "StoragePaths.h"
 #include "CanRecording.h"
-constexpr char FIRMWARE_VERSION[]="1.2.0-dev9-oled-gaps";
+#include "UsbUpdateProtocol.h"
+constexpr char FIRMWARE_VERSION[]="1.2.0-dev10-usb-handoff";
 automatic::Mode4Feedback mode4Feedback;
 Adafruit_SSD1306 oled(128,32,&Wire,-1);
 bool oledReady=false;
@@ -422,9 +423,11 @@ bool openLogSegment(){
 void updateStatus(){
   char reply[768];
   const char *state=finished?(completedClean?"ready":"failed"):closing?"preparing":"not_prepared";
-  snprintf(reply,sizeof reply,"@UPDATE {\"protocol\":1,\"product\":\"SkiDrive\",\"display_name\":\"" SKIDRIVE_PRODUCT_LABEL "\",\"device_type\":\"OBD_LOGGER\",\"id\":\"%s\",\"firmware\":\"%s\",\"hardware\":\"unassigned\",\"operating_mode\":\"%s\",\"state\":\"%s\",\"sd_mounted\":%s,\"oled_ready\":%s,\"logging_fault\":%s,\"sd_failures\":%lu,\"log_drops\":%lu,\"capture_drops\":%lu,\"can_esr1\":%lu,\"stop_reason\":\"%s\",\"flash_enabled\":false}\n",
-    loggerName,FIRMWARE_VERSION,modeKnown?automatic::modeName(config.mode):"unknown",state,sdMounted?"true":"false",oledReady?"true":"false",loggingFault?"true":"false",(unsigned long)sdFailures,(unsigned long)logDrops,(unsigned long)captureDrops,(unsigned long)(canStarted?FLEXCANb_ESR1(CAN1):0),lastStopReason);
-  queueConsole(reply);
+  const automatic::UsbUpdateSnapshot snapshot={loggerName,FIRMWARE_VERSION,
+    modeKnown?automatic::modeName(config.mode):"unknown",state,sdMounted,oledReady,
+    loggingFault,sdFailures,logDrops,captureDrops,canStarted?FLEXCANb_ESR1(CAN1):0,lastStopReason};
+  if(automatic::formatUsbUpdateReply(reply,sizeof reply,snapshot))queueConsole(reply);
+  else queueConsole("UPDATE_REPLY_FORMAT_ERROR\n");
 }
 void pollStop(){
   if(configGood&&!canMode()){

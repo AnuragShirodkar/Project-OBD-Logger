@@ -1,6 +1,9 @@
 # SkiDrive OBD and CAN mode - Windows integration
 
-Current build: `1.2.0-dev9-oled-gaps` (equal gaps between OLED badges).
+Current build: `1.2.0-dev10-usb-handoff`, reporting the user-assigned prototype
+hardware revision **SKIDRIVE_T41_PROTO_A**. The exact
+[USB update contract](firmware-package/firmware-update-usb.md) is included inside
+the software-team package folder. This build retains dev9's OLED spacing.
 See [current OLED layout](oled-dev8.md) and the previous
 [OLED installation notes](oled-dev7.md). Dev6 Windows name, API display name and OBD log
 header were verified; see [dev6 installation check](test-reports/2026-11-27-dev6-skidrive-installation.md).

@@ -6,6 +6,10 @@ $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
   New-Item -ItemType Directory -Force build | Out-Null
+  & g++ -std=c++11 -Wall -Wextra -Werror "-I$ArduinoJson" tests/test_usb_update_protocol.cpp -o build/test_usb_update_protocol.exe
+  if ($LASTEXITCODE) { throw 'USB protocol compilation failed' }
+  & ./build/test_usb_update_protocol.exe build/usb-update-replies.jsonl
+  if ($LASTEXITCODE) { throw 'USB protocol tests failed' }
   & g++ -std=c++11 -Wall -Wextra -Werror tests/test_can_recording.cpp -o build/test_can_recording.exe
   if ($LASTEXITCODE) { throw 'CAN recording compilation failed' }
   & ./build/test_can_recording.exe build/can-mode-fixture.asc
