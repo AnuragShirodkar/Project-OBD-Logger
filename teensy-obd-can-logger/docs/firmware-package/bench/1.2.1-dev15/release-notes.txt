@@ -1,0 +1,10 @@
+BENCH TEST ONLY - not a production/customer release.
+Firmware version: 1.2.1-dev15. Compact OLED badge: V1.2.1.
+Only the full and compact version strings changed from dev14; no functional or UI-layout changes.
+The OLED still alternates version and SD usage every two seconds.
+Same hardware target, SkiDrive identity, SD config/data, CAN and USB-only preparation behaviour.
+Same test key: skidrive-bench-20261130; normal Teensy 4.1 / SKIDRIVE_T41_PROTO_A.
+Install using the test app with the independently trusted public key and normal ready checks.
+Keep stable USB-only power, CAN disconnected, and finish MTP transfers before preparation.
+After restart verify the same selected device ID/hardware and exact firmware 1.2.1-dev15.
+Not flashed directly; Windows-app installation and OLED visual confirmation are pending.

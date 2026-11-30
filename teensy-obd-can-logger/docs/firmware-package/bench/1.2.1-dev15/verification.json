@@ -1,0 +1,36 @@
+{
+  "firmware": "1.2.1-dev15",
+  "oled_badge": "V1.2.1",
+  "source_commit": "2de3b312f6ee3c123a72db9a6da5c5271048ba9a",
+  "baseline_version": "1.2.0-dev14",
+  "package": "SkiDrive_1.2.1-dev15_BENCH_TEST.skfw",
+  "package_sha256": "15dfc58b2516e5f36d06e2d2d5cc26103020cbb8c2d86f912d146d4643726b67",
+  "hex_sha256": "94087d0556ce6c1515ef62502d3658a8bc5eb74a5d7f28aa94a0293bbd89b9a4",
+  "hex_text_bytes": 576154,
+  "hex_programmed_data_bytes": 204800,
+  "only_full_and_oled_version_strings_changed": true,
+  "programmed_byte_changes": [
+    {
+      "address": "0x6002bb1d",
+      "old_byte": 48,
+      "new_byte": 49
+    },
+    {
+      "address": "0x6002cb70",
+      "old_byte": 48,
+      "new_byte": 49
+    },
+    {
+      "address": "0x6002cb76",
+      "old_byte": 52,
+      "new_byte": 53
+    }
+  ],
+  "same_test_public_key": true,
+  "signature_verified": true,
+  "manifest_schema_valid": true,
+  "unknown_key_rejected": true,
+  "altered_firmware_rejected": true,
+  "device_installation": "NOT PERFORMED; left for user software update test",
+  "private_key_shared": false
+}
