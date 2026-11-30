@@ -1,0 +1,10 @@
+BENCH TEST ONLY - not a customer/production release.
+Firmware: 1.2.0-dev14; target SKIDRIVE_T41_PROTO_A; normal Teensy 4.1.
+Version-only upgrade from dev13. No functional, UI, CAN, SD or configuration changes.
+The programmed image differs from dev13 only in one ASCII byte: dev13 to dev14.
+Full USB/log firmware version becomes 1.2.0-dev14. Compact OLED badge remains V1.2.0.
+Existing SkiDrive numeric serial, hardware profile, USB-only update preparation and SD data remain unchanged.
+Same bench signing key: skidrive-bench-20261130. Provision public key only in the test app.
+Require stable USB-only power, CAN disconnected, completed MTP transfers and state ready.
+After upload verify same selected ID, approved hardware and exact version 1.2.0-dev14.
+Not flashed directly: the app upgrade and post-restart verification are pending.
