@@ -1,7 +1,9 @@
 # SkiDrive OBD/CAN Logger
 
-The [33-page code-flowchart atlas](docs/flowcharts/dev9/README.md) maps the dev9
-runtime, with an editable Canva design, PDF and source-to-chart references.
+The [41-page code-flowchart atlas](docs/flowcharts/dev15/README.md) maps the dev15
+OBD/CAN runtime and external update workflows, with a new editable Canva design,
+PDF and source-to-chart references. The [33-page dev9 atlas](docs/flowcharts/dev9/README.md)
+is preserved as the earlier snapshot.
 
 ## Separate OBD/CAN project
 

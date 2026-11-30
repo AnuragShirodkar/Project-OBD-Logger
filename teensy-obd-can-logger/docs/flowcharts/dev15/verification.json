@@ -1,0 +1,13 @@
+{
+  "firmware": "1.2.1-dev15",
+  "source_commit": "0b61feb",
+  "flowchart_pages": 41,
+  "source_files_verified": 24,
+  "titles_nodes_notes_checked": 720,
+  "pdf_missing_items": 0,
+  "pptx_missing_items": 0,
+  "pptx_flattened_pictures": 0,
+  "canva_items_checked": 720,
+  "canva_missing_items": 0,
+  "scope": "Runtime module/control-flow coverage; not machine-instruction coverage or independent driver verification."
+}

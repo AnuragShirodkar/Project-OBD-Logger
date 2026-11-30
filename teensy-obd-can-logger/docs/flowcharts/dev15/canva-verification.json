@@ -1,0 +1,24 @@
+{
+  "design_id": "DAHcarhOYIQ",
+  "title": "SkiDrive OBD-CAN Complete Code Flowcharts - dev15 - 30 Nov 2026",
+  "edit_url": "https://www.canva.com/d/f5TcRwtyphZOKtf",
+  "page_count": 41,
+  "inspected_page": 37,
+  "inspected_page_is_editable": true,
+  "observed_element_types": {
+    "fixed": 1,
+    "solid": 68,
+    "text": 16,
+    "line": 1,
+    "shape": 40
+  },
+  "inspection_transaction_cancelled_without_changes": true,
+  "preview_pages_reviewed": [
+    25,
+    35,
+    37,
+    39
+  ],
+  "all_titles_nodes_notes_verified": 720,
+  "claim_boundary": "Text checked across all pages; native element editability spot-checked on page 37. Canva edits do not automatically change repository files."
+}
