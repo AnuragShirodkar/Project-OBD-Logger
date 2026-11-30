@@ -15,6 +15,7 @@ customer firmware update and must not be passed to the programming tool.
 
 Start with these files:
 
+- [Simple PDF acceptance rules and test credentials](output/pdf/SkiDrive_Firmware_Update_Rules.pdf)
 - [Exact device_info / update_status protocol](docs/firmware-package/firmware-update-usb.md)
 - [Wire reply schema](docs/firmware-package/usb-update-reply.schema.json)
 - [Four wire examples](docs/firmware-package/examples/usb-update-replies.jsonl)
@@ -67,11 +68,12 @@ def main():
             # Only the deliberate .skfw update containers belong inside it.
             if path.is_file() and path.name != '.gitattributes' and path.suffix.lower() != '.zip':
                 files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
-    for name in ['package_tool.py', 'test_package_tool.py', 'build_software_handoff.py']:
+    for name in ['package_tool.py', 'test_package_tool.py', 'build_software_handoff.py', 'create_update_rules_pdf.py']:
         key = 'tools/firmware-package/' + name
         files[key] = (ROOT / key).read_bytes()
     for key in ['docs/test-reports/2026-11-30-dev13-usb-only-update.md',
-                'docs/usb-only-update-dev13.md', 'docs/oled-dev12.md']:
+                'docs/usb-only-update-dev13.md', 'docs/oled-dev12.md',
+                'output/pdf/SkiDrive_Firmware_Update_Rules.pdf']:
         files[key] = (ROOT / key).read_bytes()
 
     # Catch missing local Markdown references, the original handoff problem.
