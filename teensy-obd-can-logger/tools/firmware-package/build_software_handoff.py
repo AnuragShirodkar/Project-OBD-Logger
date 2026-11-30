@@ -22,6 +22,7 @@ Start with these files:
 - [Approved prototype hardware](docs/firmware-package/prototype-hardware.md)
 - [Standalone CLI, source and licence instructions](third_party/teensy-loader-cli/README.md)
 - [Actual USB installation and ID migration verification](docs/test-reports/2026-11-30-dev11-skidrive-id.md)
+- [Real dev12 test-key package and app setup](docs/firmware-package/bench/1.2.0-dev12/README.md)
 
 The current prototype reports SKIDRIVE_T41_PROTO_A on firmware
 1.2.0-dev11. Its hardware-derived numeric serial stays unchanged after updating; dev11 renames the ID prefix to SkiDrive_.
@@ -30,6 +31,11 @@ Production hardware must have its own approved compatibility profile.
 The .skfw inside docs/firmware-package/template/ is deliberately non-installable. It is for testing
 the app's import and rejection path only. No approved customer release or private
 signing key is included. Generate and sign a real firmware package separately.
+
+The separate bench/1.2.0-dev12 directory contains a real dev12 firmware package
+signed with a test-only key. Its public key must be deliberately provisioned in
+the test app. This candidate is not a production/customer release and has not
+been installed through the Windows app yet. Never trust its test key in production.
 
 The CLI is a separate GPLv3 component: distribute its matching source, build
 instructions and notices with the app dependency. Review the actual app integration

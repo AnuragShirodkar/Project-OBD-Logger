@@ -1,0 +1,17 @@
+{
+  "firmware": "1.2.0-dev12",
+  "source_commit": "a9e7c32",
+  "package": "SkiDrive_1.2.0-dev12_BENCH_TEST.skfw",
+  "package_sha256": "ce0585c3c64c529f633379291f8f1ca77bd1db802cc3f415aa4fb46a21c247a3",
+  "hex_sha256": "d548e945e0ad4ef53a337602ad2cb665ac3ce15462ac54699cca60af8ea43ec0",
+  "hex_text_bytes": 576154,
+  "hex_programmed_data_bytes": 204800,
+  "signature_verified": true,
+  "unknown_key_rejected": true,
+  "changed_firmware_rejected": true,
+  "manifest_schema_valid": true,
+  "device_installation": "NOT PERFORMED; left on dev11 for app integration test",
+  "oled_visual_check": "PENDING after app installation",
+  "private_key_in_package": false,
+  "private_key_in_repository": false
+}

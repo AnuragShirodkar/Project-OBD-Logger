@@ -1,0 +1,8 @@
+BENCH TEST ONLY - not a production/customer release.
+Firmware: 1.2.0-dev12; hardware: SKIDRIVE_T41_PROTO_A; normal Teensy 4.1.
+Right OLED badge: V1.2.0 for 2 seconds, then SD usage for 2 seconds, repeating.
+Full build version remains in USB replies and log headers.
+Device ID remains SkiDrive_<existing numeric serial>. No SD config changes.
+Use only with the bench public key provisioned independently in a test app.
+Require USB-only, CAN disconnected, no active MTP transfers, and ready preparation.
+This candidate is compiled and host-tested; app installation and visual hardware validation are pending.

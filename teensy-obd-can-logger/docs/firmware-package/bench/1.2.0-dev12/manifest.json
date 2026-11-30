@@ -1,0 +1,28 @@
+{
+  "format": "skidrive-firmware-package",
+  "format_version": 1,
+  "package_kind": "release",
+  "product": "SkiDrive",
+  "device_type": "OBD_LOGGER",
+  "firmware_version": "1.2.0-dev12",
+  "target": {
+    "board": "teensy41-standard",
+    "mcu": "IMXRT1062",
+    "hardware_revisions": [
+      "SKIDRIVE_T41_PROTO_A"
+    ],
+    "usb_update_protocol": 1
+  },
+  "payload": {
+    "file": "firmware.hex",
+    "format": "intel-hex",
+    "size_bytes": 576154,
+    "sha256": "d548e945e0ad4ef53a337602ad2cb665ac3ce15462ac54699cca60af8ea43ec0"
+  },
+  "release_notes": "release-notes.txt",
+  "signing": {
+    "algorithm": "Ed25519",
+    "key_id": "skidrive-bench-20261130",
+    "file": "signature.ed25519"
+  }
+}

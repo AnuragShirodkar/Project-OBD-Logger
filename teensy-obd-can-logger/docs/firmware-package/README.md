@@ -5,6 +5,10 @@ Status: package format version1; prototype identity implemented in build
 test-key bench installation; it is not yet installed or a production release.
 This is a Windows-team implementation contract, not a completed customer updater.
 
+For the actual OLED candidate, use the [dev12 bench package and test-key instructions](bench/1.2.0-dev12/README.md).
+It is distinct from the non-installable integration template below. The test app
+must trust the supplied public key independently; no readiness/signature bypass is added.
+
 ## What to give the software team
 
 Import `template/SkiDrive_0.0.0-integration_TEMPLATE_DO_NOT_FLASH.skfw` into the app.

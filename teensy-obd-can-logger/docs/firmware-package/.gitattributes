@@ -1,3 +1,7 @@
 # Payload hashes bind exact bytes, including line endings. Preserve sample files.
 template/* -text
 examples/*.jsonl -text
+bench/**/*.skfw binary
+bench/**/*.bin binary
+bench/**/manifest.json -text
+bench/**/release-notes.txt -text
