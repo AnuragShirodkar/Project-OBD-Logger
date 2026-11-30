@@ -1,0 +1,106 @@
+SKIDRIVE DEV12 BENCH UPDATE - SOFTWARE TEAM CONFIRMATION
+Readback date: 30 November 2026, approximately 15:50 IST.
+USB-only connection; CAN disconnected and app closed, as confirmed by the user.
+No firmware, SD config or logger state was changed by these read-only queries.
+
+1. TEST KEY
+Key ID: skidrive-bench-20261130
+Algorithm: Ed25519
+Public-key SHA-256:
+202dbe4c41cc66f89111ab6e12ef914e598e0177152ea6308a2402576302cb61
+
+This matches the locally generated public key approved for bench use by the
+project owner in this chat. It is a TEST-ONLY key, not a production trust anchor.
+The project owner should confirm this fingerprint and the hardware/provisioning
+record through the company's trusted team channel before the software team adds
+it to the test app trust store. This file is not an independent identity attestation.
+
+Public-key file: test-signing-public-key.bin (32 raw bytes, not PEM).
+Public-key hex:
+efffff26688e3ed6ffa4e7483d58334967c4e1ca20536a7a372d8f9086c21346
+Public-key base64:
+7///JmiOPtb/pOdIPVgzSWfE4cogU2p6Ny2PkIbCE0Y=
+No private signing key is included or needed by the updater.
+
+2. LIVE USB REPLIES
+Command: device_info
+@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev11","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"obd","state":"failed","sd_mounted":true,"oled_ready":true,"logging_fault":true,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":262800,"stop_reason":"TX pending at transaction end; stopped without resetting RX","flash_enabled":false}
+
+Command: update_status
+@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev11","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"obd","state":"failed","sd_mounted":true,"oled_ready":true,"logging_fault":true,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":262800,"stop_reason":"TX pending at transaction end; stopped without resetting RX","flash_enabled":false}
+
+Public/API ID: SkiDrive_1757338.
+Windows USB/MTP display name: SkiDrive_1757338 (currently the same text).
+Product display_name field: SkiDrive OBD/CAN Logger.
+Permanent hardware-derived numeric serial: 1757338.
+Firmware before dev11 used OBD_1757338; dev11 intentionally renamed the prefix.
+Future updates must preserve SkiDrive_1757338. COM8 is a current port assignment,
+not identity. device_type OBD_LOGGER is a legacy compatibility token, not the UI ID.
+
+3. UNIT HARDWARE / PROVISIONING
+Specific unit: numeric serial 1757338, public ID SkiDrive_1757338.
+Board: standard Teensy 4.1. MCU: IMXRT1062.
+Security configuration: normal/non-lockable prototype, not an approved locked/EHEX path.
+Hardware profile: SKIDRIVE_T41_PROTO_A, assigned by the project owner on 2026-11-30.
+USB update protocol: 1.
+The unit has been programmed with ordinary HEX and its declared hardware field
+has been verified over USB. The board/security assignment comes from the known
+prototype/project-owner record; the USB hardware string does not electronically
+authenticate the PCB or independently detect its security configuration. Obtain
+owner confirmation through the trusted team channel as requested. This profile
+does not approve a different production PCB or locked board.
+
+4. DEV12 BENCH CANDIDATE
+Package: SkiDrive_1.2.0-dev12_BENCH_TEST.skfw.
+Expected exact firmware string after restart: 1.2.0-dev12.
+Expected ID after restart: SkiDrive_1757338.
+Expected hardware after restart: SKIDRIVE_T41_PROTO_A.
+The owner requested creation of this candidate and its test-only signing key for
+this prototype's app integration test. Bench-test scope only; no customer release,
+production approval or completed app installation is claimed.
+
+5. PREPARATION TO REACH READY
+The LIVE replies above are FAILED, not ready. SD failure/log-drop/capture-drop
+counters are zero; stop_reason identifies the pending-TX/no-ECU bench condition.
+Do not clear the fault or bypass prepare_update to make a normal install pass.
+
+For a clean USB-only app bench test:
+- Back up the existing /CONFIG/config.json. Use a valid version-2 CAN-mode config
+  from this project's config.can.example.json, saved as /CONFIG/config.json.
+  The root-level legacy config must not be mistaken for the active canonical file.
+- Keep CAN disconnected; restart after copying. In CAN mode, three seconds without
+  traffic should close the log cleanly and expose SD access.
+- Finish MTP transfers, close Serial Monitor, then let the app open the selected
+  port, check identity/compatibility, issue prepare_update and poll update_status.
+- Require state ready, logging_fault false and the safety checks in the protocol.
+  Abort on failed, missing identity, wrong target or timeout. flash_enabled false
+  means no in-application flash writer; it is not the readiness decision.
+- Only after ready: enter HalfKay via the 134-baud core trigger, close serial,
+  run the approved separate CLI with a finite timeout and verified HEX, then verify
+  the SAME ID, hardware and exact dev12 version after restart. Only one target
+  Teensy may be connected for this updater path.
+- Restore the original OBD config after the integration test, when logging is
+  stopped and SD access is available. No SD configuration has been changed here.
+
+6. SERVICE RECOVERY IF PROGRAMMING / VERIFICATION FAILS
+- Keep CAN disconnected and provide stable USB power. Do not claim update success
+  or automatically repeat an uncertain programming operation.
+- If the application returns, read device_info/update_status and record the actual
+  ID/version/fault. A returned USB port or loader exit zero alone proves no success.
+- If the application is unresponsive, briefly press and release the Teensy's
+  physical Program/Recovery button. It is NOT the GPIO40 Mode04/DTC-clear button.
+  Do not hold the button for a factory-restore sequence.
+- HalfKay should appear as VID16C0/PID0478. Keep only the intended target connected.
+  Bootloader discovery alone cannot prove the application's permanent API ID.
+  Identify the known physical unit through the service/provisioning record.
+- Use the separately controlled, operator-authorized service recovery route with
+  an authenticated compatible package/image. Verify package signature/hash/target
+  first; then program its verified HEX with the normal-board CLI and stable USB.
+  The regular app must not silently bypass failed preparation or identity checks.
+- After restart require SkiDrive_1757338, SKIDRIVE_T41_PROTO_A and 1.2.0-dev12.
+  If unverified, report recovery incomplete and escalate to engineering.
+- Automatic old-firmware rollback is NOT provided. Interrupted programming may
+  leave no bootable application. Never promise that old firmware will survive.
+
+App-specific recovery UI has not been inspected or certified in this task.
+The CLI source/licence bundle and the full USB protocol are in the team handoff.

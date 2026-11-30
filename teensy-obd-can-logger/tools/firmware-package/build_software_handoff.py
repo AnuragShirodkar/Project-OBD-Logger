@@ -62,7 +62,9 @@ def main():
     files = {'README.md': INTRO.encode()}
     for directory in ['docs/firmware-package', 'third_party/teensy-loader-cli']:
         for path in sorted((ROOT / directory).rglob('*')):
-            if path.is_file() and path.name != '.gitattributes':
+            # Ad-hoc download/share ZIPs are not source inputs to this handoff.
+            # Only the deliberate .skfw update containers belong inside it.
+            if path.is_file() and path.name != '.gitattributes' and path.suffix.lower() != '.zip':
                 files[path.relative_to(ROOT).as_posix()] = path.read_bytes()
     for name in ['package_tool.py', 'test_package_tool.py', 'build_software_handoff.py']:
         key = 'tools/firmware-package/' + name

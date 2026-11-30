@@ -9,6 +9,12 @@ customer/production release. Actual app installation and OLED inspection are pen
 
 ## Software team: provision the test key first
 
+The [software-team confirmation](software-team-confirmation.txt) includes both
+live USB replies from 30 November 2026, key fingerprint, unit/profile records,
+readiness setup and service recovery instructions. The live OBD/USB-only snapshot
+was failed, not ready. Send the fingerprint and provisioning confirmation through
+the company's trusted channel; this document is not independent authentication.
+
 In the test app's independently maintained trusted-key list, add:
 
 - Algorithm: Ed25519.
