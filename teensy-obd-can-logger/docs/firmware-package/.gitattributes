@@ -5,3 +5,5 @@ bench/**/*.skfw binary
 bench/**/*.bin binary
 bench/**/manifest.json -text
 bench/**/release-notes.txt -text
+bench/**/device_info.txt -text
+bench/**/update_status.txt -text

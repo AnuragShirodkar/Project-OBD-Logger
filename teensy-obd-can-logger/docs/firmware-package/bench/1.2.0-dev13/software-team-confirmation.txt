@@ -1,0 +1,60 @@
+SOFTWARE TEAM - DEV13 USB-ONLY UPDATE CONFIRMATION
+Date: 30 November 2026. Known unit: SkiDrive_1757338.
+
+Known prototype assignment: normal/non-lockable standard Teensy 4.1 / IMXRT1062,
+hardware profile SKIDRIVE_T41_PROTO_A, USB update protocol 1. This comes from the
+project-owner prototype record; a firmware hardware string is not physical
+hardware/security attestation. Confirm this record through the trusted team channel.
+The permanent hardware-derived numeric serial is 1757338. The public API ID and
+Windows display name currently both read SkiDrive_1757338. Product display_name
+is SkiDrive OBD/CAN Logger. Device type OBD_LOGGER remains a compatibility token.
+
+Test-only signing key ID: skidrive-bench-20261130; algorithm Ed25519.
+Public-key SHA-256:
+202dbe4c41cc66f89111ab6e12ef914e598e0177152ea6308a2402576302cb61
+The same owner-approved bench key is used; test-signing-public-key.bin contains
+32 raw public bytes. Confirm the fingerprint independently via the trusted company
+channel. Do not trust it in production. No private signing key is included.
+
+The owner requested the USB-only preparation fix for this prototype. Dev13 was
+installed by the controlled service route after checking the old dev11 closed
+log. Normal preparation was then verified without an ECU, car, simulator, or
+change to the original OBD SD config. This is a development bench candidate,
+not customer release approval or proof of a signed install through the Windows app.
+
+Current firmware: 1.2.0-dev13.
+Current full device_info wire reply:
+@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev13","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"obd","state":"ready","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":528,"stop_reason":"Transmission unconfirmed; stopping CAN and saving log","flash_enabled":false}
+
+Current full update_status wire reply:
+@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev13","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"obd","state":"ready","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":528,"stop_reason":"Transmission unconfirmed; stopping CAN and saving log","flash_enabled":false}
+
+Additional prepare_update and repeated prepare_update also returned ready with
+logging_fault false and zero SD failures/capture drops/log drops. Closed SD log
+20_OBD_1757338.TXT contained CAN_STOPPED (hardware freeze acknowledged),
+TX_UNCONFIRMED and CAPTURE_DRAINED. Unconfirmed communication was not falsely
+reported as a successful ECU response. can_esr1 remains a raw nonzero snapshot;
+readiness is not determined by requiring that register to equal zero.
+
+For future updates: keep CAN disconnected, use stable USB power, complete MTP
+transfers, check identity/target/signature, issue prepare_update, and require ready
+before the HalfKay trigger. Retain bounded USB query retries: latest captures
+needed attempts 2 and 3 (approximately 3.1/6.1 seconds); one single-shot query
+had timed out. Abort if identity/readiness cannot be confirmed. Do not clear real
+recording faults or change to CAN mode to force readiness on dev13.
+
+Expected post-update ID: SkiDrive_1757338; hardware: SKIDRIVE_T41_PROTO_A;
+expected exact target version for the supplied candidate: 1.2.0-dev13.
+This unit already has dev13, so the app may correctly report already up to date.
+A same-version reinstall needs an explicit bench policy; otherwise use a later
+candidate for upgrade testing. Installing dev12 again removes the USB-only fix.
+
+If programming/restart verification fails, do not automatically retry or claim
+success. Keep CAN disconnected and stable USB connected. Use the separately
+operator-authorized service recovery path if the application cannot respond.
+Briefly press/release the physical Teensy Program/Recovery button (not GPIO40
+Mode04; do not hold for factory restore). Confirm the known physical unit via
+its service record; HalfKay VID16C0/PID0478 alone does not prove API identity.
+Authenticate a compatible package/image before CLI programming, then recheck
+same ID, hardware and exact target version after restart. Escalate if unverified.
+No automatic rollback or guarantee of old firmware survival is provided.

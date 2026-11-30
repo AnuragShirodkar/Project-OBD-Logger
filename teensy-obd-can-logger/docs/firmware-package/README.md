@@ -5,6 +5,11 @@ Normal USB-only OBD preparation now reaches ready without an ECU or config-mode
 change. This remains development firmware, not a production/customer release.
 This is a Windows-team implementation contract, not a completed customer updater.
 
+Use the [dev13 bench package and current USB replies](bench/1.2.0-dev13/README.md)
+for the USB-only update path. It uses the existing test-only public key and the
+unchanged package/protocol format. This unit already runs dev13; same-version
+reinstall policy and end-to-end app installation remain app-team test decisions.
+
 The [historical dev12 bench package](bench/1.2.0-dev12/README.md) predates this fix;
 installing it restores its older behaviour. Use a compatible candidate containing
 dev13 or later for this USB-only path. The test app must trust the public key

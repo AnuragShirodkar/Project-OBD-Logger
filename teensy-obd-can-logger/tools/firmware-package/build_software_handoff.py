@@ -21,21 +21,22 @@ Start with these files:
 - [Firmware package and app checks](docs/firmware-package/README.md)
 - [Approved prototype hardware](docs/firmware-package/prototype-hardware.md)
 - [Standalone CLI, source and licence instructions](third_party/teensy-loader-cli/README.md)
-- [Actual USB installation and ID migration verification](docs/test-reports/2026-11-30-dev11-skidrive-id.md)
-- [Real dev12 test-key package and app setup](docs/firmware-package/bench/1.2.0-dev12/README.md)
+- [USB-only OBD update verification](docs/test-reports/2026-11-30-dev13-usb-only-update.md)
+- [Real dev13 test-key package and app setup](docs/firmware-package/bench/1.2.0-dev13/README.md)
 
 The current prototype reports SKIDRIVE_T41_PROTO_A on firmware
-1.2.0-dev11. Its hardware-derived numeric serial stays unchanged after updating; dev11 renames the ID prefix to SkiDrive_.
+1.2.0-dev13. Its hardware-derived numeric serial stays unchanged after updating; dev11 renames the ID prefix to SkiDrive_.
 Production hardware must have its own approved compatibility profile.
 
 The .skfw inside docs/firmware-package/template/ is deliberately non-installable. It is for testing
 the app's import and rejection path only. No approved customer release or private
 signing key is included. Generate and sign a real firmware package separately.
 
-The separate bench/1.2.0-dev12 directory contains a real dev12 firmware package
+The separate bench/1.2.0-dev13 directory contains a real dev13 firmware package
 signed with a test-only key. Its public key must be deliberately provisioned in
 the test app. This candidate is not a production/customer release and has not
-been installed through the Windows app yet. Never trust its test key in production.
+been installed through the Windows app yet. Service installation and USB-only
+preparation were verified on the prototype. Never trust its test key in production.
 
 The CLI is a separate GPLv3 component: distribute its matching source, build
 instructions and notices with the app dependency. Review the actual app integration
@@ -69,8 +70,9 @@ def main():
     for name in ['package_tool.py', 'test_package_tool.py', 'build_software_handoff.py']:
         key = 'tools/firmware-package/' + name
         files[key] = (ROOT / key).read_bytes()
-    key = 'docs/test-reports/2026-11-30-dev11-skidrive-id.md'
-    files[key] = (ROOT / key).read_bytes()
+    for key in ['docs/test-reports/2026-11-30-dev13-usb-only-update.md',
+                'docs/usb-only-update-dev13.md', 'docs/oled-dev12.md']:
+        files[key] = (ROOT / key).read_bytes()
 
     # Catch missing local Markdown references, the original handoff problem.
     for name, data in files.items():

@@ -1,0 +1,17 @@
+{
+  "firmware": "1.2.0-dev13",
+  "source_commit": "0a9886e",
+  "package": "SkiDrive_1.2.0-dev13_BENCH_TEST.skfw",
+  "package_sha256": "3aacf56d9b45582520e16efa22a7e8afe33c1c1e27a7dbaf8ad75eae21507a13",
+  "hex_sha256": "a884f03795e92afd0e913fd8c7f56b7b1668afce650d43b7b81a024b3a401877",
+  "hex_text_bytes": 576154,
+  "hex_programmed_data_bytes": 204800,
+  "signature_verified": true,
+  "unknown_key_rejected": true,
+  "changed_firmware_rejected": true,
+  "manifest_schema_valid": true,
+  "device_installation": "Installed via controlled service; USB-only OBD preparation verified; Windows-app installation pending",
+  "oled_visual_check": "PENDING after app installation",
+  "private_key_in_package": false,
+  "private_key_in_repository": false
+}

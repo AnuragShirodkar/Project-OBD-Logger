@@ -47,3 +47,10 @@ initial service installation. It does not prove a signed installation through
 the Windows app, active-traffic shutdown coverage, physical OLED appearance,
 power-interruption recovery, or real SD/hardware fault injection. Those remain
 separate bench tests. Test-key packages remain development-only.
+
+During an additional handoff capture, one single-shot USB query received no reply
+within 12 seconds. With the documented bounded retries, device_info returned on
+attempt 2 after about 3.1 seconds and update_status on attempt 3 after about 6.1
+seconds; both contained the same ready fields above. Immediate first-query USB
+reliability is not established. The app must retain bounded query retries and
+abort safely if identity/readiness cannot be obtained within its overall deadline.

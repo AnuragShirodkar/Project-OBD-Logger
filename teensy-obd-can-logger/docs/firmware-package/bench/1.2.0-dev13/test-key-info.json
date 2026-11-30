@@ -1,0 +1,11 @@
+{
+  "purpose": "BENCH TEST ONLY; never trust this key in a customer/production app",
+  "algorithm": "Ed25519",
+  "key_id": "skidrive-bench-20261130",
+  "public_key_file": "test-signing-public-key.bin",
+  "public_key_encoding": "32 raw bytes; no PEM header",
+  "public_key_hex": "efffff26688e3ed6ffa4e7483d58334967c4e1ca20536a7a372d8f9086c21346",
+  "public_key_base64": "7///JmiOPtb/pOdIPVgzSWfE4cogU2p6Ny2PkIbCE0Y=",
+  "public_key_sha256": "202dbe4c41cc66f89111ab6e12ef914e598e0177152ea6308a2402576302cb61",
+  "provisioning": "Add this key to the test app trust store separately; never automatically trust keys supplied by an update package."
+}
