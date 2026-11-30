@@ -1,6 +1,6 @@
 # SkiDrive USB firmware-update protocol 1
 
-Reference firmware **1.2.0-dev11**. The production formatter is
+Reference compiled firmware **1.2.0-dev12** (app installation pending). The production formatter is
 `UsbUpdateProtocol.h`; `pollStop()` handles commands and `updateStatus()` builds
 the snapshot. This application interface reports identity and safely closes
 logging; the separate bootloader installs firmware.
@@ -63,13 +63,13 @@ using [usb-update-reply.schema.json](usb-update-reply.schema.json).
 Response to `device_info\n` before preparation:
 
 ```text
-@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev11","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"can","state":"not_prepared","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":0,"stop_reason":"none","flash_enabled":false}
+@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev12","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"can","state":"not_prepared","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":0,"stop_reason":"none","flash_enabled":false}
 ```
 
 Response to `update_status\n` after successful preparation:
 
 ```text
-@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev11","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"can","state":"ready","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":0,"stop_reason":"Firmware update preparation","flash_enabled":false}
+@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev12","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"can","state":"ready","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":0,"stop_reason":"Firmware update preparation","flash_enabled":false}
 ```
 
 ## All reply fields

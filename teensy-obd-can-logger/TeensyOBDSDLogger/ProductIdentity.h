@@ -3,7 +3,9 @@
 #include <stdio.h>
 #include <string.h>
 // The numeric serial is hardware-derived; dev11 renames its public prefix.
-#define SKIDRIVE_FIRMWARE_VERSION "1.2.0-dev11"
+#define SKIDRIVE_FIRMWARE_BASE_VERSION "1.2.0"
+#define SKIDRIVE_FIRMWARE_VERSION SKIDRIVE_FIRMWARE_BASE_VERSION "-dev12"
+#define SKIDRIVE_FIRMWARE_BADGE "V" SKIDRIVE_FIRMWARE_BASE_VERSION
 #define SKIDRIVE_DEVICE_ID_CAPACITY 24
 #define SKIDRIVE_PRODUCT "SkiDrive"
 #define SKIDRIVE_PRODUCT_LABEL "SkiDrive OBD/CAN Logger"

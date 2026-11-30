@@ -1,7 +1,8 @@
 # SkiDrive normal-Teensy firmware package handoff
 
 Status: package format version1; prototype identity implemented in build
-`1.2.0-dev11`. This is not a signed customer release.
+`1.2.0-dev11`. The dev12 OLED update is compiled and packaged separately for a
+test-key bench installation; it is not yet installed or a production release.
 This is a Windows-team implementation contract, not a completed customer updater.
 
 ## What to give the software team

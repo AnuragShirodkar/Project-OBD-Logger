@@ -624,6 +624,8 @@ void updateDisplay(){
   static bool firstDraw=true;
   static bool splashStarted=false;
   static uint32_t splashAt=0;
+  static bool statusCycleStarted=false,showFirmwareBadge=true;
+  static uint32_t statusCycleAt=0;
   static uint8_t pulsePosition=0;
 
   // Keep the framebuffer unchanged until the whole image has been transferred.
@@ -686,14 +688,21 @@ void updateDisplay(){
     char identity[24];snprintf(identity,sizeof identity,"ID:%s",numericId);
     oled.setTextSize(1);oled.setCursor((128-6*strlen(identity))/2,21);oled.print(identity);
   }else{
-    // All three labels remain visible; no alternating storage/activity badge.
+    // Only the right badge alternates; the mode and activity stay visible.
+    // Elapsed-time arithmetic survives millis() wrap, without blocking capture.
+    if(!statusCycleStarted){statusCycleStarted=true;statusCycleAt=now;}
+    const uint32_t periods=uint32_t(now-statusCycleAt)/2000;
+    if(periods){
+      statusCycleAt+=periods*2000;
+      if(periods&1)showFirmwareBadge=!showFirmwareBadge;
+    }
     // Balance the activity badge between mode and storage with equal blank gaps.
     // Even widths keep both gaps identical on this integer-pixel display.
     drawDisplayBadge(0,25,modeKnown?(canMode()?"CAN":"OBD"):"---");
     const int activityWidth=max(26,int(6*strlen(badge)+4));
     const int activityX=25+(85-25-activityWidth)/2;
     drawDisplayBadge(activityX,activityWidth,badge);
-    drawDisplayBadge(85,43,storage);
+    drawDisplayBadge(85,43,showFirmwareBadge?SKIDRIVE_FIRMWARE_BADGE:storage);
     const unsigned statusScale=strlen(status)>10?1:2;
     oled.setTextSize(statusScale);
     oled.setCursor((128-6*statusScale*strlen(status))/2,12);oled.print(status);
