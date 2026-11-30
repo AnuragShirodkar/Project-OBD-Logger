@@ -21,10 +21,10 @@ Start with these files:
 - [Firmware package and app checks](docs/firmware-package/README.md)
 - [Approved prototype hardware](docs/firmware-package/prototype-hardware.md)
 - [Standalone CLI, source and licence instructions](third_party/teensy-loader-cli/README.md)
-- [Actual USB installation verification](docs/test-reports/2026-11-30-usb-hardware-identity.md)
+- [Actual USB installation and ID migration verification](docs/test-reports/2026-11-30-dev11-skidrive-id.md)
 
 The current prototype reports SKIDRIVE_T41_PROTO_A on firmware
-1.2.0-dev10-usb-handoff. Its hardware-derived ID stays unchanged after updating.
+1.2.0-dev11. Its hardware-derived numeric serial stays unchanged after updating; dev11 renames the ID prefix to SkiDrive_.
 Production hardware must have its own approved compatibility profile.
 
 The .skfw inside docs/firmware-package/template/ is deliberately non-installable. It is for testing
@@ -61,7 +61,7 @@ def main():
     for name in ['package_tool.py', 'test_package_tool.py', 'build_software_handoff.py']:
         key = 'tools/firmware-package/' + name
         files[key] = (ROOT / key).read_bytes()
-    key = 'docs/test-reports/2026-11-30-usb-hardware-identity.md'
+    key = 'docs/test-reports/2026-11-30-dev11-skidrive-id.md'
     files[key] = (ROOT / key).read_bytes()
 
     # Catch missing local Markdown references, the original handoff problem.
