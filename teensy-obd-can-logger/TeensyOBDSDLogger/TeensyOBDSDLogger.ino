@@ -19,7 +19,10 @@
 #include "StoragePaths.h"
 #include "CanRecording.h"
 #include "UsbUpdateProtocol.h"
+#include "UpdatePreparation.h"
 constexpr char FIRMWARE_VERSION[]=SKIDRIVE_FIRMWARE_VERSION;
+automatic::CanStopGuard canStopGuard;
+bool firmwareUpdateRequested=false;
 automatic::Mode4Feedback mode4Feedback;
 Adafruit_SSD1306 oled(128,32,&Wire,-1);
 bool oledReady=false;
@@ -449,6 +452,7 @@ void pollStop(){
       if(!overflow&&(!strcmp(command,"stop")||!strcmp(command,"close")))stopRequested=true;
       if(!overflow && (!strcmp(command,"device_info") || !strcmp(command,"update_status")))updateStatus();
       if(!overflow && !strcmp(command,"prepare_update")){
+        firmwareUpdateRequested=true;
         stopRequested=true;
         if(!finished&&!closing)stopRun("Firmware update preparation");
         updateStatus();
@@ -547,7 +551,7 @@ void setup(){
     note("CONFIG",b);
   }
   setupAt=millis();
-  if(!configGood||!sdGood)closing=true;
+  if(!configGood||!sdGood){closing=true;canStopGuard.begin(canStarted,millis());}
 }
 void summary(){
   char b[160];
@@ -593,7 +597,13 @@ void stopRun(const char *reason){
   if(mode4Requested){note("MODE04_CANCELLED","Queued manual request cancelled by stop/fault");mode4Requested=false;mode4Feedback.finish(millis());}
   running=false;ready=false;diagnostics.cancel();transactionEnded=false;
   noInterrupts();captureEnabled=false;uint32_t boundaryFlags=canStarted?FLEXCANb_IFLAG1(CAN1):0;interrupts();
-  if(canStarted){can.disableFIFOInterrupt();can.setBaudRate(configuredRate,LISTEN_ONLY);}
+  canStopGuard.begin(canStarted,millis());
+  if(canStarted){
+    can.disableFIFOInterrupt();
+    // Halt the controller instead of leaving an unacknowledged TX retrying.
+    // No RX reset or queue purge: software-captured frames still drain below.
+    FLEXCANb_MCR(CAN1)|=FLEXCAN_MCR_FRZ|FLEXCAN_MCR_HALT;
+  }
   if(canMode())closing=true; // Persist the capture-boundary/FIFO-pending note in ASC.
   char boundary[120];snprintf(boundary,sizeof boundary,"fifo_pending=%u; capture ends here; later bus traffic excluded; draining software queue",
     unsigned((boundaryFlags&FLEXCAN_IFLAG1_BUF5I)!=0));note("CAPTURE_STOP",boundary);
@@ -661,6 +671,7 @@ void updateDisplay(){
   if(canMode()&&!closing&&!finished)status=running?(recentReply?"RECORDING":"NO TRAFFIC"):"STARTING";
   if(closing)status="SAVING";
   if(finished)status=lost?"LINK LOST":fileTransferActive?"SD ACCESS":"STOPPED";
+  if(firmwareUpdateRequested&&finished&&completedClean)status="UPDATE READY";
   if(fault)status=sdMounted?"LOG ERROR":"NO SD CARD";
   if(configurationRejected)status="CONFIG ERROR";
 
@@ -739,6 +750,13 @@ void loop(){
   lastLoopUs=loopNow;loopTimingStarted=true;
   transferCapture();
   pollStop();
+  if(canStopGuard.waiting()){
+    canStopGuard.poll(!canStarted||(FLEXCANb_MCR(CAN1)&FLEXCAN_MCR_FRZ_ACK),millis());
+    if(canStopGuard.failed()){
+      loggingFault=true;lastStopReason="CAN controller stop timeout; reset required";
+      note("CAN_STOP_FAILED",lastStopReason);
+    }else if(canStopGuard.safe())note("CAN_STOPPED","Hardware freeze acknowledged; no further CAN transmissions");
+  }
   pumpConsole();
   updateDisplay();
   if(finished){pumpConsole();MTP.loop();pumpConsole();return;}
@@ -805,7 +823,10 @@ void loop(){
       if(transactionEnded){
         transactionEnded=false;
         if(txPending()){
-          loggingFault=true;stopRun("TX pending at transaction end; stopped without resetting RX");
+          // A missing acknowledgement ends communication, not SD integrity.
+          // Freeze acknowledgement + complete queue drain/flush still gate ready.
+          stopRun("Transmission unconfirmed; stopping CAN and saving log");
+          note("TX_UNCONFIRMED","Submitted request has no confirmed completion; not a successful ECU exchange");
         }else if(discovery.busy()&&!closing)discovery.finishTransaction();
       }
       uint32_t now=millis();
@@ -899,12 +920,15 @@ void loop(){
     writeBatch();flushFiles();flushAt=millis();
     if(fileWriteError()){++sdFailures;sdGood=false;loggingFault=true;}
   }
-  if(closing&&finalSummary&&!logCount){
+  if(closing&&finalSummary&&!logCount&&canStopGuard.settled()){
     writeBatch();
-    bool ok=configGood&&sdGood&&!loggingFault;
+    bool ok=automatic::updateClosureSafe(configGood,sdGood,loggingFault,canStopGuard.safe(),
+      sdFailures,logDrops,captureDrops,hardwareOverruns,sdBytesUnwritten);
     if(obdfile){
       if(sdGood&&!writeCanFooter()){++sdFailures;sdGood=false;loggingFault=true;ok=false;}
-      flushFiles();ok=ok&&!fileWriteError();closeFiles();
+      flushFiles();
+      if(fileWriteError()){++sdFailures;loggingFault=true;ok=false;}
+      closeFiles();
     }
     completedClean=ok;sdGood=false;finished=true;exposeSD();
     queueConsole(ok?"LOG_CLOSED; run complete\n":"RUN_FAILED; check SD/log and reset\n");pumpConsole();

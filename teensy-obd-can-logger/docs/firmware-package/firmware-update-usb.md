@@ -1,6 +1,6 @@
 # SkiDrive USB firmware-update protocol 1
 
-Reference compiled firmware **1.2.0-dev12** (app installation pending). The production formatter is
+Reference firmware **1.2.0-dev13** (USB-only preparation bench-verified). The production formatter is
 `UsbUpdateProtocol.h`; `pollStop()` handles commands and `updateStatus()` builds
 the snapshot. This application interface reports identity and safely closes
 logging; the separate bootloader installs firmware.
@@ -63,13 +63,13 @@ using [usb-update-reply.schema.json](usb-update-reply.schema.json).
 Response to `device_info\n` before preparation:
 
 ```text
-@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev12","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"can","state":"not_prepared","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":0,"stop_reason":"none","flash_enabled":false}
+@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev13","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"can","state":"not_prepared","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":0,"stop_reason":"none","flash_enabled":false}
 ```
 
 Response to `update_status\n` after successful preparation:
 
 ```text
-@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev12","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"can","state":"ready","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":0,"stop_reason":"Firmware update preparation","flash_enabled":false}
+@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev13","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"can","state":"ready","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":0,"stop_reason":"Firmware update preparation","flash_enabled":false}
 ```
 
 ## All reply fields
@@ -153,9 +153,11 @@ uncertain flash. Interrupted programming does not guarantee old firmware survive
 
 Normal preparation failure must not silently enter recovery. Program-button/core
 recovery is a separate internal/service route with trusted image and explicit
-device/provisioning checks. USB-only OBD may stop with pending TX because no ECU
-acknowledges; that is not proof of an SD failure, but normal readiness still fails.
-Do not clear fault counters to bypass it.
+device/provisioning checks. Before dev13, USB-only OBD pending TX caused normal readiness to fail. Dev13
+records unconfirmed communication separately, proves CAN freeze, drains queues
+and closes the log before ready, without an ECU or a config-mode change. Real
+SD/capture/logging failures and CAN-stop timeout still fail; counters are not
+cleared. Older firmware needs the separately controlled initial service upgrade.
 
 This interface adds no dual-image rollback, in-app installer, source encryption or
 hardware-enforced signature rejection. Normal Teensy is still reprogrammable

@@ -1,13 +1,14 @@
 # SkiDrive normal-Teensy firmware package handoff
 
-Status: package format version1; prototype identity implemented in build
-`1.2.0-dev11`. The dev12 OLED update is compiled and packaged separately for a
-test-key bench installation; it is not yet installed or a production release.
+Status: package format version1; prototype is USB-verified on `1.2.0-dev13`.
+Normal USB-only OBD preparation now reaches ready without an ECU or config-mode
+change. This remains development firmware, not a production/customer release.
 This is a Windows-team implementation contract, not a completed customer updater.
 
-For the actual OLED candidate, use the [dev12 bench package and test-key instructions](bench/1.2.0-dev12/README.md).
-It is distinct from the non-installable integration template below. The test app
-must trust the supplied public key independently; no readiness/signature bypass is added.
+The [historical dev12 bench package](bench/1.2.0-dev12/README.md) predates this fix;
+installing it restores its older behaviour. Use a compatible candidate containing
+dev13 or later for this USB-only path. The test app must trust the public key
+independently; no readiness/signature bypass is added.
 
 ## What to give the software team
 
