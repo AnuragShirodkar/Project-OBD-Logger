@@ -1,15 +1,37 @@
 # SkiDrive USB firmware-update protocol 1
 
-Reference firmware **1.2.0-dev10-usb-handoff**. The production formatter is
+Reference firmware **1.2.0-dev11**. The production formatter is
 `UsbUpdateProtocol.h`; `pollStop()` handles commands and `updateStatus()` builds
 the snapshot. This application interface reports identity and safely closes
 logging; the separate bootloader installs firmware.
 
 ## Connection and exact wire format
 
+### Device-ID rename in dev11
+
+Starting with `1.2.0-dev11`, the public `id` is `SkiDrive_<numeric serial>`.
+Previous firmware returned `OBD_<numeric serial>`. The fuse-derived number is
+unchanged: `OBD_1757338` becomes `SkiDrive_1757338`. Future updates must keep
+the full new ID. Historical logs are not rewritten. Log filenames still use
+`01_OBD_1757338.TXT` / `01_CAN_1757338.ASC` to identify their recording mode.
+
+Update the Windows app's discovery/parser and saved device records to accept
+the case-sensitive `SkiDrive_` prefix. During this specific old-to-dev11 update,
+allow the documented prefix migration only when the exact numeric serial,
+approved hardware revision and expected target firmware all match. Do not treat
+arbitrary changed IDs as success. Keep support for old `OBD_` IDs when finding
+devices that have not yet been upgraded. The supplied schema accepts both.
+
+The legacy `device_type: "OBD_LOGGER"` is a compatibility token, not the displayed
+device name; it and the package manifest type remain unchanged. Display `id`
+directly rather than constructing an `OBD_` name in the app. Firmware version
+is a separate field used for support and verification. `dev11` identifies a
+development build, not a certified production release; the long task suffix
+from dev10 is no longer used.
+
 Application VID **16C0**, PID **04D5**, serial interface MI_00. Discover the COM
 port: COM8 is only a bench assignment. Windows name: **SkiDrive_1757338**;
-permanent API ID: **OBD_1757338**. Open at **115200**, DTR asserted, and keep
+API ID: **SkiDrive_1757338**. Open at **115200**, DTR asserted, and keep
 reading. This is USB line coding, not the CAN bitrate.
 
 Send lowercase ASCII commands without leading/trailing spaces, followed by LF:
@@ -41,13 +63,13 @@ using [usb-update-reply.schema.json](usb-update-reply.schema.json).
 Response to `device_info\n` before preparation:
 
 ```text
-@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"OBD_1757338","firmware":"1.2.0-dev10-usb-handoff","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"can","state":"not_prepared","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":0,"stop_reason":"none","flash_enabled":false}
+@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev11","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"can","state":"not_prepared","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":0,"stop_reason":"none","flash_enabled":false}
 ```
 
 Response to `update_status\n` after successful preparation:
 
 ```text
-@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"OBD_1757338","firmware":"1.2.0-dev10-usb-handoff","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"can","state":"ready","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":0,"stop_reason":"Firmware update preparation","flash_enabled":false}
+@UPDATE {"protocol":1,"product":"SkiDrive","display_name":"SkiDrive OBD/CAN Logger","device_type":"OBD_LOGGER","id":"SkiDrive_1757338","firmware":"1.2.0-dev11","hardware":"SKIDRIVE_T41_PROTO_A","operating_mode":"can","state":"ready","sd_mounted":true,"oled_ready":true,"logging_fault":false,"sd_failures":0,"log_drops":0,"capture_drops":0,"can_esr1":0,"stop_reason":"Firmware update preparation","flash_enabled":false}
 ```
 
 ## All reply fields
@@ -57,7 +79,7 @@ Response to `update_status\n` after successful preparation:
 - **display_name**: string `SkiDrive OBD/CAN Logger`, a UI label.
 - **device_type**: string `OBD_LOGGER` retained for compatibility; this legacy
   token covers the dual-mode product. Use operating_mode for the selected mode.
-- **id**: stable fuse-derived string such as `OBD_1757338`, unchanged by updates.
+- **id**: stable fuse-derived string such as `SkiDrive_1757338`, numeric serial unchanged by updates; see the dev11 prefix migration above.
   This is not cryptographic authentication or a guarantee of collision freedom.
 - **firmware**: exact compiled version. Match the manifest exactly after reboot;
   use a real version parser, not string ordering, for downgrade policy.

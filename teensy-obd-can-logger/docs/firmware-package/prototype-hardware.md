@@ -29,7 +29,8 @@ For this prototype, the release manifest target is:
 This target fragment is not a signed release package. Production signing/trust
 provisioning and release/bench approval remain required. Keep the value unchanged
 across software-only updates to this same hardware; it is separate from firmware
-version and the unchanged fuse-derived `OBD_1757338` device ID.
+version and the fuse-derived numeric serial `1757338`. Dev11 renames this unit's
+public ID from `OBD_1757338` to `SkiDrive_1757338`; the number remains unchanged.
 
 Firmware through dev9 reported `unassigned`. Do not add that value to an approved
 release to make a normal install pass. A known older prototype needs a separate

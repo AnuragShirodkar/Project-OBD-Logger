@@ -19,7 +19,7 @@
 #include "StoragePaths.h"
 #include "CanRecording.h"
 #include "UsbUpdateProtocol.h"
-constexpr char FIRMWARE_VERSION[]="1.2.0-dev10-usb-handoff";
+constexpr char FIRMWARE_VERSION[]=SKIDRIVE_FIRMWARE_VERSION;
 automatic::Mode4Feedback mode4Feedback;
 Adafruit_SSD1306 oled(128,32,&Wire,-1);
 bool oledReady=false;
@@ -51,7 +51,7 @@ constexpr unsigned MODE4_BUTTON_PIN=40;
 bool stopRequested=false,sdMounted=false,fileTransferActive=false;
 // Snapshot before CAN starts; count successful writes without scanning FAT during capture.
 uint64_t storageTotal=0,storageUsed=0;
-extern "C" char loggerName[16];
+extern "C" char loggerName[SKIDRIVE_DEVICE_ID_CAPACITY];
 unsigned nextLogIndex=1;
 uint32_t configFingerprint=2166136261u;
 automatic::Mode4Button mode4Button;
@@ -681,7 +681,8 @@ void updateDisplay(){
   const bool showSplash=!fault&&uint32_t(now-splashAt)<1500;
   if(showSplash){
     oled.setTextSize(2);oled.setCursor(16,1);oled.print(SKIDRIVE_PRODUCT);
-    const char *numericId=!strncmp(loggerName,"OBD_",4)?loggerName+4:loggerName;
+    const char *numericId=skidriveNumericId(loggerName);
+    if(!numericId)numericId="?";
     char identity[24];snprintf(identity,sizeof identity,"ID:%s",numericId);
     oled.setTextSize(1);oled.setCursor((128-6*strlen(identity))/2,21);oled.print(identity);
   }else{

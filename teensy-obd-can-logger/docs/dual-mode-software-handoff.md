@@ -1,13 +1,16 @@
 # SkiDrive OBD and CAN mode - Windows integration
 
-Current build: `1.2.0-dev10-usb-handoff`, reporting the user-assigned prototype
+Current build: `1.2.0-dev11`, reporting the user-assigned prototype
 hardware revision **SKIDRIVE_T41_PROTO_A**. The exact
 [USB update contract](firmware-package/firmware-update-usb.md) is included inside
 the software-team package folder. This build retains dev9's OLED spacing.
+Dev11 changes the public device ID from `OBD_<serial>` to `SkiDrive_<serial>`;
+the hardware-derived number and mode-specific filenames remain unchanged.
+Update app discovery and saved IDs using the migration rules in the USB contract.
 Download the self-contained [updater software handoff ZIP](software-handoff/SkiDrive_Updater_Software_Handoff.zip)
 for the protocol, schemas, blocked integration template and GPL CLI distribution.
-The [dev10 installation check](test-reports/2026-11-30-usb-hardware-identity.md)
-verifies both USB reply commands and the unchanged device ID on the prototype.
+The [dev11 installation check](test-reports/2026-11-30-dev11-skidrive-id.md)
+verifies both USB reply commands, the prefix migration and the new SD log header.
 See [current OLED layout](oled-dev8.md) and the previous
 [OLED installation notes](oled-dev7.md). Dev6 Windows name, API display name and OBD log
 header were verified; see [dev6 installation check](test-reports/2026-11-27-dev6-skidrive-installation.md).

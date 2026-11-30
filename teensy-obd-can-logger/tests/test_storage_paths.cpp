@@ -22,7 +22,21 @@ struct Storage {
   Handle open(const char *) const {return {present,directory};}
 };
 int main() {
+  char identity[SKIDRIVE_DEVICE_ID_CAPACITY];
+  assert(skidriveFormatDeviceId(identity,sizeof identity,1757338));
+  assert(!strcmp(identity,"SkiDrive_1757338"));
+  assert(skidriveFormatDeviceId(identity,sizeof identity,16777215));
+  assert(!strcmp(identity,"SkiDrive_16777215"));
+  assert(!skidriveFormatDeviceId(identity,8,16777215));
+  assert(!skidriveNumericId(NULL)&&!skidriveNumericId("SkiDrive_"));
+  assert(!skidriveNumericId("SkiDrive_../x"));
   char path[48];
+  assert(automatic::formatLogPath(path,sizeof path,1,"SkiDrive_1757338",false));
+  assert(!strcmp(path,"/LOGS/01_OBD_1757338.TXT"));
+  assert(automatic::formatLogPath(path,sizeof path,1,"SkiDrive_1757338",true));
+  assert(!strcmp(path,"/LOGS/01_CAN_1757338.ASC"));
+  assert(automatic::formatLogPath(path,sizeof path,999999,"SkiDrive_16777215",true));
+  assert(!strcmp(path,"/LOGS/999999_CAN_16777215.ASC"));
   assert(automatic::formatLogPath(path,sizeof path,1,"OBD_1757338",false));
   assert(!strcmp(path,"/LOGS/01_OBD_1757338.TXT"));
   assert(automatic::formatLogPath(path,sizeof path,1,"OBD_1757338",true));

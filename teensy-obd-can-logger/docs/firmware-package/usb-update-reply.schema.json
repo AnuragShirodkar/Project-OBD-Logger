@@ -8,7 +8,7 @@
     "product": {"const": "SkiDrive"},
     "display_name": {"type": "string", "minLength": 1},
     "device_type": {"const": "OBD_LOGGER"},
-    "id": {"type": "string", "pattern": "^OBD_[0-9]+$"},
+    "id": {"type": "string", "pattern": "^(SkiDrive|OBD)_[0-9]+$"},
     "firmware": {"type": "string", "minLength": 1},
     "hardware": {"type": "string", "pattern": "^[A-Za-z0-9_.-]{1,32}$"},
     "operating_mode": {"enum": ["obd", "can", "unknown"]},

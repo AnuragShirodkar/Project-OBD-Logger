@@ -1,7 +1,7 @@
 # SkiDrive normal-Teensy firmware package handoff
 
 Status: package format version1; prototype identity implemented in build
-`1.2.0-dev10-usb-handoff`. This is not a signed customer release.
+`1.2.0-dev11`. This is not a signed customer release.
 This is a Windows-team implementation contract, not a completed customer updater.
 
 ## What to give the software team

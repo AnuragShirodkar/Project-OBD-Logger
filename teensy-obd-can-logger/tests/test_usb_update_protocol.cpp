@@ -5,7 +5,7 @@
 #include <fstream>
 #include <iostream>
 int main(int argc,char **argv){
-  automatic::UsbUpdateSnapshot s={"OBD_1757338","1.2.0-dev10-usb-handoff","can",
+  automatic::UsbUpdateSnapshot s={"SkiDrive_1757338",SKIDRIVE_FIRMWARE_VERSION,"can",
     "not_prepared",true,true,false,0,0,0,0,"none"};
   char reply[768];std::ofstream examples;if(argc>1)examples.open(argv[1],std::ios::binary);
   const char *states[]={"not_prepared","preparing","ready","failed"};
