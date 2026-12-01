@@ -487,12 +487,12 @@ void setup(){
     File file=SD.open(configPath,FILE_READ);
     queueConsole("CONFIG_PATH ");queueConsole(configPath);queueConsole("\n");
     const char *reason="Missing config.json";
-    if(file&&!file.isDirectory()&&file.size()<=8192){
+    if(file&&!file.isDirectory()&&automatic::configSizeAllowed(file.size())){
       while(file.available()){int b=file.read();if(b<0)break;configFingerprint=(configFingerprint^uint8_t(b))*16777619u;}
       file.seek(0);
       JsonDocument document;
       DeserializationError result=deserializeJson(document,file,DeserializationOption::NestingLimit(4));
-      if(result)reason="Invalid JSON syntax";
+      if(result)reason=result==DeserializationError::NoMemory?"Insufficient JSON parser memory":"Invalid JSON syntax";
       else {
         configGood=automatic::parseConfig(document.as<JsonVariantConst>(),config,reason);
         while(file.available()){
@@ -500,7 +500,7 @@ void setup(){
           if(ch!=' '&&ch!='\t'&&ch!='\r'&&ch!='\n'){configGood=false;reason="Trailing data after JSON";break;}
         }
       }
-    }else if(file)reason=file.isDirectory()?"config.json is a directory":"config.json exceeds 8192 bytes";
+    }else if(file)reason=file.isDirectory()?"config.json is a directory":"config.json exceeds 32768 bytes";
     if(file)file.close();
     modeKnown=configGood;
     if(!configGood){

@@ -50,7 +50,7 @@ The JSON `version` is the configuration schema version, not the firmware version
   Generate response_timeout_ms=70 in the UI as previously agreed; current firmware
   still accepts its existing 10..10000 ms range for compatibility.
 - Unknown keys, invalid values and invalid JSON are rejected; selected file size is
-  limited to 8192 bytes. Only one complete JSON document is allowed.
+  limited to 32768 bytes. Only one complete JSON document is allowed.
 
 Stop recording and wait for SD exposure before writing. Copy the selected device's
 config, verify the transfer, and restart to apply. Changing a file does not switch an

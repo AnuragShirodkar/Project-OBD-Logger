@@ -89,7 +89,7 @@ There are 51 entries: 19 Mode 01, 16 Mode 02, six Mode 06, seven Mode 09, and th
 
 Mode 09 entries target 1000 ms; all other entries retain the 10 ms target. Availability depends on the ECU; timeouts and negative responses are retained.
 
-Modes 04, 05 and 08 are rejected by this demo's configuration validator. Each array entry is one mode-plus-parameter request, not an automatic scan of all PIDs in that mode. Edit the request hex string to change the PID; add entries to poll additional PIDs (maximum 64 unique requests).
+Modes 04, 05 and 08 are rejected by this demo's configuration validator. Each array entry is one mode-plus-parameter request, not an automatic scan of all PIDs in that mode. Edit the request hex string to change the PID; add entries to poll additional PIDs (maximum 256 unique requests).
 
 ## Timing: target periods, not guaranteed transmission rates
 
@@ -112,9 +112,9 @@ ISO-TP flow control uses block size 8, minimum separation 10 ms, a one-second co
 - `startup_delay_ms`: 0..600000, firmware fallback 5000 if omitted; the supplied demo config explicitly sets 500 for an already-powered ECU. Copy the updated config.json to the SD card and restart to apply it; no firmware upload is needed. This shortens the deliberate wait by 4.5 seconds but does not remove hardware initialization or support discovery time. Increase this value if the ECU needs more time to boot.
 - `run_duration_ms`: 0 (continuous, default), or 1000..86400000 for a timed run. Use the stop button/USB stop command to close a continuous run safely.
 - `response_timeout_ms`: 10..10000, default 70; also the response-reloaded collection window when responders are uncertain.
-- `requests`: 1..64 unique objects, each containing `request` (space-separated hex bytes) and `interval_ms` (10..3600000).
+- `requests`: 1..256 unique objects, each containing `request` (space-separated hex bytes) and `interval_ms` (10..3600000).
 
-Unknown keys, unsupported modes, bad parameter counts, malformed IDs and invalid timing values prevent transmission. Configuration must be at most 8192 bytes. Missing or invalid configuration prevents recording and exposes the SD card for correction; no default PID requests are sent. Configuration loads only at boot. Serial accepts only stop/close, not diagnostic requests. The demo has no clock source: `Date:` stays blank; timestamps are uptime milliseconds, not wall-clock time.
+Unknown keys, unsupported modes, bad parameter counts, malformed IDs and invalid timing values prevent transmission. Configuration must be at most 32768 bytes. Missing or invalid configuration prevents recording and exposes the SD card for correction; no default PID requests are sent. Configuration loads only at boot. Serial accepts only stop/close, not diagnostic requests. The demo has no clock source: `Date:` stays blank; timestamps are uptime milliseconds, not wall-clock time.
 
 ## Logs and counters
 
@@ -152,7 +152,7 @@ Host tests cover zero/nonzero duration, held-button timing and timer wrap in add
 
 ## Expanded request configuration
 
-The supplied config.json contains 51 explicit requests, including all data PIDs and monitor IDs advertised in the tested Bolero ECU's support maps, plus the original candidate entries. Mode 04 remains button-only; Modes 05/08 remain excluded. Existing firmware supports up to 64 requests; this expansion needs only an SD config update and restart, not a firmware upload.
+The supplied config.json contains 51 explicit requests, including all data PIDs and monitor IDs advertised in the tested Bolero ECU's support maps, plus the original candidate entries. Mode 04 remains button-only; Modes 05/08 remain excluded. Firmware 1.2.1-dev16 supports up to 256 requests; this expansion needs only an SD config update and restart, not a firmware upload.
 
 This is a candidate polling list. Startup discovery follows advertised support ranges and excludes requests confirmed unsupported by every discovered ECU. It does not add measurement requests automatically. Unknown-support requests remain enabled and can time out. Mode 06 now requests five advertised monitor results as well as the first support bitmap. Their returned data has not yet been validated. Mode 09 uses 1000 ms targets; other entries retain the existing 10 ms target. Actual cycle time depends on response completion, collection windows, timeouts and the configured per-job intervals. There is no guaranteed 10 ms update rate for each PID.
 

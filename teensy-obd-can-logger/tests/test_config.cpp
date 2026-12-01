@@ -35,10 +35,30 @@ int main(){
   assert(!parse(R"({"version":1,"requests":[{"request":"06","interval_ms":10}]})"));
   for(const char *blocked:{"05 00","08 00"}){JsonDocument bad=d;bad["requests"][0]["request"]=blocked;automatic::Config ignored;assert(!automatic::parseConfig(bad.as<JsonVariantConst>(),ignored,error));}
   JsonDocument capacity;capacity["version"]=1;auto entries=capacity["requests"].to<JsonArray>();
-  for(unsigned i=0;i<64;++i){char request[8];snprintf(request,sizeof request,"01 %02X",i);auto item=entries.add<JsonObject>();item["request"]=request;item["interval_ms"]=10;}
-  automatic::Config large;assert(automatic::parseConfig(capacity.as<JsonVariantConst>(),large,error)&&large.count==64);
-  auto extra=entries.add<JsonObject>();extra["request"]="01 40";extra["interval_ms"]=10;
+  automatic::Config large;
+  for(unsigned i=0;i<256;++i){
+    char request[8];snprintf(request,sizeof request,"01 %02X",i);
+    auto item=entries.add<JsonObject>();item["request"]=request;item["interval_ms"]=10;
+    if(i+1==64||i+1==200||i+1==256){
+      assert(automatic::parseConfig(capacity.as<JsonVariantConst>(),large,error)&&large.count==i+1);
+    }
+  }
+  std::string encoded;serializeJsonPretty(capacity,encoded);
+  assert(encoded.size()>8192&&automatic::configSizeAllowed(encoded.size()));
+  JsonDocument reloaded;assert(!deserializeJson(reloaded,encoded,DeserializationOption::NestingLimit(4)));
+  assert(automatic::parseConfig(reloaded.as<JsonVariantConst>(),large,error)&&large.count==256);
+  automatic::Schedule full;full.begin(large.jobs,large.count,0);
+  for(int i=0;i<512;++i)assert(full.select(large.jobs,large.count,10000+i*70)==i%256);
+  large.jobs[255].enabled=false;full.begin(large.jobs,large.count,0);
+  for(int i=0;i<510;++i)assert(full.select(large.jobs,large.count,10000+i*70)==i%255);
+  assert(automatic::configSizeAllowed(32768));assert(!automatic::configSizeAllowed(32769));
+  auto extra=entries.add<JsonObject>();extra["request"]="09 02";extra["interval_ms"]=10;
   assert(!automatic::parseConfig(capacity.as<JsonVariantConst>(),large,error));
+  assert(!strcmp(error,"Use 1 to 256 requests"));
+  entries.remove(256);capacity["requests"][255]["request"]="01 00";
+  assert(!automatic::parseConfig(capacity.as<JsonVariantConst>(),large,error));
+  assert(!strcmp(error,"Duplicate request"));
+  entries.clear();assert(!automatic::parseConfig(capacity.as<JsonVariantConst>(),large,error));
   // Keep scheduler timing tests independent of the shipped request list.
   JsonDocument fixture;assert(!deserializeJson(fixture,R"({"version":1,"requests":[{"request":"01 0C","interval_ms":10},{"request":"02 0C 00","interval_ms":10},{"request":"03","interval_ms":10},{"request":"07","interval_ms":10},{"request":"0A","interval_ms":10},{"request":"09 02","interval_ms":1000}]})"));
   assert(automatic::parseConfig(fixture.as<JsonVariantConst>(),c,error));

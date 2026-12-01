@@ -5,11 +5,13 @@
 namespace automatic {
 enum class OperatingMode { Obd, Can };
 inline const char *modeName(OperatingMode mode){return mode==OperatingMode::Can?"can":"obd";}
-constexpr unsigned MAX_LIVE_PIDS=255-7; // Exclude continuation bitmap IDs.
+constexpr unsigned MAX_CONFIG_REQUESTS=256;
+constexpr size_t MAX_CONFIG_BYTES=32768;
+inline bool configSizeAllowed(size_t bytes){return bytes<=MAX_CONFIG_BYTES;}
 struct Config {
   OperatingMode mode=OperatingMode::Obd;
   uint32_t bitrate=500000,startup=5000,duration=0,responseTimeout=70;
-  obd::Address address; Job jobs[MAX_LIVE_PIDS];size_t count=0;
+  obd::Address address; Job jobs[MAX_CONFIG_REQUESTS];size_t count=0;
 };
 inline bool hexId(const char *s,uint32_t &id){
   if(!s||!*s)return false;
@@ -65,7 +67,7 @@ inline bool parseConfig(JsonVariantConst input,Config &c,const char *&error){
   if(c.duration&&c.duration<1000){error="Nonzero run duration must be at least 1000 ms";return false;}
   if(!o["requests"].is<JsonArrayConst>()){error="requests must be an array";return false;}
   JsonArrayConst a=o["requests"].as<JsonArrayConst>();
-  if(a.size()<1||a.size()>64){error="Use 1 to 64 requests";return false;}
+  if(a.size()<1||a.size()>MAX_CONFIG_REQUESTS){error="Use 1 to 256 requests";return false;}
   for(JsonVariantConst v:a){
     if(!v.is<JsonObjectConst>())return false;
     JsonObjectConst item=v.as<JsonObjectConst>();
