@@ -1,0 +1,5722 @@
+{
+  "source": "teensy-obd-sd-logger\\docs\\SkiDrive — Complete Firmware Code Flowcharts.pdf",
+  "source_sha256": "176256525b9c0b7993d7a94a53e07a48dccef9f9f44569d40e7effbc59bbc36c",
+  "output": "teensy-obd-can-logger\\output\\pdf\\SkiDrive_Flowcharts_Clear_Wording.pdf",
+  "page_count": 41,
+  "changed_labels": 476,
+  "labels": [
+    {
+      "page": 1,
+      "old": "Power on or reset",
+      "new": "Power on or restart",
+      "font_size": 7.454999923706055,
+      "bounds": [
+        386.3660083766564,
+        47.991562499999965,
+        480.99800837665646,
+        70.19756249999998
+      ]
+    },
+    {
+      "page": 1,
+      "old": "Identity and timer startup",
+      "new": "Start ID and timer",
+      "font_size": 7.454999923706055,
+      "bounds": [
+        388.52038337665635,
+        90.13368749999998,
+        478.8436333766564,
+        106.01118749999996
+      ]
+    },
+    {
+      "page": 1,
+      "old": "SD and JSON configuration",
+      "new": "Read SD card and settings",
+      "font_size": 7.454999923706055,
+      "bounds": [
+        383.7488833766564,
+        120.63843749999998,
+        483.61513337665633,
+        136.51593749999995
+      ]
+    },
+    {
+      "page": 1,
+      "old": "Configuration, timer, PSRAM\nand log ready?",
+      "new": "Settings, timer, memory\nand log file ready?",
+      "font_size": 7.454999923706055,
+      "bounds": [
+        329.9828833766564,
+        151.14318749999995,
+        537.3811333766564,
+        200.20968749999997
+      ]
+    },
+    {
+      "page": 1,
+      "old": "Configure CAN1 and enter main\nloop",
+      "new": "Set up CAN1; enter main loop",
+      "font_size": 7.454999923706055,
+      "bounds": [
+        329.95063337665636,
+        217.8736875,
+        444.3413833766564,
+        242.70768750000002
+      ]
+    },
+    {
+      "page": 1,
+      "old": "Selected operating mode?",
+      "new": "Which mode is selected?",
+      "font_size": 7.454999923706055,
+      "bounds": [
+        263.59063337665634,
+        253.96068749999995,
+        453.6293833766564,
+        283.70868749999994
+      ]
+    },
+    {
+      "page": 1,
+      "old": "OBD: discover support, filter\njobs, request and collect\nresponses",
+      "new": "OBD: find support; send\nrequests and collect replies",
+      "font_size": 7.454999923706055,
+      "bounds": [
+        196.34413337665637,
+        302.77968749999997,
+        297.8543833766564,
+        336.56943749999994
+      ]
+    },
+    {
+      "page": 1,
+      "old": "CAN: listen only and record\nreceived frames",
+      "new": "CAN: listen and record\nreceived frames",
+      "font_size": 7.454999923706055,
+      "bounds": [
+        309.09388337665644,
+        307.25793749999997,
+        408.12538337665643,
+        332.0919375
+      ]
+    },
+    {
+      "page": 1,
+      "old": "Common: buffers, SD, OLED, serial\nand health checks",
+      "new": "Handle buffers, SD, display,\nUSB and fault checks",
+      "font_size": 7.454999923706055,
+      "bounds": [
+        281.8036333766564,
+        354.23268749999994,
+        408.19663337665645,
+        379.06668749999994
+      ]
+    },
+    {
+      "page": 1,
+      "old": "Stop, duration, idle or\nfault?",
+      "new": "Stop requested, time up,\nno traffic or fault?",
+      "font_size": 7.454999923706055,
+      "bounds": [
+        296.02138337665633,
+        390.32118749999995,
+        453.6856333766563,
+        439.38768749999997
+      ]
+    },
+    {
+      "page": 1,
+      "old": "Stop capture, drain, save and\nclose",
+      "new": "Stop capture; save queued\ndata and close the file",
+      "font_size": 7.454999923706055,
+      "bounds": [
+        370.3028833766564,
+        457.05093750000003,
+        475.9883833766564,
+        481.8849375
+      ]
+    },
+    {
+      "page": 1,
+      "old": "Expose available SD over MTP;\nrestart required to record again",
+      "new": "Allow SD access over USB;\nrestart to record again",
+      "font_size": 7.454999923706055,
+      "bounds": [
+        342.97963337665635,
+        493.1371875,
+        503.3116333766564,
+        528.0084375
+      ]
+    },
+    {
+      "page": 2,
+      "old": "Core calls startup_middle_hook\nafter RAM initialization",
+      "new": "After RAM starts, run the\nearly startup function",
+      "font_size": 8.317500114440918,
+      "bounds": [
+        355.7292640795961,
+        49.94950693398207,
+        533.0555140795962,
+        88.74400693398206
+      ]
+    },
+    {
+      "page": 2,
+      "old": "Read fuse number; build stable ID\nand SkiDrive USB descriptor",
+      "new": "Read the hardware serial;\nbuild the device ID and USB name",
+      "font_size": 8.317500114440918,
+      "bounds": [
+        376.984264079596,
+        110.62127987287454,
+        511.800514079596,
+        138.22952987287454
+      ]
+    },
+    {
+      "page": 2,
+      "old": "setup(): enable GPT2 clock gates",
+      "new": "Turn on the GPT2 timer clock",
+      "font_size": 8.317500114440918,
+      "bounds": [
+        378.1430140795959,
+        155.47341634232072,
+        510.64101407959583,
+        173.10066634232072
+      ]
+    },
+    {
+      "page": 2,
+      "old": "GPT2 free and PERCLK\nexpected?",
+      "new": "Timer available and\nclock correct?",
+      "font_size": 8.317500114440918,
+      "bounds": [
+        345.48651407959596,
+        190.34455281176696,
+        543.2975140795959,
+        244.96030281176692
+      ]
+    },
+    {
+      "page": 2,
+      "old": "Request GPT2 software reset",
+      "new": "Reset the hardware timer",
+      "font_size": 8.317500114440918,
+      "bounds": [
+        332.2407640795959,
+        264.715302811767,
+        450.8592640795959,
+        282.34255281176695
+      ]
+    },
+    {
+      "page": 2,
+      "old": "Reset clears within bounded\npolling?",
+      "new": "Did reset finish\nbefore the limit?",
+      "font_size": 8.317500114440918,
+      "bounds": [
+        224.358514079596,
+        295.24651136826367,
+        450.85926407959596,
+        349.8622613682637
+      ]
+    },
+    {
+      "page": 2,
+      "old": "Set PR=23; disable IRQ; clear\nflags; set epoch offset",
+      "new": "Set clock divider; clear flags;\nset timestamp starting point",
+      "font_size": 8.317500114440918,
+      "bounds": [
+        288.85926407959596,
+        376.46680281176697,
+        409.10526407959594,
+        404.0750528117669
+      ]
+    },
+    {
+      "page": 2,
+      "old": "Enable free-running GPT2 at 1 MHz",
+      "new": "Start timer: one tick per microsecond",
+      "font_size": 8.317500114440918,
+      "bounds": [
+        278.111014079596,
+        421.3250528117669,
+        419.852764079596,
+        438.95230281176697
+      ]
+    },
+    {
+      "page": 2,
+      "old": "Return timer ready; setup\ncontinues",
+      "new": "Timer ready;\ncontinue startup",
+      "font_size": 8.317500114440918,
+      "bounds": [
+        277.176139079596,
+        459.3493028117669,
+        422.451889079596,
+        498.14380281176693
+      ]
+    },
+    {
+      "page": 2,
+      "old": "Return timer unavailable; setup\nlater disables CAN",
+      "new": "Timer failed;\nCAN will stay disabled",
+      "font_size": 8.317500114440918,
+      "bounds": [
+        421.93326407959603,
+        376.46680281176697,
+        546.113764079596,
+        404.0750528117669
+      ]
+    },
+    {
+      "page": 2,
+      "old": "During loop/ISR: extend counter\nand sample timestamps",
+      "new": "Read timestamps during\nnormal code and interrupts",
+      "font_size": 8.317500114440918,
+      "bounds": [
+        278.111014079596,
+        528.179052811767,
+        405.53301407959594,
+        555.7873028117671
+      ]
+    },
+    {
+      "page": 3,
+      "old": "Begin setup; initialize timer,\nserial, button and MTP",
+      "new": "Start timer, serial,\nbutton and USB file service",
+      "font_size": 7.619999885559082,
+      "bounds": [
+        412.396821459139,
+        23.0808909528942,
+        555.160821459139,
+        58.6803909528942
+      ]
+    },
+    {
+      "page": 3,
+      "old": "Probe OLED; initialize if found;\ncontinue even if unavailable",
+      "new": "Start OLED if found;\ncontinue if missing",
+      "font_size": 7.619999885559082,
+      "bounds": [
+        427.70619645913905,
+        82.2168909528942,
+        539.851446459139,
+        107.5661409528942
+      ]
+    },
+    {
+      "page": 3,
+      "old": "SD.begin succeeds?",
+      "new": "SD card starts\nsuccessfully?",
+      "font_size": 7.619999885559082,
+      "bounds": [
+        405.819321459139,
+        121.3653909528942,
+        561.7383214591391,
+        153.1706409528942
+      ]
+    },
+    {
+      "page": 3,
+      "old": "Read capacity/usage; ensure\nCONFIG and LOGS directories",
+      "new": "Read SD space; check\nCONFIG and LOGS folders",
+      "font_size": 7.619999885559082,
+      "bounds": [
+        318.094446459139,
+        180.13764095289417,
+        431.489196459139,
+        205.48689095289416
+      ]
+    },
+    {
+      "page": 3,
+      "old": "Choose canonical config or legacy\nroot fallback",
+      "new": "Use CONFIG/config.json;\notherwise try root config.json",
+      "font_size": 7.619999885559082,
+      "bounds": [
+        383.9999999999999,
+        230.98689095289416,
+        508.44074999999987,
+        256.33614095289414
+      ]
+    },
+    {
+      "page": 3,
+      "old": "Regular config file within\nsize limit?",
+      "new": "Settings file present\nand within size limit?",
+      "font_size": 7.619999885559082,
+      "bounds": [
+        330.6156964591389,
+        283.1831409528942,
+        511.9394464591389,
+        333.2801409528942
+      ]
+    },
+    {
+      "page": 3,
+      "old": "Fingerprint file; deserialize;\nvalidate schema; reject trailing\ndata",
+      "new": "Calculate file fingerprint; read\nJSON; check format and extra data",
+      "font_size": 7.619999885559082,
+      "bounds": [
+        235.336821459139,
+        349.2843909528942,
+        346.207071459139,
+        383.7798909528942
+      ]
+    },
+    {
+      "page": 3,
+      "old": "JSON and schema valid?",
+      "new": "Are the JSON\nand settings valid?",
+      "font_size": 7.619999885559082,
+      "bounds": [
+        238.007196459139,
+        403.8791409528942,
+        426.10419645913896,
+        435.6843909528942
+      ]
+    },
+    {
+      "page": 3,
+      "old": "Set configGood and modeKnown;\nattempt new log and header",
+      "new": "Accept mode/settings;\ncreate log file and header",
+      "font_size": 7.619999885559082,
+      "bounds": [
+        183.8849181994389,
+        480.5328700649242,
+        306.2144181994389,
+        505.8821200649242
+      ]
+    },
+    {
+      "page": 3,
+      "old": "CONFIG_ERROR; reject config; mark\nfault and stop reason",
+      "new": "Record configuration error;\nblock startup and save reason",
+      "font_size": 7.619999885559082,
+      "bounds": [
+        425.485821459139,
+        435.6843909528942,
+        561.738321459139,
+        461.0336409528942
+      ]
+    },
+    {
+      "page": 3,
+      "old": "No mounted SD: leave config/log\nunavailable",
+      "new": "SD unavailable:\nsettings and log cannot load",
+      "font_size": 7.619999885559082,
+      "bounds": [
+        539.42025,
+        180.1376409528942,
+        659.19975,
+        205.48689095289419
+      ]
+    },
+    {
+      "page": 4,
+      "old": "parseConfig resets Config\ndefaults",
+      "new": "Reset settings to\ndefault values",
+      "font_size": 7.6875,
+      "bounds": [
+        490.51800000000003,
+        22.324458709993582,
+        627.88575,
+        58.23070870999358
+      ]
+    },
+    {
+      "page": 4,
+      "old": "Top-level JSON object and\nversion ",
+      "new": "JSON object with\nversion 1 or 2?",
+      "font_size": 7.6875,
+      "bounds": [
+        474.59033664327274,
+        74.79674552205194,
+        674.5868366432727,
+        125.3280211126031
+      ]
+    },
+    {
+      "page": 4,
+      "old": "Valid required\noperating_mode?",
+      "new": "Valid operating_mode\nfor version 2?",
+      "font_size": 7.6875,
+      "bounds": [
+        499.5768206450033,
+        159.08696184000001,
+        635.5023206450032,
+        209.61821184
+      ]
+    },
+    {
+      "page": 4,
+      "old": "Set selected mode; set CAN\nstartup default to 0",
+      "new": "Choose mode; CAN default\nstartup delay is zero",
+      "font_size": 7.6875,
+      "bounds": [
+        415.04207064500326,
+        223.14750000000004,
+        520.0405706450033,
+        248.71350000000004
+      ]
+    },
+    {
+      "page": 4,
+      "old": "Check every key against mode\nallowlist",
+      "new": "Check that each setting\nis allowed for this mode",
+      "font_size": 7.6875,
+      "bounds": [
+        410.7678206450032,
+        269.76986809341076,
+        524.3148206450032,
+        298.01639886101293
+      ]
+    },
+    {
+      "page": 4,
+      "old": "Keys, bitrate and timing\nvalues valid?",
+      "new": "Setting names, bitrate\nand timings valid?",
+      "font_size": 7.6875,
+      "bounds": [
+        379.07919564500315,
+        319.01639886101293,
+        556.0034456450032,
+        369.54767445156415
+      ]
+    },
+    {
+      "page": 4,
+      "old": "CAN mode?",
+      "new": "CAN mode selected?",
+      "font_size": 7.6875,
+      "bounds": [
+        257.11875,
+        379.9747499999999,
+        357.10949999999997,
+        412.0537499999999
+      ]
+    },
+    {
+      "page": 4,
+      "old": "Accept CAN configuration; no\ndiagnostic jobs",
+      "new": "Accept CAN settings;\nno OBD requests",
+      "font_size": 7.6875,
+      "bounds": [
+        144.95324999999997,
+        467.9782499999999,
+        299.2484999999999,
+        503.8844999999999
+      ]
+    },
+    {
+      "page": 4,
+      "old": "Continue OBD address/job\nvalidation",
+      "new": "Continue checking OBD\naddresses and requests",
+      "font_size": 7.6875,
+      "bounds": [
+        307.114125,
+        491.10149999999993,
+        406.993875,
+        516.6674999999999
+      ]
+    },
+    {
+      "page": 4,
+      "old": "Reject configuration and return\nreason",
+      "new": "Reject settings;\nreport the reason",
+      "font_size": 7.6875,
+      "bounds": [
+        410.75507064500323,
+        422.4981940799999,
+        524.3148206450032,
+        448.0641940799999
+      ]
+    },
+    {
+      "page": 5,
+      "old": "Continue OBD config parsing",
+      "new": "Continue checking OBD settings",
+      "font_size": 7.267499923706055,
+      "bounds": [
+        507.8115,
+        30.0,
+        651.96975,
+        51.639
+      ]
+    },
+    {
+      "page": 5,
+      "old": "Validate width; apply functional\nTX/RX defaults",
+      "new": "Check 11/29-bit format;\napply default CAN addresses",
+      "font_size": 7.267499923706055,
+      "bounds": [
+        526.0035,
+        70.89607323168373,
+        633.77775,
+        95.09407323168374
+      ]
+    },
+    {
+      "page": 5,
+      "old": "Supplied hex IDs and\naddress pair valid?",
+      "new": "CAN IDs and address\ncombination valid?",
+      "font_size": 7.267499923706055,
+      "bounds": [
+        503.1176250000001,
+        121.34407323168374,
+        656.663625,
+        169.13857323168372
+      ]
+    },
+    {
+      "page": 5,
+      "old": "Timing/timeout and requests\narray valid?",
+      "new": "Timings valid and\n1–256 requests?",
+      "font_size": 7.267499923706055,
+      "bounds": [
+        340.4723389456077,
+        182.35132323168375,
+        539.2335889456076,
+        230.43307323168378
+      ]
+    },
+    {
+      "page": 5,
+      "old": "For each job: only request and\ninterval_ms keys",
+      "new": "Check each entry: request\nand interval_ms only",
+      "font_size": 7.267499923706055,
+      "bounds": [
+        386.77396394560765,
+        273.48607323168375,
+        492.93196394560766,
+        297.6840732316837
+      ]
+    },
+    {
+      "page": 5,
+      "old": "Hex bytes, service shape\nand interval valid?",
+      "new": "Request bytes, mode\nand interval valid?",
+      "font_size": 7.267499923706055,
+      "bounds": [
+        350.97571394560765,
+        323.9340732316837,
+        528.7302139456076,
+        371.72857323168375
+      ]
+    },
+    {
+      "page": 5,
+      "old": "Duplicate request bytes\nalready present?",
+      "new": "Is this request\nalready in the list?",
+      "font_size": 7.267499923706055,
+      "bounds": [
+        356.7597257248783,
+        412.09357323168365,
+        524.0239757248783,
+        459.8880732316836
+      ]
+    },
+    {
+      "page": 5,
+      "old": "Store job; increment count",
+      "new": "Store and count request",
+      "font_size": 7.267499923706055,
+      "bounds": [
+        268.8150889456077,
+        470.3445732316836,
+        361.63358894560776,
+        485.8215732316836
+      ]
+    },
+    {
+      "page": 5,
+      "old": "More jobs?",
+      "new": "More requests\nto check?",
+      "font_size": 7.267499923706055,
+      "bounds": [
+        112.83554033273796,
+        462.9064482316836,
+        200.11079033273796,
+        493.2596982316836
+      ]
+    },
+    {
+      "page": 5,
+      "old": "Accept OBD configuration",
+      "new": "Accept OBD settings",
+      "font_size": 7.267499923706055,
+      "bounds": [
+        92.31608894560765,
+        533.0714730758418,
+        221.61758894560762,
+        554.7104730758418
+      ]
+    },
+    {
+      "page": 5,
+      "old": "Reject whole configuration",
+      "new": "Reject all settings",
+      "font_size": 7.267499923706055,
+      "bounds": [
+        510.18002409327283,
+        485.14619823168374,
+        603.4042740932728,
+        500.6231982316837
+      ]
+    },
+    {
+      "page": 6,
+      "old": "After config/file setup",
+      "new": "After settings and file setup",
+      "font_size": 6.885000228881836,
+      "bounds": [
+        603.318441359341,
+        19.728,
+        704.8016913593411,
+        40.272
+      ]
+    },
+    {
+      "page": 6,
+      "old": "Config valid but GPT2\nunavailable?",
+      "new": "Settings valid but\nhardware timer failed?",
+      "font_size": 6.885000228881836,
+      "bounds": [
+        579.3638163593411,
+        65.07900000000001,
+        728.756316359341,
+        110.41650000000003
+      ]
+    },
+    {
+      "page": 6,
+      "old": "Mark timer fault; invalidate\nconfig",
+      "new": "Record timer fault;\nblock startup",
+      "font_size": 6.885000228881836,
+      "bounds": [
+        505.82681192272327,
+        128.27175000000003,
+        593.8303119227232,
+        151.24125000000004
+      ]
+    },
+    {
+      "page": 6,
+      "old": "Config still valid?",
+      "new": "Settings still valid?",
+      "font_size": 6.885000228881836,
+      "bounds": [
+        638.3024830365594,
+        125.35425000000001,
+        756.2917330365592,
+        154.15875
+      ]
+    },
+    {
+      "page": 6,
+      "old": "Allocate and verify external\ncapture/log memory",
+      "new": "Allocate capture and\nlog buffers in external RAM",
+      "font_size": 6.885000228881836,
+      "bounds": [
+        548.6731869227233,
+        191.59499999999997,
+        638.9874369227233,
+        214.56449999999995
+      ]
+    },
+    {
+      "page": 6,
+      "old": "Both pointers are actual\nPSRAM?",
+      "new": "Are both buffers\nin external RAM?",
+      "font_size": 6.885000228881836,
+      "bounds": [
+        344.2440000000001,
+        180.86475000000004,
+        504.37350000000015,
+        226.20225000000005
+      ]
+    },
+    {
+      "page": 6,
+      "old": "Initialize queues and staging\npipeline",
+      "new": "Prepare receive and\nlog queues",
+      "font_size": 6.885000228881836,
+      "bounds": [
+        229.13520759985556,
+        229.77450000000005,
+        323.67720759985554,
+        252.74400000000003
+      ]
+    },
+    {
+      "page": 6,
+      "old": "Free memory; PSRAM_ERROR;\ninvalidate config",
+      "new": "Free buffers; record RAM\nerror and block startup",
+      "font_size": 6.885000228881836,
+      "bounds": [
+        442.3168119227232,
+        242.80274999999997,
+        549.8285619227231,
+        265.77225
+      ]
+    },
+    {
+      "page": 6,
+      "old": "configGood AND sdGood?",
+      "new": "Settings valid and\nSD log ready?",
+      "font_size": 6.885000228881836,
+      "bounds": [
+        278.3235,
+        275.244,
+        456.0675,
+        304.0485
+      ]
+    },
+    {
+      "page": 6,
+      "old": "Set address/response window;\nconfigure CAN1",
+      "new": "Set CAN addresses and\nresponse timeout; start CAN1",
+      "font_size": 6.885000228881836,
+      "bounds": [
+        174.7665,
+        325.6924042431578,
+        276.18899999999996,
+        348.6619042431578
+      ]
+    },
+    {
+      "page": 6,
+      "old": "Set setupAt; leave\nstartup/polling to loop",
+      "new": "Remember startup time;\ncontinue in main loop",
+      "font_size": 6.885000228881836,
+      "bounds": [
+        326.047125,
+        340.84012499999994,
+        408.34387499999997,
+        363.809625
+      ]
+    },
+    {
+      "page": 6,
+      "old": "Set closing=true if config or log\nunavailable",
+      "new": "If settings or SD failed,\nbegin safe closure",
+      "font_size": 6.885000228881836,
+      "bounds": [
+        316.19699999999995,
+        385.4878217478511,
+        418.19399999999996,
+        408.4573217478511
+      ]
+    },
+    {
+      "page": 7,
+      "old": "Next main-loop iteration",
+      "new": "Start next main-loop pass",
+      "font_size": 6.989999771118164,
+      "bounds": [
+        470.1500335237042,
+        27.15345,
+        585.2607835237043,
+        48.0012
+      ]
+    },
+    {
+      "page": 7,
+      "old": "Extend clock; update loop-gap\nmaximum; transfer staging",
+      "new": "Read timer; check loop delay;\nmove received frames",
+      "font_size": 6.989999771118164,
+      "bounds": [
+        476.8032835237041,
+        73.72274999999999,
+        578.6075335237042,
+        97.03349999999999
+      ]
+    },
+    {
+      "page": 7,
+      "old": "pollStop: button + serial; pump\nconsole; update OLED",
+      "new": "Check button/commands;\nupdate serial and OLED",
+      "font_size": 6.989999771118164,
+      "bounds": [
+        476.8032835237041,
+        121.73775,
+        579.1857835237041,
+        145.0485
+      ]
+    },
+    {
+      "page": 7,
+      "old": "finished?",
+      "new": "Run finished?",
+      "font_size": 6.989999771118164,
+      "bounds": [
+        485.93415852370424,
+        172.011375,
+        569.4766585237043,
+        201.246375
+      ]
+    },
+    {
+      "page": 7,
+      "old": "Pump console; MTP.loop; pump\nconsole; return",
+      "new": "Handle USB communication;\nreturn to next loop",
+      "font_size": 6.989999771118164,
+      "bounds": [
+        357.8673541721047,
+        215.794875,
+        465.0956041721047,
+        239.105625
+      ]
+    },
+    {
+      "page": 7,
+      "old": "If config good: transfer and\nprocess capture backlog",
+      "new": "With valid settings,\nprocess captured frames",
+      "font_size": 6.989999771118164,
+      "bounds": [
+        596.1126149722107,
+        211.15125,
+        687.0276149722108,
+        234.46200000000005
+      ]
+    },
+    {
+      "page": 7,
+      "old": "If config good and not closing:\nhealth gates, then CAN or OBD\ncontrol",
+      "new": "If ready and not stopping,\ncheck faults; run CAN/OBD",
+      "font_size": 6.989999771118164,
+      "bounds": [
+        588.9261149722108,
+        258.46200000000005,
+        694.2141149722108,
+        290.16525
+      ]
+    },
+    {
+      "page": 7,
+      "old": "Closing and both receive\nqueues empty; no final\nsummary yet?",
+      "new": "Stopping, receive queues\nempty and final summary\nnot yet written?",
+      "font_size": 6.989999771118164,
+      "bounds": [
+        557.1767399722108,
+        313.41525,
+        725.9634899722108,
+        376.22175000000004
+      ]
+    },
+    {
+      "page": 7,
+      "old": "Write final summary and\nCAPTURE_DRAINED marker",
+      "new": "Write final summary;\nrecord queues drained",
+      "font_size": 6.989999771118164,
+      "bounds": [
+        379.57125,
+        332.85562500000003,
+        479.77350000000007,
+        356.166375
+      ]
+    },
+    {
+      "page": 7,
+      "old": "Pump up to 128 log lines +\nconsole; call MTP.loop",
+      "new": "Process up to 128 lines;\nhandle serial and USB",
+      "font_size": 6.989999771118164,
+      "bounds": [
+        488.46278352370405,
+        395.13487499999997,
+        579.1857835237041,
+        418.445625
+      ]
+    },
+    {
+      "page": 7,
+      "old": "If due and diagnostics idle:\nwrite/flush every 1000 ms",
+      "new": "After 1 s, no request:\nflush pending data",
+      "font_size": 6.989999771118164,
+      "bounds": [
+        488.559158523704,
+        442.01249999999993,
+        579.089408523704,
+        468.48227629757287
+      ]
+    },
+    {
+      "page": 7,
+      "old": "If closing, summary done and text\nqueue empty: final file close and\nexpose SD",
+      "new": "Once stopping and queues empty,\nfinish CAN stop checks, save file\nand allow SD access",
+      "font_size": 6.989999771118164,
+      "bounds": [
+        477.68190852370407,
+        488.57325000000003,
+        589.966658523704,
+        520.2764999999999
+      ]
+    },
+    {
+      "page": 7,
+      "old": "Return; next iteration",
+      "new": "Return to next loop pass",
+      "font_size": 6.989999771118164,
+      "bounds": [
+        482.7897835237043,
+        543.5264999999999,
+        585.2607835237043,
+        564.3742500000001
+      ]
+    },
+    {
+      "page": 8,
+      "old": "CAN1 interrupt",
+      "new": "CAN1 receive interrupt",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        466.2386565887237,
+        35.4533696823686,
+        554.8369065887237,
+        57.535619682368605
+      ]
+    },
+    {
+      "page": 8,
+      "old": "Sample GPT2 + DWT; increment ISR\nentry count",
+      "new": "Read timers; count\nthis interrupt",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        444.92103158872374,
+        86.5969946823686,
+        576.1545315887237,
+        111.29224468236862
+      ]
+    },
+    {
+      "page": 8,
+      "old": "FIFO overflow bit set?",
+      "new": "CAN receive\noverflow flagged?",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        430.11678158872377,
+        140.9761196823686,
+        590.9587815887238,
+        171.95636968236857
+      ]
+    },
+    {
+      "page": 8,
+      "old": "If capture enabled: save first\ndetails; count overrun; clear\nflag",
+      "new": "If capturing, count overrun;\nsave first details; clear flag",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        350.04575946894346,
+        185.9847446823686,
+        451.40750946894343,
+        219.5839946823686
+      ]
+    },
+    {
+      "page": 8,
+      "old": "Run bundled FlexCAN ISR; callback\non each delivered frame",
+      "new": "Run CAN library interrupt;\nhandle each received frame",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        448.833351664961,
+        231.29839864293632,
+        576.1728516649611,
+        255.9936486429363
+      ]
+    },
+    {
+      "page": 8,
+      "old": "onCan: captureEnabled?",
+      "new": "Is frame capture\nenabled?",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        298.1187891174791,
+        269.8853696823686,
+        478.00628911747907,
+        300.8656196823686
+      ]
+    },
+    {
+      "page": 8,
+      "old": "Timestamp frame; sequence++; CAN\nactivity update; count frame\noverrun",
+      "new": "Timestamp and number frame;\nupdate CAN activity;\ncount any overrun",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        322.7472891174791,
+        336.1287446823686,
+        453.3777891174791,
+        369.7279946823686
+      ]
+    },
+    {
+      "page": 8,
+      "old": "Push DTCM staging; count failed\ninsert or update peak",
+      "new": "Queue frame in fast RAM;\ncount full-queue failures",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        329.7541641174791,
+        394.59536968236864,
+        446.3709141174791,
+        419.29061968236863
+      ]
+    },
+    {
+      "page": 8,
+      "old": "FIFO still pending and\npasses < 8?",
+      "new": "More frames pending\nand fewer than 8 passes?",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        504.11028158872364,
+        382.43477365796394,
+        664.9807815887236,
+        431.22302365796395
+      ]
+    },
+    {
+      "page": 8,
+      "old": "Update maximum cycles/us/passes\nand clock disagreement count",
+      "new": "Update worst interrupt time,\npass count and timer checks",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        522.3259065887237,
+        466.16861968236867,
+        646.7651565887236,
+        490.86386968236866
+      ]
+    },
+    {
+      "page": 9,
+      "old": "Main calls transferCapture",
+      "new": "Move newly captured frames",
+      "font_size": 7.567500114440918,
+      "bounds": [
+        381.0704999999999,
+        30.0,
+        517.50225,
+        52.515
+      ]
+    },
+    {
+      "page": 9,
+      "old": "Move limit not reached;\nbacklog space and staged\nframe available?",
+      "new": "Below 512 moves, with\na frame waiting and space\nin the larger buffer?",
+      "font_size": 7.567500114440918,
+      "bounds": [
+        354.397875,
+        79.05149999999999,
+        546.308625,
+        146.9805
+      ]
+    },
+    {
+      "page": 9,
+      "old": "Copy one record into PSRAM;\nrepeat up to 512",
+      "new": "Copy frame to external RAM;\nrepeat up to 512 times",
+      "font_size": 7.567500114440918,
+      "bounds": [
+        218.32559437012625,
+        154.10006734268845,
+        328.02134437012626,
+        179.2805673426884
+      ]
+    },
+    {
+      "page": 9,
+      "old": "Update PSRAM peak; enter bounded\ndecoder drain",
+      "new": "Record buffer peak;\nstart limited frame processing",
+      "font_size": 7.567500114440918,
+      "bounds": [
+        509.6931428469537,
+        158.0756580707538,
+        642.9763928469538,
+        183.25615807075383
+      ]
+    },
+    {
+      "page": 9,
+      "old": "Validate Classical CAN ID/DLC;\nformat ASC; fault if\nunrepresentable",
+      "new": "Check CAN ID/length; create ASC\nline; record invalid-frame fault",
+      "font_size": 7.567500114440918,
+      "bounds": [
+        265.9185,
+        248.199,
+        381.0705,
+        282.4635
+      ]
+    },
+    {
+      "page": 9,
+      "old": "OBD: trace accepted RX IDs,\nincluding RTR; others not\nexported",
+      "new": "OBD: log matching IDs\nand remote frames;\nexclude other IDs",
+      "font_size": 7.567500114440918,
+      "bounds": [
+        472.1831249999999,
+        247.45799999999997,
+        578.9253749999999,
+        281.72249999999997
+      ]
+    },
+    {
+      "page": 9,
+      "old": "Increment captureDrained; flag\nframe overrun",
+      "new": "Count processed frame;\nflag any hardware overrun",
+      "font_size": 7.567500114440918,
+      "bounds": [
+        371.21324999999996,
+        313.9635,
+        483.44174999999996,
+        339.144
+      ]
+    },
+    {
+      "page": 9,
+      "old": "OBD, not closing,\nnon-remote?",
+      "new": "OBD, not stopping\nand not a remote frame?",
+      "font_size": 7.567500114440918,
+      "bounds": [
+        360.427875,
+        362.394,
+        494.22712499999994,
+        412.1535
+      ]
+    },
+    {
+      "page": 9,
+      "old": "DiagnosticCore.receive using\ncaptured milliseconds",
+      "new": "Pass frame and its captured\ntime to response handling",
+      "font_size": 7.567500114440918,
+      "bounds": [
+        262.33124999999995,
+        418.32450000000006,
+        369.08325,
+        443.505
+      ]
+    },
+    {
+      "page": 9,
+      "old": "After drain: report new drops;\nmark capture loss as fault",
+      "new": "Report new dropped frames;\nmark receive loss as a fault",
+      "font_size": 7.567500114440918,
+      "bounds": [
+        374.16149999999993,
+        456.9007844083387,
+        480.4934999999999,
+        482.08128440833866
+      ]
+    },
+    {
+      "page": 9,
+      "old": "Return to loop health gates",
+      "new": "Return to fault checks",
+      "font_size": 7.567500114440918,
+      "bounds": [
+        357.30825,
+        502.0983749999999,
+        497.34675000000004,
+        524.6133749999999
+      ]
+    },
+    {
+      "page": 10,
+      "old": "CAN branch after healthy loop\ngates",
+      "new": "CAN mode after fault checks",
+      "font_size": 8.467499732971191,
+      "bounds": [
+        425.68275,
+        30.00006627296588,
+        583.2453110038829,
+        69.50843372703412
+      ]
+    },
+    {
+      "page": 10,
+      "old": "stopRequested?",
+      "new": "Did user request\na stop?",
+      "font_size": 8.467499732971191,
+      "bounds": [
+        433.8387805019415,
+        98.50875000000002,
+        575.0892805019416,
+        133.79925000000003
+      ]
+    },
+    {
+      "page": 10,
+      "old": "stopRun: user requested stop",
+      "new": "Stop recording at user request",
+      "font_size": 8.467499732971191,
+      "bounds": [
+        311.75175,
+        160.890375,
+        432.12749999999994,
+        178.835625
+      ]
+    },
+    {
+      "page": 10,
+      "old": "Not running and startup\ndelay elapsed?",
+      "new": "Not recording and\nstartup delay passed?",
+      "font_size": 8.467499732971191,
+      "bounds": [
+        533.5526436178233,
+        163.1327765955441,
+        728.4896436178233,
+        218.7580265955441
+      ]
+    },
+    {
+      "page": 10,
+      "old": "Set capture origin/runStart;\nrunning=true; captureEnabled=true",
+      "new": "Set recording start time;\nenable frame capture",
+      "font_size": 8.467499732971191,
+      "bounds": [
+        604.6804762317639,
+        302.742,
+        745.3249762317639,
+        330.855
+      ]
+    },
+    {
+      "page": 10,
+      "old": "Running and nonzero\nduration reached?",
+      "new": "Recording time limit\nreached?",
+      "font_size": 8.467499732971191,
+      "bounds": [
+        395.5185,
+        230.75802659554415,
+        575.4045000000001,
+        286.3832765955441
+      ]
+    },
+    {
+      "page": 10,
+      "old": "stopRun: configured duration\nfinished",
+      "new": "Stop: configured time is over",
+      "font_size": 8.467499732971191,
+      "bounds": [
+        211.5121348060467,
+        339.219,
+        329.53663480604666,
+        367.332
+      ]
+    },
+    {
+      "page": 10,
+      "old": "Running and no callback\ntraffic for >3000 ms?",
+      "new": "No received traffic\nfor more than 3 seconds?",
+      "font_size": 8.467499732971191,
+      "bounds": [
+        383.7491249999999,
+        342.099,
+        587.1738749999998,
+        397.72425
+      ]
+    },
+    {
+      "page": 10,
+      "old": "Disable capture atomically;\nstopRun: no traffic",
+      "new": "Disable capture safely;\nstop for no traffic",
+      "font_size": 8.467499732971191,
+      "bounds": [
+        327.4878413714192,
+        443.96737499999995,
+        437.9553413714192,
+        472.08037499999995
+      ]
+    },
+    {
+      "page": 10,
+      "old": "Wait/continue; summary every 1000\nms while running",
+      "new": "Wait or continue; update\nsummary once per second",
+      "font_size": 8.467499732971191,
+      "bounds": [
+        514.9893749999999,
+        442.464375,
+        659.3583749999998,
+        470.577375
+      ]
+    },
+    {
+      "page": 10,
+      "old": "Common log/USB service and next\nloop",
+      "new": "Handle logs and USB;\nreturn to next loop",
+      "font_size": 8.467499732971191,
+      "bounds": [
+        168.37690862858057,
+        511.08037499999995,
+        367.6421586285806,
+        550.5888749999999
+      ]
+    },
+    {
+      "page": 11,
+      "old": "OBD control branch",
+      "new": "OBD control in main loop",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        449.85675,
+        27.090449999999986,
+        547.6215,
+        47.99069999999999
+      ]
+    },
+    {
+      "page": 11,
+      "old": "Handle early stop; tick\ndiagnostics only when\ncapturePending=0",
+      "new": "Check stop; update reply\ntimers only when receive\nqueues are empty",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        456.861,
+        72.17025000000001,
+        540.61725,
+        103.95375000000001
+      ]
+    },
+    {
+      "page": 11,
+      "old": "Transaction ended?",
+      "new": "Current request\ntransaction ended?",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        429.32887500000004,
+        128.70375,
+        568.149375,
+        158.01225000000002
+      ]
+    },
+    {
+      "page": 11,
+      "old": "Any hardware TX still\npending?",
+      "new": "Any hardware transmission\nstill pending?",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        295.41225,
+        167.03775,
+        442.76474999999994,
+        213.17475000000002
+      ]
+    },
+    {
+      "page": 11,
+      "old": "Stop: TX pending at transaction\nend",
+      "new": "Stop: transmission\nnot confirmed",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        227.437125,
+        236.283,
+        333.39637500000003,
+        259.65225
+      ]
+    },
+    {
+      "page": 11,
+      "old": "If discovery active and not\nclosing: finishTransaction",
+      "new": "If scan active, finish\nits request unless stopping",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        398.3651249999999,
+        234.34912500000002,
+        487.16437499999995,
+        257.71837500000004
+      ]
+    },
+    {
+      "page": 11,
+      "old": "Not\nrunning/stopping/closing\nand startup elapsed?",
+      "new": "Not recording/stopping,\nand startup delay passed?",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        450.6333750000001,
+        269.41875,
+        616.7441250000002,
+        332.38575
+      ]
+    },
+    {
+      "page": 11,
+      "old": "Begin discovery once",
+      "new": "Start discovery once",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        491.81062500000013,
+        375.727125,
+        575.5668750000001,
+        390.681375
+      ]
+    },
+    {
+      "page": 11,
+      "old": "Discovery busy?",
+      "new": "Still discovering\nsupported requests?",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        474.82012500000013,
+        425.1705,
+        592.5573750000001,
+        454.479
+      ]
+    },
+    {
+      "page": 11,
+      "old": "When request gates permit: get\nsupport-map request and transmit",
+      "new": "When allowed, send the next\nsupported-PID map request",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        390.04650000000004,
+        481.04100000000005,
+        503.0085,
+        504.41025
+      ]
+    },
+    {
+      "page": 11,
+      "old": "Discovery done: inventory,\nsupport filtering and\nexpected-ECU maps",
+      "new": "List ECUs; filter requests;\nidentify expected ECUs",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        602.1999268316251,
+        472.62675,
+        692.5524268316251,
+        504.41025
+      ]
+    },
+    {
+      "page": 11,
+      "old": "Return to running OBD control /\nnext loop",
+      "new": "Return to OBD polling\nor next loop",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        469.50075,
+        533.324625,
+        619.08375,
+        566.123625
+      ]
+    },
+    {
+      "page": 12,
+      "old": "Discovery.begin(false): reset\nscan state",
+      "new": "Reset supported-PID scan",
+      "font_size": 6.825000286102295,
+      "bounds": [
+        479.031856098975,
+        30.0,
+        611.775106098975,
+        61.94625
+      ]
+    },
+    {
+      "page": 12,
+      "old": "Build mode/range request (02 adds\nframe00)",
+      "new": "Build next support-map request;\nMode 02 uses freeze frame 00",
+      "font_size": 6.825000286102295,
+      "bounds": [
+        488.31573109897505,
+        87.71062500000001,
+        602.491231098975,
+        110.476875
+      ]
+    },
+    {
+      "page": 12,
+      "old": "Observe eligible responder ID;\nadd if space, otherwise overflow",
+      "new": "Register responding ECU;\nflag overflow if inventory full",
+      "font_size": 6.825000286102295,
+      "bounds": [
+        344.607375,
+        127.4925,
+        449.282625,
+        150.25875
+      ]
+    },
+    {
+      "page": 12,
+      "old": "Positive payload matches\nexact current map layout?",
+      "new": "Positive reply matches\nthe requested support map?",
+      "font_size": 6.825000286102295,
+      "bounds": [
+        310.6954810989751,
+        178.36474096214369,
+        482.26173109897513,
+        223.29574096214373
+      ]
+    },
+    {
+      "page": 12,
+      "old": "Store/OR 32 support bits; mark\nrange known",
+      "new": "Combine 32 support bits;\nmark this range as known",
+      "font_size": 6.825000286102295,
+      "bounds": [
+        430.063875,
+        242.26349999999996,
+        531.694875,
+        265.02975
+      ]
+    },
+    {
+      "page": 12,
+      "old": "At transaction completion:\ninspect retry conditions",
+      "new": "At request end,\ncheck retry conditions",
+      "font_size": 6.825000286102295,
+      "bounds": [
+        363.198375,
+        294.574875,
+        449.282625,
+        317.34112500000003
+      ]
+    },
+    {
+      "page": 12,
+      "old": "First attempt and map may\nbe missing?",
+      "new": "First attempt and\nexpected map missing?",
+      "font_size": 6.825000286102295,
+      "bounds": [
+        317.6356060989751,
+        335.01601768316254,
+        494.4901060989751,
+        379.9470176831625
+      ]
+    },
+    {
+      "page": 12,
+      "old": "Retry same request once",
+      "new": "Retry this request once",
+      "font_size": 6.825000286102295,
+      "bounds": [
+        569.8733560989751,
+        350.19451768316253,
+        653.6768560989751,
+        364.76851768316254
+      ]
+    },
+    {
+      "page": 12,
+      "old": "Range < E0 and any\ncontinuation bit?",
+      "new": "Below range E0 and\nanother range advertised?",
+      "font_size": 6.825000286102295,
+      "bounds": [
+        216.59394891975103,
+        386.76301768316256,
+        355.9401989197511,
+        431.69401768316254
+      ]
+    },
+    {
+      "page": 12,
+      "old": "Advance range by 0x20",
+      "new": "Move to next 32-ID range",
+      "font_size": 6.825000286102295,
+      "bounds": [
+        383.14987500000007,
+        447.78751768316255,
+        464.7041250000001,
+        462.36151768316256
+      ]
+    },
+    {
+      "page": 12,
+      "old": "Reset range; advance next service",
+      "new": "Start next service at range 00",
+      "font_size": 6.825000286102295,
+      "bounds": [
+        228.97683474511996,
+        474.01033018316264,
+        341.62608474511995,
+        488.58433018316265
+      ]
+    },
+    {
+      "page": 12,
+      "old": "All four services complete?",
+      "new": "All four services\nchecked?",
+      "font_size": 6.825000286102295,
+      "bounds": [
+        310.69548109897505,
+        510.36226768316254,
+        488.31573109897505,
+        538.9110176831625
+      ]
+    },
+    {
+      "page": 12,
+      "old": "Discovery inactive; use collected\nevidence",
+      "new": "Finish discovery;\nuse collected support evidence",
+      "font_size": 6.825000286102295,
+      "bounds": [
+        602.491231098975,
+        507.3945176831626,
+        752.4139810989751,
+        539.3407676831625
+      ]
+    },
+    {
+      "page": 13,
+      "old": "For each configured request",
+      "new": "Check each configured request",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        68.5623834817204,
+        66.38628661584187,
+        211.1651334817204,
+        88.48053661584187
+      ]
+    },
+    {
+      "page": 13,
+      "old": "No bitmap, unknown\ninventory, discovery active\nor overflow?",
+      "new": "Support unknown, no map,\nscan unfinished or\nECU list overflowed?",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        44.9463834817204,
+        108.7273440702929,
+        234.78113348172042,
+        175.3633440702929
+      ]
+    },
+    {
+      "page": 13,
+      "old": "KEEP job conservatively",
+      "new": "Keep if uncertain",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        459.98959097815504,
+        293.7313440702929,
+        549.0213409781551,
+        309.5300940702929
+      ]
+    },
+    {
+      "page": 13,
+      "old": "Evaluate map/terminal-range\nevidence per ECU",
+      "new": "Check each ECU's\nsupport-map evidence",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        299.6520169634408,
+        129.6909690702929,
+        403.1302669634408,
+        154.39971907029292
+      ]
+    },
+    {
+      "page": 13,
+      "old": "Any ECU supports requested\nidentifier?",
+      "new": "Does any ECU support\nthis identifier?",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        474.42296597815516,
+        117.63734407029294,
+        682.4332159781551,
+        166.45334407029293
+      ]
+    },
+    {
+      "page": 13,
+      "old": "Every ECU explicitly\nunsupported?",
+      "new": "Do all known ECUs\nconfirm no support?",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        503.74459097815514,
+        203.96309407029287,
+        653.1115909781552,
+        252.77909407029287
+      ]
+    },
+    {
+      "page": 13,
+      "old": "SKIP job; log unsupported reason",
+      "new": "Skip; log no support",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        618.3599659781551,
+        293.73134407029295,
+        737.5387159781551,
+        309.53009407029293
+      ]
+    },
+    {
+      "page": 13,
+      "old": "Log per-job KEEP/SKIP and final\ncounts",
+      "new": "Record keep/skip reasons\nand final request counts",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        529.0732159781552,
+        346.1405940702929,
+        645.7709659781551,
+        370.84934407029283
+      ]
+    },
+    {
+      "page": 13,
+      "old": "At least one enabled job?",
+      "new": "Any requests\nstill enabled?",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        494.6553409781551,
+        411.3493440702929,
+        677.9493409781551,
+        442.34684407029295
+      ]
+    },
+    {
+      "page": 13,
+      "old": "Begin schedule; set runStart and\nlastContact",
+      "new": "Start polling schedule\nand contact timer",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        636.3592159781551,
+        473.52212184455357,
+        752.2334659781551,
+        498.23087184455363
+      ]
+    },
+    {
+      "page": 13,
+      "old": "Before each request: construct\nknown expected responder list",
+      "new": "Before sending, list the ECUs\nknown to support the request",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        639.6659659781551,
+        526.5898440702929,
+        748.9267159781551,
+        551.2985940702929
+      ]
+    },
+    {
+      "page": 14,
+      "old": "OBD running",
+      "new": "OBD polling active",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        106.06564015247444,
+        68.78261486658492,
+        188.22664015247443,
+        89.29361486658492
+      ]
+    },
+    {
+      "page": 14,
+      "old": "missedProbes >= 2?",
+      "new": "Two connection probes\nmissed?",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        76.39864015247448,
+        107.22425315544658,
+        217.14364015247446,
+        135.98225315544656
+      ]
+    },
+    {
+      "page": 14,
+      "old": "Stop: ECU disconnected",
+      "new": "Stop: ECU link lost",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        35.840696432395745,
+        256.8815031554464,
+        118.36319643239574,
+        271.56050315544644
+      ]
+    },
+    {
+      "page": 14,
+      "old": "User stop or configured\nduration reached?",
+      "new": "User stop or\nrecording time limit?",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        287.27070207519773,
+        98.97162815544657,
+        444.82620207519767,
+        144.23487815544655
+      ]
+    },
+    {
+      "page": 14,
+      "old": "If diagnostics idle stop;\notherwise wait for current\nexchange",
+      "new": "Stop when current request\nfinishes; otherwise wait",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        495.8037020751977,
+        191.79425315544654,
+        580.2252020751977,
+        222.98000315544655
+      ]
+    },
+    {
+      "page": 14,
+      "old": "Diagnostics idle, capture\nempty and spacing ready?",
+      "new": "No active request, receive\nqueues empty and gap elapsed?",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        278.4904520751977,
+        185.44120710505865,
+        454.41495207519773,
+        230.70445710505862
+      ]
+    },
+    {
+      "page": 14,
+      "old": "probeNeeded?",
+      "new": "Connection probe\nneeded?",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        314.87802202481697,
+        283.55900315544653,
+        420.4765220248169,
+        312.3170031554465
+      ]
+    },
+    {
+      "page": 14,
+      "old": "Submit 01 00 connection probe",
+      "new": "Send connection check: 01 00",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        272.212772024817,
+        393.61550315544656,
+        375.008522024817,
+        408.2945031554466
+      ]
+    },
+    {
+      "page": 14,
+      "old": "Mode04 queued?",
+      "new": "Mode 04 clear\nrequest queued?",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        475.9167020751977,
+        283.55900315544653,
+        597.5794520751977,
+        312.3170031554465
+      ]
+    },
+    {
+      "page": 14,
+      "old": "Build Mode04 confirmation\ninventory and submit clear",
+      "new": "List target ECUs;\nsend the clear request",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        494.6706711050264,
+        370.68350315544654,
+        583.6919211050265,
+        393.61550315544656
+      ]
+    },
+    {
+      "page": 14,
+      "old": "Round-robin find enabled due job;\nupdate schedule counters",
+      "new": "Choose next due request fairly;\nrecord missed polling periods",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        603.0687020751977,
+        323.0093781554466,
+        714.2862020751977,
+        345.9413781554466
+      ]
+    },
+    {
+      "page": 14,
+      "old": "Submit selected request;\nincrement sent only on success",
+      "new": "Send request; count\nonly accepted submissions",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        609.1977020751976,
+        389.48900315544654,
+        712.7397020751978,
+        412.42100315544656
+      ]
+    },
+    {
+      "page": 14,
+      "old": "Any submission failure: stop\nlogging",
+      "new": "If submission fails,\nstop recording",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        484.6287020751977,
+        462.2780031554465,
+        577.8469520751978,
+        485.21000315544654
+      ]
+    },
+    {
+      "page": 14,
+      "old": "Summary if due; common service;\nnext loop",
+      "new": "Update summary when due;\nhandle common tasks; next loop",
+      "font_size": 6.877500057220459,
+      "bounds": [
+        505.0725967117711,
+        497.0667531554465,
+        662.581596711771,
+        529.2485031554465
+      ]
+    },
+    {
+      "page": 15,
+      "old": "startRequest",
+      "new": "Start an OBD request",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        452.5212468579558,
+        30.0,
+        542.1582468579558,
+        52.335750000000004
+      ]
+    },
+    {
+      "page": 15,
+      "old": "OBD/config/spacing gates\npass?",
+      "new": "Mode, settings and\nminimum send gap ready?",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        402.6001218579558,
+        80.03101664888159,
+        592.0793718579558,
+        129.3885166488816
+      ]
+    },
+    {
+      "page": 15,
+      "old": "Get expected ECU IDs; remember\nexchange trace",
+      "new": "Identify expected ECUs;\nremember request for the log",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        306.0128526005849,
+        141.75607427746732,
+        428.57485260058496,
+        166.73557427746732
+      ]
+    },
+    {
+      "page": 15,
+      "old": "DiagnosticCore.start guards\npass?",
+      "new": "Request engine ready\nto start?",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        266.302227600585,
+        194.48557427746735,
+        468.28547760058495,
+        243.84307427746734
+      ]
+    },
+    {
+      "page": 15,
+      "old": "Reset request state; build padded\nSingle Frame",
+      "new": "Reset request state; build\none padded CAN frame",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        307.038477600585,
+        273.55126664888155,
+        427.549227600585,
+        298.5307666488816
+      ]
+    },
+    {
+      "page": 15,
+      "old": "Sink mode/ready/SD/fault\ngates pass?",
+      "new": "OBD sender ready,\nSD good and no fault?",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        274.228227600585,
+        323.42064164888154,
+        460.35947760058497,
+        372.77814164888156
+      ]
+    },
+    {
+      "page": 15,
+      "old": "Briefly mask IRQs; scan TX\nmailboxes8..15; submit",
+      "new": "Pause interrupts briefly;\nsubmit in free TX slot",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        317.285727600585,
+        412.9421416488815,
+        417.301977600585,
+        437.9216416488815
+      ]
+    },
+    {
+      "page": 15,
+      "old": "Exactly one frame accepted?",
+      "new": "Exactly one frame\naccepted for sending?",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        262.53722760058497,
+        462.2562136527475,
+        472.05047760058494,
+        493.5957136527475
+      ]
+    },
+    {
+      "page": 15,
+      "old": "Log TX; mark request active;\nupdate submission gap clock",
+      "new": "Log TX; mark request active;\nstart minimum-gap timer",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        315.8180960589093,
+        531.6784636527475,
+        420.46109605890933,
+        556.6579636527476
+      ]
+    },
+    {
+      "page": 15,
+      "old": "Return success; await responses",
+      "new": "Request started;\nwait for ECU replies",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        84.92335260058493,
+        533.0003386527476,
+        252.1178526005849,
+        555.3360886527475
+      ]
+    },
+    {
+      "page": 15,
+      "old": "Return failure; caller stops when\nrequired",
+      "new": "Return failure;\ncaller stops if required",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        592.0793718579558,
+        508.28814164888155,
+        707.5628718579558,
+        533.2676416488816
+      ]
+    },
+    {
+      "page": 16,
+      "old": "DiagnosticCore.receive(frame,\ncaptured ms)",
+      "new": "Handle received OBD frame\nusing its captured time",
+      "font_size": 7.559999942779541,
+      "bounds": [
+        432.249,
+        17.839050600000004,
+        588.1695,
+        53.1693006
+      ]
+    },
+    {
+      "page": 16,
+      "old": "Active, not older than start, \naccepted ID and valid DLC?",
+      "new": "Request active, time valid,\nCAN ID and length accepted?",
+      "font_size": 7.559999942779541,
+      "bounds": [
+        431.94562097282335,
+        78.9323604513622,
+        588.1695,
+        140.63175
+      ]
+    },
+    {
+      "page": 16,
+      "old": "SF length valid and payload\nmatches current request?",
+      "new": "Single-frame length valid\nand reply matches request?",
+      "font_size": 7.559999942779541,
+      "bounds": [
+        30.771375000000006,
+        245.89875,
+        233.437125,
+        295.61475
+      ]
+    },
+    {
+      "page": 16,
+      "old": "Update lastResponse; get ECU\nstate; copy SF payload",
+      "new": "Update reply time; find ECU;\ncopy complete payload",
+      "font_size": 7.559999942779541,
+      "bounds": [
+        26.14343684276743,
+        338.35832258386506,
+        139.53368684276745,
+        363.51707258386506
+      ]
+    },
+    {
+      "page": 16,
+      "old": "Complete assembled payload",
+      "new": "Handle assembled response",
+      "font_size": 7.559999942779541,
+      "bounds": [
+        28.56710332697137,
+        427.788375,
+        136.49585332697137,
+        443.870625
+      ]
+    },
+    {
+      "page": 16,
+      "old": "FF DLC/total length valid\nand first bytes match?",
+      "new": "First-frame length valid\nand reply matches request?",
+      "font_size": 7.559999942779541,
+      "bounds": [
+        251.72849999999994,
+        244.29975000000002,
+        434.17199999999997,
+        294.01575
+      ]
+    },
+    {
+      "page": 16,
+      "old": "Update lastResponse; state\nlength/have=6; reset\nsequence/block",
+      "new": "Store total length and first\n6 bytes; reset sequence\nand block counters",
+      "font_size": 7.559999942779541,
+      "bounds": [
+        278.53575,
+        349.5419999999999,
+        379.74075,
+        383.77649999999994
+      ]
+    },
+    {
+      "page": 16,
+      "old": "Copy first6 bytes; mark\nreceiving; send Flow Control",
+      "new": "Begin assembly; send\npermission for more frames",
+      "font_size": 7.559999942779541,
+      "bounds": [
+        226.78799999999993,
+        441.9960000000001,
+        330.49799999999993,
+        467.15475000000004
+      ]
+    },
+    {
+      "page": 16,
+      "old": "PCI2: continue existing ECU\nassembly",
+      "new": "Consecutive frame: continue\nthat ECU's response",
+      "font_size": 7.559999942779541,
+      "bounds": [
+        458.350875,
+        262.01925000000006,
+        562.067625,
+        287.17800000000005
+      ]
+    },
+    {
+      "page": 16,
+      "old": "Ignore/return; malformed\nrecognized frames emit reason",
+      "new": "Ignore unrelated frame; report\nrecognized malformed response",
+      "font_size": 7.559999942779541,
+      "bounds": [
+        289.9604999999999,
+        501.7012500000001,
+        448.2734999999999,
+        537.0315
+      ]
+    },
+    {
+      "page": 16,
+      "old": "PCI nibble?",
+      "new": "Which ISO-TP\nframe type?",
+      "font_size": 7.559999942779541,
+      "bounds": [
+        463.11899999999997,
+        171.38175,
+        557.2995,
+        202.947
+      ]
+    },
+    {
+      "page": 17,
+      "old": "Consecutive frame PCI2",
+      "new": "Handle consecutive frame",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        443.1325621719751,
+        20.36925,
+        551.7970621719751,
+        39.63074999999999
+      ]
+    },
+    {
+      "page": 17,
+      "old": "ECU assembly active?",
+      "new": "Is this ECU building\na response?",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        425.7719371719751,
+        66.14249999999996,
+        569.1576871719751,
+        93.13349999999996
+      ]
+    },
+    {
+      "page": 17,
+      "old": "CF sequence/DLC valid?",
+      "new": "Frame number and\nlength correct?",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        418.9533121719751,
+        122.33362499999994,
+        575.9763121719751,
+        149.32462499999994
+      ]
+    },
+    {
+      "page": 17,
+      "old": "Copy bytes; increment have;\nsequence modulo16; last=now",
+      "new": "Copy bytes; advance sequence\nnumber and refresh reply time",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        336.793125,
+        163.30181249999995,
+        431.20687499999997,
+        184.83281249999996
+      ]
+    },
+    {
+      "page": 17,
+      "old": "have == total length?",
+      "new": "Response fully\nassembled?",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        317.06468717197527,
+        202.83281249999993,
+        451.1901871719753,
+        229.82381249999992
+      ]
+    },
+    {
+      "page": 17,
+      "old": "If block count reaches8: reset\ncount and send Flow Control",
+      "new": "After 8 frames, send another\nFlow Control permission",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        212.03293782802484,
+        263.57399999999996,
+        303.38593782802485,
+        285.105
+      ]
+    },
+    {
+      "page": 17,
+      "old": "Complete: receiving=false;\nlast=now; complete=false",
+      "new": "Finish assembly;\nprepare validation",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        342.4829371719752,
+        266.23574999999994,
+        425.7719371719752,
+        287.76675
+      ]
+    },
+    {
+      "page": 17,
+      "old": "Request matches?",
+      "new": "Does response match\nthe current request?",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        323.5293121719752,
+        310.26675,
+        444.7255621719752,
+        337.25775
+      ]
+    },
+    {
+      "page": 17,
+      "old": "Validate data layout/value",
+      "new": "Check data format/value",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        253.3753792756887,
+        348.15525,
+        334.3513792756887,
+        361.95074999999997
+      ]
+    },
+    {
+      "page": 17,
+      "old": "Invalid validation result?",
+      "new": "Response data\ninvalid?",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        98.60025000000003,
+        371.09849999999994,
+        249.90075000000002,
+        398.0894999999999
+      ]
+    },
+    {
+      "page": 17,
+      "old": "Preserve invalid payload event;\npending=false; not complete",
+      "new": "Log invalid payload;\ndo not mark ECU complete",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        23.82034498425483,
+        413.75249999999994,
+        120.55234498425483,
+        435.28349999999995
+      ]
+    },
+    {
+      "page": 17,
+      "old": "Negative payload 7F?",
+      "new": "Negative response\nstarting with 7F?",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        207.58195665853046,
+        409.3394999999999,
+        346.7062066585305,
+        436.3304999999999
+      ]
+    },
+    {
+      "page": 17,
+      "old": "NRC78: pending=true; other NRC:\ncomplete=true; emit event",
+      "new": "78: ECU still processing;\nother negative reply: complete",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        144.3975,
+        470.93324999999993,
+        249.90075000000002,
+        492.46424999999994
+      ]
+    },
+    {
+      "page": 17,
+      "old": "Positive: pending=false,\ncomplete=true; emit POSITIVE",
+      "new": "Positive response:\nmark ECU complete and log it",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        304.7985,
+        470.93324999999993,
+        400.2607499999999,
+        492.46424999999994
+      ]
+    },
+    {
+      "page": 17,
+      "old": "Return to active request\ncollector",
+      "new": "Continue collecting replies\nfor the current request",
+      "font_size": 6.442500114440918,
+      "bounds": [
+        319.4770858398137,
+        542.9238394866277,
+        426.1240858398137,
+        573.1233394866276
+      ]
+    },
+    {
+      "page": 18,
+      "old": "Fully assembled matched payload",
+      "new": "Check assembled matching reply",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        509.62161014074684,
+        22.877851200000002,
+        679.5048601407468,
+        44.954101200000004
+      ]
+    },
+    {
+      "page": 18,
+      "old": "Null or empty?",
+      "new": "Payload missing\nor empty?",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        538.8978601407468,
+        69.86325000000001,
+        650.2286101407469,
+        100.83525
+      ]
+    },
+    {
+      "page": 18,
+      "old": "Service7F or44?",
+      "new": "Negative reply\nor clear acknowledgement?",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        433.842375,
+        124.752375,
+        558.381375,
+        155.724375
+      ]
+    },
+    {
+      "page": 18,
+      "old": "Require length3 for negative;\nlength1 for clear acknowledgement",
+      "new": "Require 3 bytes for negative;\n1 byte for clear acknowledgement",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        322.402875,
+        182.33384999999998,
+        445.597125,
+        207.02234999999996
+      ]
+    },
+    {
+      "page": 18,
+      "old": "Service41/42/46/49 with\nreviewed identifier?",
+      "new": "Known definition for\nservice 41/42/46/49?",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        516.8977340080528,
+        177.474375,
+        690.9374840080527,
+        226.249125
+      ]
+    },
+    {
+      "page": 18,
+      "old": "Return Unverified",
+      "new": "Definition not reviewed;\nretain raw data",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        662.68875,
+        467.03549999999996,
+        755.5889999999999,
+        489.1117499999999
+      ]
+    },
+    {
+      "page": 18,
+      "old": "Support-map identifier?",
+      "new": "Supported-ID\nbitmap reply?",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        519.8528665915472,
+        273.55959375,
+        689.7548665915472,
+        304.53159375
+      ]
+    },
+    {
+      "page": 18,
+      "old": "Require offset+4; reject E0\nreserved continuation bit",
+      "new": "Check bitmap length; reject\nreserved continuation at E0",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        420.7177340080526,
+        321.0744375,
+        516.8977340080527,
+        345.7629375
+      ]
+    },
+    {
+      "page": 18,
+      "old": "Service41 or42?",
+      "new": "Live or freeze-frame\nresponse: 41/42?",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        543.3161090080525,
+        342.86724108,
+        667.0413590080526,
+        373.83924107999997
+      ]
+    },
+    {
+      "page": 18,
+      "old": "Require offset + reviewed PID\ndata length",
+      "new": "Check PID length\nand response header",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        501.1172336112344,
+        413.39175,
+        608.0117336112344,
+        438.08025
+      ]
+    },
+    {
+      "page": 18,
+      "old": "49 02 VIN?",
+      "new": "VIN response\n49 02?",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        651.3285000000001,
+        386.0512499999999,
+        741.2437500000001,
+        417.02324999999996
+      ]
+    },
+    {
+      "page": 18,
+      "old": "Require20 bytes, count1,\nvalid17-character VIN",
+      "new": "Check 20 bytes, count 1,\nand 17-character VIN",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        549.2538601407468,
+        467.03549999999996,
+        639.8726101407469,
+        491.72399999999993
+      ]
+    },
+    {
+      "page": 18,
+      "old": "Return LayoutChecked or explicit\nWrongLength / InvalidValue",
+      "new": "Return checked result,\nwrong length or invalid value",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        426.7222351407468,
+        526.2239999999999,
+        592.5209851407469,
+        560.889
+      ]
+    },
+    {
+      "page": 18,
+      "old": "WrongLength",
+      "new": "Reject wrong length",
+      "font_size": 7.4175004959106445,
+      "bounds": [
+        666.1132500000001,
+        125.68912499999999,
+        754.6867500000001,
+        141.475125
+      ]
+    },
+    {
+      "page": 19,
+      "old": "tick(now), active request only",
+      "new": "Check active request timers",
+      "font_size": 7.732500076293945,
+      "bounds": [
+        93.44025,
+        67.71000000000001,
+        246.15975000000003,
+        90.696
+      ]
+    },
+    {
+      "page": 19,
+      "old": "Expire receiving states with\n>=1000 ms inactivity",
+      "new": "Expire multi-frame replies\nafter 1 s without a frame",
+      "font_size": 7.732500076293945,
+      "bounds": [
+        118.72462500000002,
+        116.23903495276443,
+        220.875375,
+        141.94753495276444
+      ]
+    },
+    {
+      "page": 19,
+      "old": "waiting = any receiving or\npending state",
+      "new": "Any ECU assembling\nor pending: keep waiting",
+      "font_size": 7.732500076293945,
+      "bounds": [
+        121.83599999999998,
+        164.26033991602569,
+        217.76399999999998,
+        189.96883991602567
+      ]
+    },
+    {
+      "page": 19,
+      "old": "Every expected ECU complete\nand not waiting?",
+      "new": "All expected ECUs done\nand none still waiting?",
+      "font_size": 7.732500076293945,
+      "bounds": [
+        56.34487499999997,
+        215.4688399160257,
+        283.255125,
+        266.2843399160257
+      ]
+    },
+    {
+      "page": 19,
+      "old": "endRequest(false)",
+      "new": "Finish completed request",
+      "font_size": 7.732500076293945,
+      "bounds": [
+        123.65024999999997,
+        312.91896491602563,
+        215.94975,
+        329.34771491602555
+      ]
+    },
+    {
+      "page": 19,
+      "old": "Elapsed from start >=10000\nms?",
+      "new": "10 seconds since\nrequest started?",
+      "font_size": 7.732500076293945,
+      "bounds": [
+        345.2970147879288,
+        215.4688399160257,
+        552.4695147879288,
+        266.2843399160257
+      ]
+    },
+    {
+      "page": 19,
+      "old": "Emit RESPONSE_DEADLINE for still\npending/receiving ECUs",
+      "new": "Record deadline for ECUs\nstill pending or assembling",
+      "font_size": 7.732500076293945,
+      "bounds": [
+        380.6291397879288,
+        316.49346491602563,
+        517.1373897879288,
+        342.20196491602564
+      ]
+    },
+    {
+      "page": 19,
+      "old": "Quiet >=responseWindow and\nnot waiting?",
+      "new": "Reply window passed\nand no ECU still waiting?",
+      "font_size": 7.732500076293945,
+      "bounds": [
+        534.833664233734,
+        299.85658991602565,
+        759.1991642337339,
+        350.6720899160257
+      ]
+    },
+    {
+      "page": 19,
+      "old": "endRequest(true):\nmissing/no-response events",
+      "new": "Finish request; report\nmissing or absent replies",
+      "font_size": 7.732500076293945,
+      "bounds": [
+        461.5157757877386,
+        382.5770899160257,
+        566.2502757877386,
+        408.28558991602574
+      ]
+    },
+    {
+      "page": 19,
+      "old": "active=false; emit REQUEST_END",
+      "new": "Mark request ended",
+      "font_size": 7.732500076293945,
+      "bounds": [
+        423.9030147879288,
+        440.53558991602574,
+        552.4695147879288,
+        456.9643399160257
+      ]
+    },
+    {
+      "page": 19,
+      "old": "Sink marks transactionEnded; main\nchecks pending hardware TX",
+      "new": "Main loop checks whether\nhardware TX is still pending",
+      "font_size": 7.732500076293945,
+      "bounds": [
+        494.3602892337339,
+        479.4643399160257,
+        624.4492892337339,
+        505.17283991602574
+      ]
+    },
+    {
+      "page": 19,
+      "old": "Otherwise remain active; next\nloop",
+      "new": "Otherwise keep waiting;\nreturn to next loop",
+      "font_size": 7.732500076293945,
+      "bounds": [
+        562.5574142337339,
+        532.5815899160257,
+        718.3159142337339,
+        568.6888399160257
+      ]
+    },
+    {
+      "page": 20,
+      "old": "Sink receives diagnostic event",
+      "new": "Handle request/response event",
+      "font_size": 8.279999732971191,
+      "bounds": [
+        333.89549999999986,
+        57.60000000000001,
+        504.01649999999984,
+        82.185
+      ]
+    },
+    {
+      "page": 20,
+      "old": "Payload bytes present?",
+      "new": "Does event include\nresponse bytes?",
+      "font_size": 8.279999732971191,
+      "bounds": [
+        323.64599999999996,
+        114.14624999999998,
+        514.266,
+        148.66649999999998
+      ]
+    },
+    {
+      "page": 20,
+      "old": "Refresh contact/activity and\nclear probe misses",
+      "new": "Refresh ECU contact;\nclear missed-probe count",
+      "font_size": 8.279999732971191,
+      "bounds": [
+        213.664125,
+        159.03975,
+        324.45562500000005,
+        186.54149999999998
+      ]
+    },
+    {
+      "page": 20,
+      "old": "Timeout/end events update probe\nstate",
+      "new": "Use timeout/end events\nto update probe status",
+      "font_size": 8.279999732971191,
+      "bounds": [
+        513.41175,
+        166.75012500000003,
+        646.3305,
+        194.25187499999998
+      ]
+    },
+    {
+      "page": 20,
+      "old": "If Mode04 feedback active:\nobserve or finalize clear result",
+      "new": "Update Mode 04 feedback\nif a clear request is active",
+      "font_size": 8.279999732971191,
+      "bounds": [
+        359.4179999999999,
+        227.28975,
+        478.4939999999999,
+        254.79149999999998
+      ]
+    },
+    {
+      "page": 20,
+      "old": "Payload event?",
+      "new": "Is this a\npayload event?",
+      "font_size": 8.279999732971191,
+      "bounds": [
+        353.77425000000005,
+        274.91512500000005,
+        485.451,
+        309.435375
+      ]
+    },
+    {
+      "page": 20,
+      "old": "Trace request context + complete\nRX payload; flag invalid layout",
+      "new": "Log request and full response;\nidentify invalid data layout",
+      "font_size": 8.279999732971191,
+      "bounds": [
+        92.68700026241989,
+        279.12262499999997,
+        224.89700026241988,
+        306.624375
+      ]
+    },
+    {
+      "page": 20,
+      "old": "No payload: trace timeout/end\ncontext and route event/status",
+      "new": "Log timeout/end context\nand route status message",
+      "font_size": 8.279999732971191,
+      "bounds": [
+        579.8711249999999,
+        279.12262499999997,
+        699.8913749999999,
+        306.624375
+      ]
+    },
+    {
+      "page": 20,
+      "old": "During discovery observe eligible\nID; on positive store valid map",
+      "new": "During discovery, register ECU;\nstore valid positive support map",
+      "font_size": 8.279999732971191,
+      "bounds": [
+        353.6579999999999,
+        337.935375,
+        484.25399999999985,
+        365.43712500000004
+      ]
+    },
+    {
+      "page": 20,
+      "old": "If negative: print NRC; if\npositive: trace readiness when\napplicable",
+      "new": "Explain negative response;\nshow readiness for matching\npositive replies",
+      "font_size": 8.279999732971191,
+      "bounds": [
+        358.7212499999999,
+        392.1635625,
+        479.19074999999987,
+        429.60731250000003
+      ]
+    },
+    {
+      "page": 20,
+      "old": "End/cancel: mark transactionEnded",
+      "new": "On end, notify main loop",
+      "font_size": 8.279999732971191,
+      "bounds": [
+        349.0488749999999,
+        458.10731250000003,
+        488.8631249999999,
+        475.66706250000004
+      ]
+    },
+    {
+      "page": 20,
+      "old": "Return; main loop chooses probe\nor next job",
+      "new": "Return; main loop selects\nprobe or next request",
+      "font_size": 8.279999732971191,
+      "bounds": [
+        327.05887499999994,
+        510.17987688776293,
+        512.166375,
+        548.8236268877629
+      ]
+    },
+    {
+      "page": 21,
+      "old": "pollStop in configured OBD mode",
+      "new": "Check button in valid OBD mode",
+      "font_size": 6.4574995040893555,
+      "bounds": [
+        441.37537499999996,
+        30.0,
+        586.8018749999999,
+        49.2945
+      ]
+    },
+    {
+      "page": 21,
+      "old": "Debounce pin; release arms; track\nheld duration",
+      "new": "Filter button bounce;\nrequire release; measure hold",
+      "font_size": 6.4574995040893555,
+      "bounds": [
+        461.332875,
+        73.238625,
+        566.844375,
+        94.807125
+      ]
+    },
+    {
+      "page": 21,
+      "old": "Armed held >=2000 ms and\nnot fired?",
+      "new": "Armed button held\nfor at least 2 seconds?",
+      "font_size": 6.4574995040893555,
+      "bounds": [
+        428.69325000000003,
+        121.436625,
+        601.81125,
+        163.972125
+      ]
+    },
+    {
+      "page": 21,
+      "old": "Queue/recording/feedback\ngates permit?",
+      "new": "Recording active and\nclear request allowed?",
+      "font_size": 6.4574995040893555,
+      "bounds": [
+        291.85237499999994,
+        168.954,
+        457.79362499999996,
+        211.4895
+      ]
+    },
+    {
+      "page": 21,
+      "old": "Set mode4Requested; feedback\nWaiting; log MODE04_QUEUED",
+      "new": "Queue Mode 04; show waiting;\nrecord button action",
+      "font_size": 6.4574995040893555,
+      "bounds": [
+        202.284,
+        225.943125,
+        302.7555,
+        247.51162499999998
+      ]
+    },
+    {
+      "page": 21,
+      "old": "Otherwise log ignored; no\ntransmission",
+      "new": "Record ignored press;\nsend nothing",
+      "font_size": 6.4574995040893555,
+      "bounds": [
+        454.44373171717507,
+        225.943125,
+        535.1954817171751,
+        247.51162499999998
+      ]
+    },
+    {
+      "page": 21,
+      "old": "At next permitted slot after\nprobes: construct target\ninventory",
+      "new": "After priority probes,\nlist the expected target ECUs",
+      "font_size": 6.4574995040893555,
+      "bounds": [
+        316.48875000000004,
+        269.56275,
+        399.02625000000006,
+        298.88024999999993
+      ]
+    },
+    {
+      "page": 21,
+      "old": "Begin feedback; submit04; failure\nstops run",
+      "new": "Start feedback and send 04;\nstop if submission fails",
+      "font_size": 6.4574995040893555,
+      "bounds": [
+        306.43200000000013,
+        316.8227725446114,
+        409.08300000000014,
+        338.3912725446114
+      ]
+    },
+    {
+      "page": 21,
+      "old": "Observe responses and per-ECU\nfeedback",
+      "new": "Collect replies and\nupdate each ECU's result",
+      "font_size": 6.4574995040893555,
+      "bounds": [
+        306.4320000000001,
+        376.2421874999999,
+        409.06950000000006,
+        397.8106875
+      ]
+    },
+    {
+      "page": 21,
+      "old": "At request end: all targets\nreplied44 and no failure?",
+      "new": "All target ECUs replied\n44, with no failure?",
+      "font_size": 6.4574995040893555,
+      "bounds": [
+        277.3057500000001,
+        418.8106875,
+        438.2092500000001,
+        461.3461875
+      ]
+    },
+    {
+      "page": 21,
+      "old": "MODE04_CONFIRMED; Success for3000\nms",
+      "new": "Clear confirmed; show\nsuccess for 3 seconds",
+      "font_size": 6.4574995040893555,
+      "bounds": [
+        117.36225,
+        465.4651823989682,
+        245.46525000000003,
+        487.03368239896827
+      ]
+    },
+    {
+      "page": 21,
+      "old": "MODE04_NOT_CONFIRMED; Failure\nfor900 ms",
+      "new": "Clear not confirmed; show\nfailure for 900 ms",
+      "font_size": 6.4574995040893555,
+      "bounds": [
+        469.8386249999999,
+        476.2494323989682,
+        586.8018749999999,
+        497.81793239896825
+      ]
+    },
+    {
+      "page": 21,
+      "old": "Return to loop; expired feedback\nbecomes Idle; release arms next\npress",
+      "new": "Return; expire feedback;\nrelease button before\nanother clear request",
+      "font_size": 6.4574995040893555,
+      "bounds": [
+        294.55286246063696,
+        518.4000000000001,
+        436.431862460637,
+        559.61175
+      ]
+    },
+    {
+      "page": 22,
+      "old": "Produce event, frame or decoded\ntext",
+      "new": "Create frame, response\nor event log text",
+      "font_size": 6.600000381469727,
+      "bounds": [
+        398.5593794121794,
+        32.547075,
+        547.1876294121794,
+        63.455325
+      ]
+    },
+    {
+      "page": 22,
+      "old": "recordAt or direct log\noutput?",
+      "new": "Status event or\ndirect log text?",
+      "font_size": 6.600000381469727,
+      "bounds": [
+        404.51775,
+        86.75025000000002,
+        541.059,
+        130.21275000000003
+      ]
+    },
+    {
+      "page": 22,
+      "old": "Closing or persistent event\nkind?",
+      "new": "Stopping or event\nthat must be saved?",
+      "font_size": 6.600000381469727,
+      "bounds": [
+        244.46249999999998,
+        126.96487499999998,
+        414.76649999999995,
+        170.42737499999998
+      ]
+    },
+    {
+      "page": 22,
+      "old": "Console-only note; best-effort\nqueue",
+      "new": "Queue serial-only note\nwhen space permits",
+      "font_size": 6.600000381469727,
+      "bounds": [
+        197.53131702898554,
+        205.79962500000005,
+        291.42306702898554,
+        227.83087500000005
+      ]
+    },
+    {
+      "page": 22,
+      "old": "obdWrite: queue bounded text or\nflag log overflow",
+      "new": "Queue log text; report\ntext-queue overflow",
+      "font_size": 6.600000381469727,
+      "bounds": [
+        538.1011516943711,
+        148.39612499999998,
+        641.5471516943711,
+        170.42737499999998
+      ]
+    },
+    {
+      "page": 22,
+      "old": "pumpLog up to128 lines per loop",
+      "new": "Process up to 128 log lines",
+      "font_size": 6.600000381469727,
+      "bounds": [
+        538.095151694371,
+        198.74400000000003,
+        641.547151694371,
+        212.85525
+      ]
+    },
+    {
+      "page": 22,
+      "old": "Next line would exceed8192\nbatch bytes?",
+      "new": "Would next line exceed\nthe 8192-byte batch?",
+      "font_size": 6.600000381469727,
+      "bounds": [
+        500.25690169437104,
+        244.53750000000002,
+        679.3914016943711,
+        288.0
+      ]
+    },
+    {
+      "page": 22,
+      "old": "Rotate if needed, then write\ncurrent batch",
+      "new": "Rotate file if needed;\nwrite current batch",
+      "font_size": 6.600000381469727,
+      "bounds": [
+        411.473126822735,
+        289.51875,
+        499.50287682273506,
+        311.55
+      ]
+    },
+    {
+      "page": 22,
+      "old": "Append line; mirror to USB;\ndequeue",
+      "new": "Append line; copy to serial;\nremove it from queue",
+      "font_size": 6.600000381469727,
+      "bounds": [
+        635.5681516943711,
+        335.91675000000004,
+        723.214651694371,
+        357.94800000000004
+      ]
+    },
+    {
+      "page": 22,
+      "old": "Batch >=4096 bytes?",
+      "new": "Batch reached\n4096 bytes?",
+      "font_size": 6.600000381469727,
+      "bounds": [
+        511.040401694371,
+        377.08724999999987,
+        649.826401694371,
+        404.7097499999999
+      ]
+    },
+    {
+      "page": 22,
+      "old": "Write batch; update\nusage/duration/error counters",
+      "new": "Write batch; update SD space,\nwrite time and error counts",
+      "font_size": 6.600000381469727,
+      "bounds": [
+        422.83600182273506,
+        427.95975,
+        516.7330018227351,
+        449.991
+      ]
+    },
+    {
+      "page": 22,
+      "old": "Return; periodic/final flush\nwrites remaining partial batch",
+      "new": "Return; timed/final flush\nwrites remaining partial batch",
+      "font_size": 6.600000381469727,
+      "bounds": [
+        584.0580661894854,
+        475.547625,
+        715.5450661894854,
+        506.455875
+      ]
+    },
+    {
+      "page": 23,
+      "old": "Write batch with pending bytes",
+      "new": "Write pending log batch",
+      "font_size": 8.325000762939453,
+      "bounds": [
+        158.62124999999997,
+        67.701,
+        331.67099999999994,
+        92.42325
+      ]
+    },
+    {
+      "page": 23,
+      "old": "SD good, pending>0 and cap\nwould be crossed?",
+      "new": "SD ready, data waiting,\nand file cap would be exceeded?",
+      "font_size": 8.325000762939453,
+      "bounds": [
+        128.19974999999997,
+        121.86978241864986,
+        362.0925,
+        176.57928241864985
+      ]
+    },
+    {
+      "page": 23,
+      "old": "No rotation: keep current segment",
+      "new": "Keep current log segment",
+      "font_size": 8.325000762939453,
+      "bounds": [
+        177.62287499999996,
+        235.20828241864984,
+        312.669375,
+        252.86478241864984
+      ]
+    },
+    {
+      "page": 23,
+      "old": "Write CAN footer once if needed",
+      "new": "Add CAN footer if needed",
+      "font_size": 8.325000762939453,
+      "bounds": [
+        490.1255567101161,
+        141.6727824186499,
+        619.1480567101161,
+        159.3292824186499
+      ]
+    },
+    {
+      "page": 23,
+      "old": "Footer and flush\nsuccessful?",
+      "new": "Closing marker and\nflush successful?",
+      "font_size": 8.325000762939453,
+      "bounds": [
+        485.23255671011617,
+        186.63032322915222,
+        623.1973067101162,
+        241.33982322915224
+      ]
+    },
+    {
+      "page": 23,
+      "old": "Close current; scan next unused\nindexed path",
+      "new": "Close file; find next\nunused numbered filename",
+      "font_size": 8.325000762939453,
+      "bounds": [
+        491.131251226272,
+        290.50428241864984,
+        619.694751226272,
+        318.1597824186499
+      ]
+    },
+    {
+      "page": 23,
+      "old": "Open valid path and write\nheader succeed?",
+      "new": "New file and\nheader written?",
+      "font_size": 8.325000762939453,
+      "bounds": [
+        453.128806710116,
+        338.86165741864994,
+        659.651056710116,
+        393.57115741864993
+      ]
+    },
+    {
+      "page": 23,
+      "old": "Announce segment; retain receive\nqueues and time origin",
+      "new": "Announce new file; preserve\nreceive queues and time origin",
+      "font_size": 8.325000762939453,
+      "bounds": [
+        213.27984571736516,
+        352.8720324186499,
+        348.79884571736517,
+        380.5275324186499
+      ]
+    },
+    {
+      "page": 23,
+      "old": "Count failure; SD bad;\nloggingFault=true",
+      "new": "Record SD failure;\nmark logging fault",
+      "font_size": 8.325000762939453,
+      "bounds": [
+        644.7702590867787,
+        414.27303241864985,
+        744.1812590867787,
+        441.92853241864987
+      ]
+    },
+    {
+      "page": 23,
+      "old": "Return to common loop/stop\nhandling",
+      "new": "Return to main loop\nand stop/error handling",
+      "font_size": 8.325000762939453,
+      "bounds": [
+        414.3320567101161,
+        498.969375,
+        574.9355567101161,
+        537.830625
+      ]
+    },
+    {
+      "page": 24,
+      "old": "stopRun(reason)",
+      "new": "Stop recording with a reason",
+      "font_size": 7.162500381469727,
+      "bounds": [
+        32.09850000000002,
+        79.82816604000001,
+        118.51875000000003,
+        101.18216604000001
+      ]
+    },
+    {
+      "page": 24,
+      "old": "Startup failed: setup already set\nclosing",
+      "new": "Startup failure already\nrequested safe closure",
+      "font_size": 7.162500381469727,
+      "bounds": [
+        304.97925,
+        188.37675,
+        458.4705,
+        221.89575
+      ]
+    },
+    {
+      "page": 24,
+      "old": "Already closing/finished?",
+      "new": "Already stopping\nor finished?",
+      "font_size": 7.162500381469727,
+      "bounds": [
+        246.0816445932019,
+        76.79516604000003,
+        419.8611445932019,
+        106.74566604000002
+      ]
+    },
+    {
+      "page": 24,
+      "old": "No-op for repeated stopRun",
+      "new": "Ignore repeated stop request",
+      "font_size": 7.162500381469727,
+      "bounds": [
+        112.69699971196883,
+        146.80102507872598,
+        249.2817497119688,
+        168.155025078726
+      ]
+    },
+    {
+      "page": 24,
+      "old": "Finalize schedule; cancel\nclear/exchange; disable run/TX\nreadiness",
+      "new": "Finish schedule; cancel clear\nand response handling;\nprevent new requests",
+      "font_size": 7.162500381469727,
+      "bounds": [
+        525.8353905170229,
+        74.26466604000001,
+        632.549890517023,
+        106.74566604000002
+      ]
+    },
+    {
+      "page": 24,
+      "old": "Disable capture atomically;\nsnapshot FIFO; disable IRQ;\nlisten-only",
+      "new": "Disable capture safely;\nrecord pending FIFO state;\nstop CAN hardware",
+      "font_size": 7.162500381469727,
+      "bounds": [
+        529.8265155170229,
+        131.51775,
+        628.558765517023,
+        163.99875
+      ]
+    },
+    {
+      "page": 24,
+      "old": "Set closing and persist\nstop/boundary notes",
+      "new": "Mark stopping; save\nreason and boundary",
+      "font_size": 7.162500381469727,
+      "bounds": [
+        529.8265155170229,
+        188.74875,
+        615.442015517023,
+        212.62725
+      ]
+    },
+    {
+      "page": 24,
+      "old": "Main loop drains staging + PSRAM,\nthen final health summary",
+      "new": "Drain receive buffers;\nwrite final health summary",
+      "font_size": 7.162500381469727,
+      "bounds": [
+        445.73927957585755,
+        264.354375,
+        566.9910295758575,
+        288.23287500000004
+      ]
+    },
+    {
+      "page": 24,
+      "old": "Write partial batch/footer;\nflush/check; close file",
+      "new": "Write final batch/footer;\nflush, check and close file",
+      "font_size": 7.162500381469727,
+      "bounds": [
+        462.3780295758575,
+        410.2575,
+        550.3522795758574,
+        434.13599999999997
+      ]
+    },
+    {
+      "page": 24,
+      "old": "Set completedClean; sdGood=false;\nfinished=true",
+      "new": "Record clean/failed result;\nmark recording finished",
+      "font_size": 7.162500381469727,
+      "bounds": [
+        444.12977957585747,
+        454.38599999999997,
+        566.9910295758575,
+        478.26449999999994
+      ]
+    },
+    {
+      "page": 24,
+      "old": "If mounted and not exposed:\nMTP.addFilesystem and reset",
+      "new": "If SD mounted, expose files\nand refresh USB view",
+      "font_size": 7.162500381469727,
+      "bounds": [
+        454.0054045758575,
+        492.94124999999997,
+        557.1154045758575,
+        516.81975
+      ]
+    },
+    {
+      "page": 24,
+      "old": "LOG_CLOSED or RUN_FAILED; USB/MTP\nremains; no auto-restart",
+      "new": "Report saved or failed;\nkeep USB active; no auto-restart",
+      "font_size": 7.162500381469727,
+      "bounds": [
+        407.9568750000001,
+        530.7465,
+        616.045875,
+        564.2655
+      ]
+    },
+    {
+      "page": 25,
+      "old": "pollStop serial input",
+      "new": "Read USB serial commands",
+      "font_size": 8.632499694824219,
+      "bounds": [
+        402.5816249999999,
+        39.522,
+        522.1503749999999,
+        65.11574999999999
+      ]
+    },
+    {
+      "page": 25,
+      "old": "Read bounded bytes; assemble\ncase-sensitive line",
+      "new": "Build command from\na limited number of bytes",
+      "font_size": 8.632499694824219,
+      "bounds": [
+        396.9633749999999,
+        90.79949999999997,
+        527.7686249999999,
+        119.43299999999996
+      ]
+    },
+    {
+      "page": 25,
+      "old": "Line terminated without\noverflow?",
+      "new": "Complete line with\nno buffer overflow?",
+      "font_size": 8.632499694824219,
+      "bounds": [
+        364.0252499999999,
+        148.36781250000007,
+        560.7067499999999,
+        205.03331250000008
+      ]
+    },
+    {
+      "page": 25,
+      "old": "Command?",
+      "new": "Which command?",
+      "font_size": 8.632499694824219,
+      "bounds": [
+        248.874,
+        205.03331250000002,
+        356.27775,
+        240.98006250000006
+      ]
+    },
+    {
+      "page": 25,
+      "old": "stop / close: set stopRequested",
+      "new": "stop / close: request stop",
+      "font_size": 8.632499694824219,
+      "bounds": [
+        20.999249999999996,
+        303.08475,
+        150.8355,
+        321.35775
+      ]
+    },
+    {
+      "page": 25,
+      "old": "device_info / update_status:\nreturn @UPDATE JSON",
+      "new": "device_info / update_status:\nreply with status JSON",
+      "font_size": 8.632499694824219,
+      "bounds": [
+        320.20687499999997,
+        301.0875,
+        437.095125,
+        329.721
+      ]
+    },
+    {
+      "page": 25,
+      "old": "prepare_update: set stop; stopRun\nif eligible; return state",
+      "new": "prepare_update: stop and save\nwhen allowed; reply with state",
+      "font_size": 8.632499694824219,
+      "bounds": [
+        161.83499999999998,
+        301.0875,
+        304.16175,
+        329.721
+      ]
+    },
+    {
+      "page": 25,
+      "old": "Unknown or overlong line: ignore;\nreset parser state",
+      "new": "Ignore unknown/oversized line;\nreset command buffer",
+      "font_size": 8.632499694824219,
+      "bounds": [
+        572.4060000000001,
+        267.68025,
+        710.4000000000001,
+        296.31374999999997
+      ]
+    },
+    {
+      "page": 25,
+      "old": "External updater waits for safe\nclosure / explicit recovery\nprocess",
+      "new": "Updater waits for safe closure;\nuse separate recovery\nif preparation fails",
+      "font_size": 8.632499694824219,
+      "bounds": [
+        153.587625,
+        387.28274999999996,
+        279.573375,
+        426.27599999999995
+      ]
+    },
+    {
+      "page": 25,
+      "old": "Core bootloader entry; external\nloader installs image",
+      "new": "Enter bootloader;\nexternal loader installs firmware",
+      "font_size": 8.632499694824219,
+      "bounds": [
+        150.392625,
+        448.50149999999996,
+        278.78437499999995,
+        477.135
+      ]
+    },
+    {
+      "page": 25,
+      "old": "After reboot app rediscovers same\npermanent ID and expected version",
+      "new": "After restart, app checks\nsame device ID and new version",
+      "font_size": 8.632499694824219,
+      "bounds": [
+        108.91087499999999,
+        501.50699999999995,
+        315.355125,
+        541.7512499999999
+      ]
+    },
+    {
+      "page": 25,
+      "old": "Return to serial/main-loop\nservice",
+      "new": "Return to command handling\nand main loop",
+      "font_size": 8.632499694824219,
+      "bounds": [
+        455.20575,
+        369.964875,
+        608.01225,
+        410.20912500000003
+      ]
+    },
+    {
+      "page": 26,
+      "old": "Each updateDisplay call",
+      "new": "Update the display",
+      "font_size": 11.549999237060547,
+      "bounds": [
+        114.4365,
+        57.60000000000001,
+        306.06525,
+        91.65375
+      ]
+    },
+    {
+      "page": 26,
+      "old": "Advance Mode04 feedback timers",
+      "new": "Advance clear-result timers",
+      "font_size": 11.549999237060547,
+      "bounds": [
+        116.71949999999998,
+        119.50349999999997,
+        303.78225,
+        143.75849999999997
+      ]
+    },
+    {
+      "page": 26,
+      "old": "oledReady?",
+      "new": "OLED available?",
+      "font_size": 11.549999237060547,
+      "bounds": [
+        136.52925,
+        161.51100000000002,
+        283.97325,
+        209.421
+      ]
+    },
+    {
+      "page": 26,
+      "old": "Return without affecting logging",
+      "new": "Return; keep logging active",
+      "font_size": 11.549999237060547,
+      "bounds": [
+        87.17887500000003,
+        392.758125,
+        333.323625,
+        426.811875
+      ]
+    },
+    {
+      "page": 26,
+      "old": "If previous frame sending: send\none16-byte chunk then return",
+      "new": "If sending a frame, send\none 16-byte chunk and return",
+      "font_size": 11.549999237060547,
+      "bounds": [
+        123.4638749999999,
+        288.0,
+        297.0378749999999,
+        326.12175
+      ]
+    },
+    {
+      "page": 26,
+      "old": "New frame due (first or\n>=100 ms)?",
+      "new": "First draw or\n100 ms since last draw?",
+      "font_size": 11.549999237060547,
+      "bounds": [
+        314.16375,
+        236.06025,
+        573.28275,
+        311.70225
+      ]
+    },
+    {
+      "page": 26,
+      "old": "Compute recent/lost/fault/flowing\nflags",
+      "new": "Check recent replies, connection\nloss, faults and line animation",
+      "font_size": 11.549999237060547,
+      "bounds": [
+        526.7580744489181,
+        320.136375,
+        706.7438244489181,
+        358.258125
+      ]
+    },
+    {
+      "page": 26,
+      "old": "Choose LIVE/WAIT/ERROR badge",
+      "new": "Choose LIVE, WAIT or ERROR",
+      "font_size": 11.549999237060547,
+      "bounds": [
+        530.41425,
+        392.758125,
+        723.2325000000001,
+        417.01312500000006
+      ]
+    },
+    {
+      "page": 26,
+      "old": "Apply ordered main-status\nprecedence",
+      "new": "Choose main message\nusing status priority",
+      "font_size": 11.549999237060547,
+      "bounds": [
+        553.209,
+        446.06550000000004,
+        700.4377499999999,
+        484.18724999999995
+      ]
+    },
+    {
+      "page": 26,
+      "old": "Draw startup or steady layout,\nthen send display commands",
+      "new": "Draw startup/normal screen;\nsend OLED setup commands",
+      "font_size": 11.549999237060547,
+      "bounds": [
+        544.5540000000001,
+        508.61928001574523,
+        710.4000000000001,
+        546.7410300157452
+      ]
+    },
+    {
+      "page": 27,
+      "old": "Ready to draw new frame",
+      "new": "Draw the next OLED screen",
+      "font_size": 7.725000381469727,
+      "bounds": [
+        476.75619381253136,
+        34.62525000000001,
+        613.0049438125313,
+        57.60000000000001
+      ]
+    },
+    {
+      "page": 27,
+      "old": "Clear buffer; set font/color;\nestimate SD used label",
+      "new": "Clear image; set text style;\nestimate SD space used",
+      "font_size": 7.725000381469727,
+      "bounds": [
+        495.11844381253127,
+        84.0273959113521,
+        594.6426938125312,
+        109.7231459113521
+      ]
+    },
+    {
+      "page": 27,
+      "old": "Within1500 ms of first draw\nand no fault?",
+      "new": "First 1.5 seconds\nand no fault?",
+      "font_size": 7.725000381469727,
+      "bounds": [
+        231.335625,
+        70.73399999999998,
+        434.059875,
+        121.52474999999998
+      ]
+    },
+    {
+      "page": 27,
+      "old": "Draw SkiDrive and numeric ID",
+      "new": "Show SkiDrive and ID",
+      "font_size": 7.725000381469727,
+      "bounds": [
+        275.68275,
+        171.25199999999998,
+        387.64575,
+        187.67325
+      ]
+    },
+    {
+      "page": 27,
+      "old": "Draw OBD/CAN, activity and SD\nwith equal badge gaps",
+      "new": "Show mode, activity and\nright badge with equal spacing",
+      "font_size": 7.725000381469727,
+      "bounds": [
+        123.91837499999997,
+        131.719125,
+        243.61012499999998,
+        157.414875
+      ]
+    },
+    {
+      "page": 27,
+      "old": "Draw main status and dotted\ntrack; move/freeze pulse",
+      "new": "Show status and bottom line;\nmove or hold pulse",
+      "font_size": 7.725000381469727,
+      "bounds": [
+        130.34549999999996,
+        210.66487499999997,
+        237.18299999999994,
+        236.36062499999997
+      ]
+    },
+    {
+      "page": 27,
+      "old": "Set SSD1306 full-window\naddressing",
+      "new": "Select the full\nSSD1306 display area",
+      "font_size": 7.725000381469727,
+      "bounds": [
+        198.63525000000004,
+        260.22675,
+        294.30075000000005,
+        285.9225
+      ]
+    },
+    {
+      "page": 27,
+      "old": "I2C command transaction\nsucceeds?",
+      "new": "OLED command\nsent successfully?",
+      "font_size": 7.725000381469727,
+      "bounds": [
+        150.81000000000003,
+        320.99625000000003,
+        343.24575000000004,
+        371.78700000000003
+      ]
+    },
+    {
+      "page": 27,
+      "old": "Set sent=0; on following calls\ntransmit16-byte chunks",
+      "new": "Start sending screen image\nin 16-byte pieces",
+      "font_size": 7.725000381469727,
+      "bounds": [
+        328.080375,
+        374.782875,
+        436.42687499999994,
+        400.47862499999997
+      ]
+    },
+    {
+      "page": 27,
+      "old": "Chunk succeeds?",
+      "new": "Piece sent\nsuccessfully?",
+      "font_size": 7.725000381469727,
+      "bounds": [
+        314.40599999999995,
+        426.53700000000003,
+        453.59399999999994,
+        458.7795
+      ]
+    },
+    {
+      "page": 27,
+      "old": "Advance sent until512; allow next\nredraw",
+      "new": "Continue until all 512 bytes\nare sent; allow next screen",
+      "font_size": 7.725000381469727,
+      "bounds": [
+        436.42687499999994,
+        503.43899999999996,
+        559.5978749999999,
+        529.1347499999999
+      ]
+    },
+    {
+      "page": 27,
+      "old": "Disable OLED; console/error\nstatus only; recording continues",
+      "new": "Disable OLED; report failure\nover serial; keep logging",
+      "font_size": 7.725000381469727,
+      "bounds": [
+        226.29075,
+        505.55212500000005,
+        343.43925,
+        531.247875
+      ]
+    },
+    {
+      "page": 28,
+      "old": "Positive payload event",
+      "new": "Handle positive response",
+      "font_size": 8.369999885559082,
+      "bounds": [
+        151.13850000000002,
+        67.6965,
+        282.25125,
+        92.535
+      ]
+    },
+    {
+      "page": 28,
+      "old": "Exactly41 01 plus4 bytes?",
+      "new": "Exactly 41 01\nplus 4 data bytes?",
+      "font_size": 8.369999885559082,
+      "bounds": [
+        110.61150000000002,
+        120.4988024291466,
+        322.77825,
+        155.37680242914658
+      ]
+    },
+    {
+      "page": 28,
+      "old": "No readiness output; preserve\nexisting raw trace",
+      "new": "No readiness decoding;\nkeep raw response in the log",
+      "font_size": 8.369999885559082,
+      "bounds": [
+        12.676696023267613,
+        189.26043490028036,
+        183.9339460232676,
+        228.30618490028036
+      ]
+    },
+    {
+      "page": 28,
+      "old": "Extract A/B/C/D; MIL and DTC\ncount",
+      "new": "Read A/B/C/D; extract\nlamp and fault-code count",
+      "font_size": 8.369999885559082,
+      "bounds": [
+        312.07687500000003,
+        180.99730990028036,
+        434.24362500000007,
+        208.78330990028036
+      ]
+    },
+    {
+      "page": 28,
+      "old": "Common support + completion flags",
+      "new": "Read support/completion bits",
+      "font_size": 8.369999885559082,
+      "bounds": [
+        301.4763750000001,
+        229.67918116471344,
+        444.8441250000001,
+        247.41818116471345
+      ]
+    },
+    {
+      "page": 28,
+      "old": "Compression ignition bit\nset?",
+      "new": "Compression-ignition\nengine bit set?",
+      "font_size": 8.369999885559082,
+      "bounds": [
+        275.00025000000005,
+        277.3013024291466,
+        471.32025,
+        332.27180242914653
+      ]
+    },
+    {
+      "page": 28,
+      "old": "Use diesel/compression monitor\nnames and reserved mask",
+      "new": "Use diesel monitor names\nand reserved-bit checks",
+      "font_size": 8.369999885559082,
+      "bounds": [
+        123.8152203778845,
+        332.27180242914653,
+        252.0487203778845,
+        360.05780242914653
+      ]
+    },
+    {
+      "page": 28,
+      "old": "Use spark monitor names and\nreserved mask",
+      "new": "Use spark monitor names\nand reserved-bit checks",
+      "font_size": 8.369999885559082,
+      "bounds": [
+        476.9013920465353,
+        332.27180242914653,
+        597.6956420465353,
+        360.05780242914653
+      ]
+    },
+    {
+      "page": 28,
+      "old": "For valid monitor bits: print\nN/A, COMPLETE or INCOMPLETE",
+      "new": "Show monitor state: N/A,\ncomplete or incomplete",
+      "font_size": 8.369999885559082,
+      "bounds": [
+        303.010125,
+        390.68780242914653,
+        443.310375,
+        418.47380242914653
+      ]
+    },
+    {
+      "page": 28,
+      "old": "Reserved bits set?",
+      "new": "Any reserved\nbits set?",
+      "font_size": 8.369999885559082,
+      "bounds": [
+        295.012125,
+        442.0931774291466,
+        451.308375,
+        476.97117742914656
+      ]
+    },
+    {
+      "page": 28,
+      "old": "Print READINESS_WARNING; retain\nraw response",
+      "new": "Log readiness warning;\npreserve original response",
+      "font_size": 8.369999885559082,
+      "bounds": [
+        56.285574811386624,
+        445.63917742914657,
+        204.0400748113866,
+        473.4251774291465
+      ]
+    },
+    {
+      "page": 28,
+      "old": "Print meaning note; return to\nevent handler",
+      "new": "Explain readiness result;\nreturn to event handling",
+      "font_size": 8.369999885559082,
+      "bounds": [
+        303.0101250000001,
+        518.7671774291466,
+        465.7068750000001,
+        557.8129274291466
+      ]
+    },
+    {
+      "page": 29,
+      "old": "MTP.begin during setup",
+      "new": "Start USB file service",
+      "font_size": 7.845000267028809,
+      "bounds": [
+        190.21424999999988,
+        67.23149999999998,
+        319.8554999999999,
+        90.53774999999999
+      ]
+    },
+    {
+      "page": 29,
+      "old": "Start20 Hz metadata-only fallback\ntimer",
+      "new": "Start 20 Hz metadata service\nuntil main loop takes over",
+      "font_size": 7.845000267028809,
+      "bounds": [
+        191.19224999999994,
+        112.9244599790064,
+        317.472,
+        138.99220997900642
+      ]
+    },
+    {
+      "page": 29,
+      "old": "First main MTP.loop stops\nfallback timer",
+      "new": "Main USB loop stops\nthe temporary timer",
+      "font_size": 7.845000267028809,
+      "bounds": [
+        204.49799999999993,
+        160.74220997900642,
+        304.16625,
+        186.8099599790064
+      ]
+    },
+    {
+      "page": 29,
+      "old": "Recording file safely\nclosed and SD mounted?",
+      "new": "Log safely closed\nand SD card mounted?",
+      "font_size": 7.845000267028809,
+      "bounds": [
+        157.06237499999997,
+        206.3099599790064,
+        349.759125,
+        257.8439599790064
+      ]
+    },
+    {
+      "page": 29,
+      "old": "Do not expose SD filesystem while\nrecording",
+      "new": "Keep SD files hidden\nwhile recording",
+      "font_size": 7.845000267028809,
+      "bounds": [
+        27.736875000000055,
+        268.0465849790064,
+        157.06237500000006,
+        294.1143349790064
+      ]
+    },
+    {
+      "page": 29,
+      "old": "exposeSD once: add SD card +\nreset host view",
+      "new": "Expose SD once;\nrefresh Windows file view",
+      "font_size": 7.845000267028809,
+      "bounds": [
+        452.722788971314,
+        219.04308497900638,
+        571.385538971314,
+        245.11083497900637
+      ]
+    },
+    {
+      "page": 29,
+      "old": "Host requests count/handles:\ninspect each object/ancestor",
+      "new": "Check listed file\nand its parent folders",
+      "font_size": 7.845000267028809,
+      "bounds": [
+        456.9749139713141,
+        268.8766074580128,
+        567.133413971314,
+        294.9443574580128
+      ]
+    },
+    {
+      "page": 29,
+      "old": "Valid named ancestry, no\nhidden system item?",
+      "new": "Valid named folders\nand no hidden system item?",
+      "font_size": 7.845000267028809,
+      "bounds": [
+        415.27716397131394,
+        318.7101299370192,
+        608.8311639713139,
+        357.92320997900646
+      ]
+    },
+    {
+      "page": 29,
+      "old": "Include object in count/handle\nstream",
+      "new": "Include file in\nUSB file list",
+      "font_size": 7.845000267028809,
+      "bounds": [
+        319.85549999999995,
+        368.6737099790064,
+        432.21,
+        394.7414599790064
+      ]
+    },
+    {
+      "page": 29,
+      "old": "Omit hidden/invalid object",
+      "new": "Skip hidden/invalid files",
+      "font_size": 7.845000267028809,
+      "bounds": [
+        602.7269139713142,
+        368.6737099790064,
+        701.1096639713141,
+        385.3289599790064
+      ]
+    },
+    {
+      "page": 29,
+      "old": "Host can use standard\nfile/property operations",
+      "new": "Allow USB file access\nand property changes",
+      "font_size": 7.845000267028809,
+      "bounds": [
+        477.4052889713139,
+        420.81970997900646,
+        571.017288971314,
+        446.8874599790064
+      ]
+    },
+    {
+      "page": 29,
+      "old": "Continue MTP service; no\nautomatic recording restart",
+      "new": "Continue USB service;\nrestart required to record again",
+      "font_size": 7.845000267028809,
+      "bounds": [
+        452.30841397131394,
+        489.6425450892228,
+        596.1141639713139,
+        526.2582950892228
+      ]
+    },
+    {
+      "page": 30,
+      "old": "MTP.loop polling",
+      "new": "Check USB file-service requests",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        540.7216195846883,
+        28.539599999999993,
+        625.3553695846883,
+        49.46159999999999
+      ]
+    },
+    {
+      "page": 30,
+      "old": "Bulk packet available?",
+      "new": "USB data packet\navailable?",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        505.7521195846883,
+        70.73324519419072,
+        660.3248695846883,
+        100.07324519419072
+      ]
+    },
+    {
+      "page": 30,
+      "old": "Length12..32 and command\ncontainer?",
+      "new": "Valid 12–32-byte\ncommand packet?",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        369.0196195846883,
+        109.85024759709536,
+        558.7343695846882,
+        156.03674759709537
+      ]
+    },
+    {
+      "page": 30,
+      "old": "Copy container; free RX; keep\ntransaction ID",
+      "new": "Copy command/ID;\nrelease input packet",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        160.10374458468831,
+        121.27349999999996,
+        261.8749945846883,
+        144.66749999999996
+      ]
+    },
+    {
+      "page": 30,
+      "old": "Operation group?",
+      "new": "Which operation\nwas requested?",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        142.98300000000006,
+        181.722375,
+        267.12600000000003,
+        211.06237499999997
+      ]
+    },
+    {
+      "page": 30,
+      "old": "Identity/session/storage metadata",
+      "new": "Read device/storage details",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        5.727750000000032,
+        250.3992178437701,
+        118.43100000000001,
+        265.36921784377006
+      ]
+    },
+    {
+      "page": 30,
+      "old": "File\nupload/download/delete/format/move/copy",
+      "new": "Upload, download, delete,\nformat, move or copy files",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        135.238125,
+        264.606,
+        274.870875,
+        288.0
+      ]
+    },
+    {
+      "page": 30,
+      "old": "Read/write device or object\nproperties",
+      "new": "Read or change\ndevice/file properties",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        291.054,
+        246.615,
+        383.46,
+        270.009
+      ]
+    },
+    {
+      "page": 30,
+      "old": "Unknown/reset: operation not\nsupported",
+      "new": "Report operation\nnot supported",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        414.1583695846883,
+        246.615,
+        513.5956195846883,
+        270.009
+      ]
+    },
+    {
+      "page": 30,
+      "old": "Build response and optional\nparameters; send if USB ready",
+      "new": "Build response; send it\nwhen USB is ready",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        228.01912500000006,
+        347.4104599790064,
+        331.7343750000001,
+        370.8044599790064
+      ]
+    },
+    {
+      "page": 30,
+      "old": "After successful format: device\nreset event",
+      "new": "After format succeeds,\nnotify host to refresh device",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        291.28108274923636,
+        401.94403014695513,
+        394.59808274923637,
+        425.33803014695513
+      ]
+    },
+    {
+      "page": 30,
+      "old": "Normalize USB status;\nstorage_.loop",
+      "new": "Update USB status;\nservice file storage",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        390.1619523339247,
+        449.5726076548278,
+        474.0082023339247,
+        472.9666076548278
+      ]
+    },
+    {
+      "page": 30,
+      "old": "Return to application main loop",
+      "new": "Return to main loop",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        488.26745774923637,
+        488.99395997900643,
+        635.8209577492364,
+        509.9159599790064
+      ]
+    },
+    {
+      "page": 30,
+      "old": "Malformed packet: free RX /\nreturn appropriate unsupported\ncode",
+      "new": "Release malformed packet;\nreturn the appropriate\nerror response",
+      "font_size": 7.012500286102295,
+      "bounds": [
+        537.0109945846882,
+        165.81374999999997,
+        641.5287445846882,
+        197.63099999999997
+      ]
+    },
+    {
+      "page": 31,
+      "old": "Host requests file operation",
+      "new": "Computer requests file operation",
+      "font_size": 9.855000495910645,
+      "bounds": [
+        244.141125,
+        48.0012,
+        428.68837499999995,
+        77.14995
+      ]
+    },
+    {
+      "page": 31,
+      "old": "Upload or\ndownload/mutation?",
+      "new": "Upload, read\nor change files?",
+      "font_size": 9.855000495910645,
+      "bounds": [
+        237.82425000000003,
+        99.95362500000002,
+        435.00525000000005,
+        164.59387500000003
+      ]
+    },
+    {
+      "page": 31,
+      "old": "Upload metadata: parse\nstore/parent/name/time; create\nobject handle",
+      "new": "For upload, read destination\nand file details;\ncreate file reference",
+      "font_size": 9.855000495910645,
+      "bounds": [
+        102.12712500000006,
+        200.08725,
+        247.04212500000008,
+        244.54200000000003
+      ]
+    },
+    {
+      "page": 31,
+      "old": "Receive data phase in bounded\nchunks; write storage",
+      "new": "Receive limited-size pieces;\nwrite them to storage",
+      "font_size": 9.855000495910645,
+      "bounds": [
+        91.176,
+        291.045,
+        240.51375000000002,
+        323.66625
+      ]
+    },
+    {
+      "page": 31,
+      "old": "Download/info/partial read:\nlocate object; apply offset/count",
+      "new": "For reading, locate file;\napply requested range",
+      "font_size": 9.855000495910645,
+      "bounds": [
+        262.0297500000001,
+        205.17374999999998,
+        410.79975000000013,
+        237.79500000000002
+      ]
+    },
+    {
+      "page": 31,
+      "old": "Send data header and file chunks\nthrough USB bulk",
+      "new": "Send file header and\ndata pieces over USB",
+      "font_size": 9.855000495910645,
+      "bounds": [
+        257.6358750000001,
+        289.545,
+        415.19362500000017,
+        322.16625
+      ]
+    },
+    {
+      "page": 31,
+      "old": "Frame, USB and storage\noperations succeed?",
+      "new": "Packet, USB and\nstorage operations OK?",
+      "font_size": 9.855000495910645,
+      "bounds": [
+        217.01812500000005,
+        368.66625,
+        455.8113750000001,
+        433.30649999999997
+      ]
+    },
+    {
+      "page": 31,
+      "old": "Finish data/response phase;\nupdate object information",
+      "new": "Finish transfer;\nupdate file information",
+      "font_size": 9.855000495910645,
+      "bounds": [
+        49.36237500000003,
+        429.83812500000005,
+        183.88162500000004,
+        462.459375
+      ]
+    },
+    {
+      "page": 31,
+      "old": "Return\noperation/storage/partial-deletion\nerror",
+      "new": "Return file-operation, storage\nor partial-deletion error",
+      "font_size": 9.855000495910645,
+      "bounds": [
+        465.21559987003104,
+        426.6914999999999,
+        620.020849870031,
+        471.14624999999995
+      ]
+    },
+    {
+      "page": 31,
+      "old": "Delete/format/move/copy through\nstorage engine; map result",
+      "new": "Delete, format, move or copy;\ntranslate storage result",
+      "font_size": 9.855000495910645,
+      "bounds": [
+        435.00525000000005,
+        205.28272500000003,
+        591.4312500000001,
+        237.903975
+      ]
+    },
+    {
+      "page": 31,
+      "old": "Return response; service\nnotifications and storage loop",
+      "new": "Return result; handle\nnotifications and storage",
+      "font_size": 9.855000495910645,
+      "bounds": [
+        235.97025000000002,
+        486.41625,
+        432.17025000000007,
+        532.299
+      ]
+    },
+    {
+      "page": 32,
+      "old": "Health check in main loop",
+      "new": "Check logger health",
+      "font_size": 10.125,
+      "bounds": [
+        370.41975,
+        27.67200000000001,
+        549.63375,
+        57.60000000000001
+      ]
+    },
+    {
+      "page": 32,
+      "old": "Drain up to8 CAN error snapshots;\nrecord real error bits/counters",
+      "new": "Read up to 8 CAN error reports;\nrecord real error flags/counts",
+      "font_size": 10.125,
+      "bounds": [
+        376.875,
+        90.72975,
+        543.1785,
+        124.22474999999999
+      ]
+    },
+    {
+      "page": 32,
+      "old": "Hardware overrun or\nbus-off?",
+      "new": "Hardware overrun\nor CAN bus-off?",
+      "font_size": 10.125,
+      "bounds": [
+        357.69217016420475,
+        149.51662499999995,
+        564.6921701642048,
+        215.90437499999996
+      ]
+    },
+    {
+      "page": 32,
+      "old": "Set loggingFault; preserve first\noverrun details",
+      "new": "Mark logging fault;\npreserve first overrun details",
+      "font_size": 10.125,
+      "bounds": [
+        222.13275000000002,
+        220.40437499999996,
+        370.41975,
+        253.89937499999994
+      ]
+    },
+    {
+      "page": 32,
+      "old": "loggingFault or SD not\ngood?",
+      "new": "Logging fault\nor SD unavailable?",
+      "font_size": 10.125,
+      "bounds": [
+        355.0132499999999,
+        264.507375,
+        577.81125,
+        330.895125
+      ]
+    },
+    {
+      "page": 32,
+      "old": "stopRun: logging/CAN failure",
+      "new": "Stop: logging or CAN failure",
+      "font_size": 10.125,
+      "bounds": [
+        216.69326695154237,
+        380.27212499999996,
+        358.23551695154237,
+        401.60962500000005
+      ]
+    },
+    {
+      "page": 32,
+      "old": "Continue mode control;\nnormal/invalid/negative replies\nare not all fatal",
+      "new": "Continue mode control;\nnot every invalid/negative\nreply requires a stop",
+      "font_size": 10.125,
+      "bounds": [
+        528.3188776231535,
+        375.813375,
+        675.4906276231536,
+        421.46512499999994
+      ]
+    },
+    {
+      "page": 32,
+      "old": "If due/running or final: summary\ncounters and per-job stats",
+      "new": "When due or stopping, record\nhealth and per-request counts",
+      "font_size": 10.125,
+      "bounds": [
+        372.12851695154234,
+        452.96850000000006,
+        525.4832669515423,
+        486.46350000000007
+      ]
+    },
+    {
+      "page": 32,
+      "old": "Common log/USB/display service",
+      "new": "Handle logs, USB\nand display",
+      "font_size": 10.125,
+      "bounds": [
+        334.9270169515423,
+        518.4000000000001,
+        562.6847669515423,
+        548.328
+      ]
+    },
+    {
+      "page": 33,
+      "old": "Helper exists in code",
+      "new": "Helper function exists in code",
+      "font_size": 10.230000495910645,
+      "bounds": [
+        76.889625,
+        86.1921,
+        226.54387499999999,
+        116.41935
+      ]
+    },
+    {
+      "page": 33,
+      "old": "Called from current runtime\npath?",
+      "new": "Does current firmware\nactually call it?",
+      "font_size": 10.230000495910645,
+      "bounds": [
+        17.027999999999984,
+        154.61025,
+        286.4055,
+        221.6685
+      ]
+    },
+    {
+      "page": 33,
+      "old": "Use active chart for that\nfunction",
+      "new": "Follow that function's\nactive flowchart",
+      "font_size": 10.230000495910645,
+      "bounds": [
+        27.998093411375994,
+        288.0,
+        149.960093411376,
+        321.83025
+      ]
+    },
+    {
+      "page": 33,
+      "old": "Inactive helper family?",
+      "new": "Which unused\nhelper group?",
+      "font_size": 10.230000495910645,
+      "bounds": [
+        381.71325,
+        166.89000000000001,
+        606.7545,
+        209.38875000000002
+      ]
+    },
+    {
+      "page": 33,
+      "old": "Calendar parse/format and generic\nheader utilities",
+      "new": "Date conversion\nand general log-header tools",
+      "font_size": 10.230000495910645,
+      "bounds": [
+        215.17654898798597,
+        274.104375,
+        384.326298987986,
+        307.934625
+      ]
+    },
+    {
+      "page": 33,
+      "old": "Generic request/positive report\nand selected value/DTC formatting",
+      "new": "General request, response,\nvalue and fault-code formatting",
+      "font_size": 10.230000495910645,
+      "bounds": [
+        401.18634797597184,
+        274.104375,
+        569.7555979759718,
+        307.934625
+      ]
+    },
+    {
+      "page": 33,
+      "old": "Generic stop button and old LED\nfeedback patterns",
+      "new": "Old stop-button\nand LED feedback helpers",
+      "font_size": 10.230000495910645,
+      "bounds": [
+        590.390643282825,
+        274.104375,
+        749.8796432828249,
+        307.934625
+      ]
+    },
+    {
+      "page": 33,
+      "old": "Document as present but inactive;\nno live product claim",
+      "new": "Present but inactive;\nnot an enabled product feature",
+      "font_size": 10.230000495910645,
+      "bounds": [
+        391.713375,
+        372.434625,
+        625.843875,
+        420.027375
+      ]
+    },
+    {
+      "page": 34,
+      "old": "Startup hook after RAM\ninitialization",
+      "new": "Early startup after\nRAM initialization",
+      "font_size": 8.392499923706055,
+      "bounds": [
+        451.5677869620392,
+        18.447750000000017,
+        588.3025369620392,
+        57.60000000000002
+      ]
+    },
+    {
+      "page": 34,
+      "old": "Read fuse serial: MAC0 & 0xFFFFFF",
+      "new": "Read hardware fuse serial",
+      "font_size": 8.392499923706055,
+      "bounds": [
+        446.08641196203916,
+        82.62774012596158,
+        593.7839119620392,
+        100.41399012596159
+      ]
+    },
+    {
+      "page": 34,
+      "old": "Format SkiDrive_<serial> in\n24-byte API buffer",
+      "new": "Build SkiDrive_<serial>\nin the API name buffer",
+      "font_size": 8.392499923706055,
+      "bounds": [
+        463.5775369620392,
+        122.875125,
+        576.2927869620393,
+        150.736875
+      ]
+    },
+    {
+      "page": 34,
+      "old": "Build SkiDrive USB string\ndescriptor before enumeration",
+      "new": "Set USB device name\nbefore Windows detects it",
+      "font_size": 8.392499923706055,
+      "bounds": [
+        459.3659119620392,
+        172.13287499999998,
+        580.5044119620393,
+        199.99462499999998
+      ]
+    },
+    {
+      "page": 34,
+      "old": "Runtime publishes product,\nprofile and full version\nconstants",
+      "new": "Report product, hardware\nprofile and full firmware version",
+      "font_size": 8.392499923706055,
+      "bounds": [
+        463.5775369620392,
+        222.66375,
+        574.4470369620392,
+        260.60024999999996
+      ]
+    },
+    {
+      "page": 34,
+      "old": "Caller needs the numeric\nserial?",
+      "new": "Is the numeric\nserial needed?",
+      "font_size": 8.392499923706055,
+      "bounds": [
+        417.76791196203925,
+        279.472875,
+        622.1024119620392,
+        334.59412499999996
+      ]
+    },
+    {
+      "page": 34,
+      "old": "Recognize SkiDrive_ or legacy\nOBD_; require decimal digits",
+      "new": "Accept SkiDrive_ or old OBD_;\nrequire digits after prefix",
+      "font_size": 8.392499923706055,
+      "bounds": [
+        198.946125,
+        293.102625,
+        322.40662499999996,
+        320.964375
+      ]
+    },
+    {
+      "page": 34,
+      "old": "Valid numeric suffix?",
+      "new": "Valid numeric\nserial suffix?",
+      "font_size": 8.392499923706055,
+      "bounds": [
+        174.38250000000005,
+        344.29425000000003,
+        346.9702500000001,
+        379.26750000000004
+      ]
+    },
+    {
+      "page": 34,
+      "old": "Use existing numeric filename /\nshort splash ID",
+      "new": "Use serial in filenames\nand short startup ID",
+      "font_size": 8.392499923706055,
+      "bounds": [
+        60.59700000000001,
+        401.96325,
+        186.387,
+        429.82500000000005
+      ]
+    },
+    {
+      "page": 34,
+      "old": "Reject log-path identity or\ndisplay unknown marker",
+      "new": "Reject invalid filename ID;\nshow unknown marker",
+      "font_size": 8.392499923706055,
+      "bounds": [
+        332.921625,
+        401.96325,
+        437.255625,
+        429.82500000000005
+      ]
+    },
+    {
+      "page": 34,
+      "old": "Stable numeric serial; new public\nprefix and version labels",
+      "new": "Hardware number stays stable;\nname/version labels may change",
+      "font_size": 8.392499923706055,
+      "bounds": [
+        167.558625,
+        479.9475,
+        353.794125,
+        519.09975
+      ]
+    },
+    {
+      "page": 35,
+      "old": "stopRun or startup-failure\nclosure",
+      "new": "Stop requested or\nstartup failed",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        72.576,
+        67.25550000000003,
+        201.3225,
+        101.68500000000003
+      ]
+    },
+    {
+      "page": 35,
+      "old": "Guard still Idle?",
+      "new": "Stop check not\nyet started?",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        241.32825000000003,
+        69.08925000000004,
+        359.27625,
+        99.85125000000004
+      ]
+    },
+    {
+      "page": 35,
+      "old": "Keep existing guard state",
+      "new": "Keep stop-check state",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        446.26188675210324,
+        77.25322492127398,
+        537.4911367521032,
+        92.93422492127398
+      ]
+    },
+    {
+      "page": 35,
+      "old": "CAN controller was started?",
+      "new": "Was CAN hardware\nstarted?",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        200.7681367521032,
+        137.01825000000005,
+        399.77538675210326,
+        167.78025000000002
+      ]
+    },
+    {
+      "page": 35,
+      "old": "Set Stopped immediately",
+      "new": "Mark CAN stopped",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        382.2223662958752,
+        182.982224921274,
+        472.21336629587523,
+        198.66322492127398
+      ]
+    },
+    {
+      "page": 35,
+      "old": "Request FRZ + HALT; set Waiting\nand start time",
+      "new": "Request CAN halt;\nstart acknowledgement timer",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        104.74241502099353,
+        183.57472492127397,
+        224.39966502099355,
+        208.09672492127396
+      ]
+    },
+    {
+      "page": 35,
+      "old": "Loop observes freeze\nacknowledgement?",
+      "new": "Has CAN confirmed\nthat it stopped?",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        236.09613675210315,
+        360.68309992127394,
+        393.3741367521032,
+        409.1248499212739
+      ]
+    },
+    {
+      "page": 35,
+      "old": "Set Stopped; record CAN_STOPPED",
+      "new": "Log CAN_STOPPED",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        125.93126175210323,
+        416.354099921274,
+        256.45001175210325,
+        432.03509992127397
+      ]
+    },
+    {
+      "page": 35,
+      "old": "No acknowledgement for at\nleast 250 ms?",
+      "new": "Still no confirmation\nafter 250 ms?",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        324.8363441983521,
+        412.8748499212739,
+        519.7778441983521,
+        461.31659992127385
+      ]
+    },
+    {
+      "page": 35,
+      "old": "Set Failed; latch loggingFault;\nrecord CAN_STOP_FAILED",
+      "new": "Latch stop failure and log\nCAN_STOP_FAILED",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        507.47538675210336,
+        506.13900000000007,
+        612.6208867521034,
+        530.6610000000001
+      ]
+    },
+    {
+      "page": 35,
+      "old": "Continue drain/services; poll\nguard only while Waiting",
+      "new": "Keep saving and USB active;\ncheck stop while waiting",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        263.5380133933983,
+        290.177474921274,
+        364.1715133933983,
+        314.69947492127403
+      ]
+    },
+    {
+      "page": 35,
+      "old": "Guard settled and queues\ndrained?",
+      "new": "Stop check finished\nand queues empty?",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        334.6457412958752,
+        224.16322492127398,
+        519.7899912958752,
+        272.604974921274
+      ]
+    },
+    {
+      "page": 35,
+      "old": "Apply integrity gate; final\nfooter/flush checks; close",
+      "new": "Check saved data;\nwrite footer, flush, close",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        524.3706367521033,
+        278.604974921274,
+        615.1723867521033,
+        303.1269749212739
+      ]
+    },
+    {
+      "page": 35,
+      "old": "Clean -> ready; any gate failure\n-> failed",
+      "new": "Clean save: ready for update;\nany failed check: update blocked",
+      "font_size": 7.364999771118164,
+      "bounds": [
+        560.0481367521033,
+        406.145474921274,
+        716.8986367521034,
+        440.57497492127396
+      ]
+    },
+    {
+      "page": 36,
+      "old": "device_info, update_status or\nprepare_update response",
+      "new": "Reply to device_info,\nupdate_status or prepare_update",
+      "font_size": 7.402500152587891,
+      "bounds": [
+        30.26954334236796,
+        75.16612499999998,
+        178.40204334236796,
+        109.78612499999997
+      ]
+    },
+    {
+      "page": 36,
+      "old": "Select state from\nclosing/finished/completedClean",
+      "new": "Choose state from stopping,\nfinished and clean-save flags",
+      "font_size": 7.402500152587891,
+      "bounds": [
+        230.16375,
+        80.14799999999998,
+        344.54925000000003,
+        104.80424999999998
+      ]
+    },
+    {
+      "page": 36,
+      "old": "Build UsbUpdateSnapshot with\nassigned profile and counters",
+      "new": "Collect device details,\nhardware profile and counters",
+      "font_size": 7.402500152587891,
+      "bounds": [
+        397.8633749999999,
+        80.14799999999998,
+        508.1321249999999,
+        104.80424999999998
+      ]
+    },
+    {
+      "page": 36,
+      "old": "Required pointers and\noutput capacity valid?",
+      "new": "Required data and\noutput buffer available?",
+      "font_size": 7.402500152587891,
+      "bounds": [
+        372.26699999999994,
+        133.758375,
+        533.7284999999999,
+        182.470125
+      ]
+    },
+    {
+      "page": 36,
+      "old": "Escape stop reason into bounded\ntemporary buffer",
+      "new": "Safely escape stop-reason text\nin a limited-size buffer",
+      "font_size": 7.402500152587891,
+      "bounds": [
+        279.94087499999995,
+        192.97612499999997,
+        398.4588749999999,
+        217.63237499999997
+      ]
+    },
+    {
+      "page": 36,
+      "old": "Reason fits without\ntruncation?",
+      "new": "Does the entire\nreason fit?",
+      "font_size": 7.402500152587891,
+      "bounds": [
+        257.60962499999994,
+        239.86743750000002,
+        398.4588749999999,
+        288.57918750000005
+      ]
+    },
+    {
+      "page": 36,
+      "old": "Format all 18 fields with @UPDATE\nprefix and LF",
+      "new": "Build all 18 JSON fields;\nadd @UPDATE prefix and newline",
+      "font_size": 7.402500152587891,
+      "bounds": [
+        137.80125,
+        292.82025,
+        263.38275,
+        317.4765
+      ]
+    },
+    {
+      "page": 36,
+      "old": "Complete result fits caller\nbuffer?",
+      "new": "Does complete reply\nfit the output buffer?",
+      "font_size": 7.402500152587891,
+      "bounds": [
+        120.36057510496791,
+        345.9765,
+        302.3623251049679,
+        394.68825
+      ]
+    },
+    {
+      "page": 36,
+      "old": "Queue complete reply to USB\nconsole",
+      "new": "Queue complete reply\nfor USB serial output",
+      "font_size": 7.402500152587891,
+      "bounds": [
+        67.30355751722162,
+        423.30787499999997,
+        173.44280751722164,
+        447.96412499999997
+      ]
+    },
+    {
+      "page": 36,
+      "old": "Return false; queue\nUPDATE_REPLY_FORMAT_ERROR",
+      "new": "Report reply-format error;\ndo not send partial JSON",
+      "font_size": 7.402500152587891,
+      "bounds": [
+        277.1745,
+        423.30787499999997,
+        410.04449999999997,
+        447.96412499999997
+      ]
+    },
+    {
+      "page": 36,
+      "old": "Continue normal loop; no flash\nprogramming here",
+      "new": "Return to main loop;\nno firmware is written here",
+      "font_size": 7.402500152587891,
+      "bounds": [
+        229.0815,
+        497.67975,
+        382.4475,
+        532.2997499999999
+      ]
+    },
+    {
+      "page": 37,
+      "old": "A new normal OLED frame is due",
+      "new": "A new normal OLED screen is due",
+      "font_size": 7.875,
+      "bounds": [
+        475.2975,
+        30.0,
+        653.1285,
+        53.4015
+      ]
+    },
+    {
+      "page": 37,
+      "old": "Cycle already initialized?",
+      "new": "Has badge switching\nalready started?",
+      "font_size": 7.875,
+      "bounds": [
+        469.22625,
+        78.61724999999998,
+        659.19975,
+        111.4635
+      ]
+    },
+    {
+      "page": 37,
+      "old": "Set cycleAt=now; firmware phase\nfirst",
+      "new": "Start timer;\nshow firmware version first",
+      "font_size": 7.875,
+      "bounds": [
+        386.56575000000004,
+        133.2165,
+        511.83450000000005,
+        159.39075000000003
+      ]
+    },
+    {
+      "page": 37,
+      "old": "Compute whole elapsed 2000 ms\nperiods",
+      "new": "Count elapsed 2-second\nperiods",
+      "font_size": 7.875,
+      "bounds": [
+        525.7805090867788,
+        172.254375,
+        651.2862590867788,
+        198.428625
+      ]
+    },
+    {
+      "page": 37,
+      "old": "At least one whole period\nelapsed?",
+      "new": "Has a full\n2 seconds passed?",
+      "font_size": 7.875,
+      "bounds": [
+        368.8685090867788,
+        223.178625,
+        562.3707590867789,
+        274.926375
+      ]
+    },
+    {
+      "page": 37,
+      "old": "Advance epoch; toggle phase for\nodd period count",
+      "new": "Advance timer; switch badge\nfor each odd number of periods",
+      "font_size": 7.875,
+      "bounds": [
+        264.681,
+        274.926375,
+        388.449,
+        301.10062500000004
+      ]
+    },
+    {
+      "page": 37,
+      "old": "Firmware phase selected?",
+      "new": "Show firmware\nversion now?",
+      "font_size": 7.875,
+      "bounds": [
+        364.9456340867788,
+        308.71125,
+        566.2936340867788,
+        341.5575
+      ]
+    },
+    {
+      "page": 37,
+      "old": "Right badge = V1.2.1",
+      "new": "Right badge: V1.2.1",
+      "font_size": 7.875,
+      "bounds": [
+        307.044,
+        382.463625,
+        401.04599999999994,
+        399.186375
+      ]
+    },
+    {
+      "page": 37,
+      "old": "Right badge = estimated SD label",
+      "new": "Right badge: estimated SD usage",
+      "font_size": 7.875,
+      "bounds": [
+        484.51712434395023,
+        382.463625,
+        610.6798743439502,
+        399.186375
+      ]
+    },
+    {
+      "page": 37,
+      "old": "Draw mode + activity + selected\nright badge",
+      "new": "Draw mode, activity\nand selected right badge",
+      "font_size": 7.875,
+      "bounds": [
+        383.99999999999994,
+        417.7931250000001,
+        504.2347499999999,
+        443.96737500000006
+      ]
+    },
+    {
+      "page": 37,
+      "old": "Draw main status and moving/held\nbottom line",
+      "new": "Draw main message and\nmoving or stopped bottom line",
+      "font_size": 7.875,
+      "bounds": [
+        379.4013749999999,
+        464.9775,
+        508.83337499999993,
+        491.15175
+      ]
+    },
+    {
+      "page": 37,
+      "old": "Transmit unchanged framebuffer in\n16-byte chunks",
+      "new": "Send screen image\nin 16-byte pieces",
+      "font_size": 7.875,
+      "bounds": [
+        351.47925,
+        512.15175,
+        536.7555,
+        548.9182500000001
+      ]
+    },
+    {
+      "page": 38,
+      "old": "User selects one .skfw file",
+      "new": "User chooses one .skfw file",
+      "font_size": 6.630000114440918,
+      "bounds": [
+        521.055644354447,
+        30.0,
+        639.6156443544471,
+        49.800749999999994
+      ]
+    },
+    {
+      "page": 38,
+      "old": "Container, limits and\nmanifest structure valid?",
+      "new": "Package, size limits\nand manifest valid?",
+      "font_size": 6.630000114440918,
+      "bounds": [
+        501.41164435444705,
+        68.88862500000002,
+        659.259644354447,
+        112.55962500000001
+      ]
+    },
+    {
+      "page": 38,
+      "old": "Signed release kind, not\nintegration template?",
+      "new": "Signed release package,\nnot a software template?",
+      "font_size": 6.630000114440918,
+      "bounds": [
+        274.26862500000004,
+        164.65575,
+        430.67812499999997,
+        208.32675
+      ]
+    },
+    {
+      "page": 38,
+      "old": "Key ID independently\ntrusted for this app?",
+      "new": "Does app already\ntrust this signing key?",
+      "font_size": 6.630000114440918,
+      "bounds": [
+        176.14612499999998,
+        213.46949999999998,
+        316.330875,
+        257.1405
+      ]
+    },
+    {
+      "page": 38,
+      "old": "Ed25519 verifies exact\nmanifest bytes?",
+      "new": "Is manifest signature\nvalid with trusted key?",
+      "font_size": 6.630000114440918,
+      "bounds": [
+        102.39112500000009,
+        288.0,
+        250.6796250000001,
+        331.671
+      ]
+    },
+    {
+      "page": 38,
+      "old": "HEX size/hash, checksums\nand address rules pass?",
+      "new": "Firmware size, hash, HEX\nchecksums and addresses valid?",
+      "font_size": 6.630000114440918,
+      "bounds": [
+        382.23535966410253,
+        116.0685,
+        557.0326096641026,
+        159.73950000000002
+      ]
+    },
+    {
+      "page": 38,
+      "old": "Signed target matches known\nnormal hardware and version\npolicy?",
+      "new": "Approved normal-hardware\ntarget and allowed version?",
+      "font_size": 6.630000114440918,
+      "bounds": [
+        7.971000000000043,
+        363.73125000000005,
+        196.81125000000006,
+        423.321
+      ]
+    },
+    {
+      "page": 38,
+      "old": "Package accepted; still require\nlive device preparation",
+      "new": "Accept package; still require\nlive device preparation",
+      "font_size": 6.630000114440918,
+      "bounds": [
+        204.73725000000002,
+        469.17525,
+        302.40375000000006,
+        491.3115
+      ]
+    },
+    {
+      "page": 38,
+      "old": "Reject installation; report the\nspecific failed check",
+      "new": "Reject installation;\nexplain the failed check",
+      "font_size": 6.630000114440918,
+      "bounds": [
+        344.74425,
+        469.17525,
+        436.14075,
+        491.3115
+      ]
+    },
+    {
+      "page": 38,
+      "old": "No firmware command until package\nand device gates pass",
+      "new": "Do not start programming until\npackage and device checks pass",
+      "font_size": 6.630000114440918,
+      "bounds": [
+        242.040375,
+        524.86575,
+        404.399625,
+        555.92175
+      ]
+    },
+    {
+      "page": 39,
+      "old": "App authenticates package;\nselects known normal logger",
+      "new": "App verifies package;\nselects compatible normal logger",
+      "font_size": 8.287500381469727,
+      "bounds": [
+        497.88791384010403,
+        17.839050600000004,
+        659.0539138401041,
+        56.5240506
+      ]
+    },
+    {
+      "page": 39,
+      "old": "Confirm USB-only, stable power,\nfinished SD transfers",
+      "new": "Confirm USB-only, stable power\nand completed SD transfers",
+      "font_size": 8.287500381469727,
+      "bounds": [
+        513.802163840104,
+        78.339,
+        643.139663840104,
+        105.87
+      ]
+    },
+    {
+      "page": 39,
+      "old": "Read identity; save selected ID\nand target version",
+      "new": "Read device details; remember\nits ID and target version",
+      "font_size": 8.287500381469727,
+      "bounds": [
+        516.7897888401039,
+        127.62000000000002,
+        640.152038840104,
+        155.151
+      ]
+    },
+    {
+      "page": 39,
+      "old": "Send prepare_update; firmware\nstops and saves",
+      "new": "Send prepare_update;\nlogger stops and saves",
+      "font_size": 8.287500381469727,
+      "bounds": [
+        515.632163840104,
+        172.21875,
+        641.3096638401039,
+        199.74974999999998
+      ]
+    },
+    {
+      "page": 39,
+      "old": "Fresh update_status reports\nclean ready?",
+      "new": "Fresh status says\nsafely ready?",
+      "font_size": 8.287500381469727,
+      "bounds": [
+        252.717,
+        158.75399999999996,
+        477.63900000000007,
+        213.21449999999996
+      ]
+    },
+    {
+      "page": 39,
+      "old": "If preparing: bounded query\nretries until deadline",
+      "new": "While preparing, retry status\nchecks until time limit",
+      "font_size": 8.287500381469727,
+      "bounds": [
+        112.4295,
+        233.9929802519231,
+        223.3635,
+        261.52398025192315
+      ]
+    },
+    {
+      "page": 39,
+      "old": "Failed or timeout: abort normal\ninstallation",
+      "new": "Failure or timeout:\nstop normal installation",
+      "font_size": 8.287500381469727,
+      "bounds": [
+        157.04250000000005,
+        315.0075,
+        279.0135,
+        342.5385
+      ]
+    },
+    {
+      "page": 39,
+      "old": "After ready: 134-baud trigger;\nclose COM",
+      "new": "When ready: 134-baud\ntrigger; close serial port",
+      "font_size": 8.287500381469727,
+      "bounds": [
+        307.02824999999996,
+        250.01160000000004,
+        424.40099999999995,
+        277.54260000000005
+      ]
+    },
+    {
+      "page": 39,
+      "old": "Wait for HalfKay; hidden CLI with\nverified HEX and timeout",
+      "new": "Wait for bootloader; run hidden\nloader with verified firmware",
+      "font_size": 8.287500381469727,
+      "bounds": [
+        299.81550000000004,
+        309.05639767582136,
+        430.54050000000007,
+        336.58739767582136
+      ]
+    },
+    {
+      "page": 39,
+      "old": "Application returns with\nsame ID/profile and exact\nversion?",
+      "new": "After restart, same ID,\nhardware profile and\nexpected firmware version?",
+      "font_size": 8.287500381469727,
+      "bounds": [
+        262.40324999999996,
+        372.5385,
+        467.9527499999999,
+        446.9055
+      ]
+    },
+    {
+      "page": 39,
+      "old": "Verified update success",
+      "new": "Report verified\nupdate success",
+      "font_size": 8.287500381469727,
+      "bounds": [
+        155.26106249999998,
+        464.1555,
+        292.3160625,
+        488.76599999999996
+      ]
+    },
+    {
+      "page": 39,
+      "old": "Unverified result: report\nfailure; controlled service\nrecovery",
+      "new": "Report failed verification;\nuse controlled recovery",
+      "font_size": 8.287500381469727,
+      "bounds": [
+        470.2740388401039,
+        459.46350000000007,
+        571.038788840104,
+        496.947
+      ]
+    },
+    {
+      "page": 40,
+      "old": "Normal update failed or old\napplication cannot prepare",
+      "new": "Normal update failed or\nold firmware cannot prepare",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        528.351701589403,
+        22.487250000000017,
+        667.3777015894029,
+        57.60000000000002
+      ]
+    },
+    {
+      "page": 40,
+      "old": "Stop normal installer; keep CAN\ndisconnected and USB stable",
+      "new": "Stop installer; keep CAN\ndisconnected and USB stable",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        540.2744515894029,
+        81.49199999999999,
+        655.4549515894029,
+        106.49699999999999
+      ]
+    },
+    {
+      "page": 40,
+      "old": "Application identity/status\nresponds?",
+      "new": "Does logger reply\nwith identity/status?",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        505.1140765894028,
+        130.49699999999999,
+        690.6153265894029,
+        179.90549999999996
+      ]
+    },
+    {
+      "page": 40,
+      "old": "Record actual ID/version and\navailable closure/fault evidence",
+      "new": "Save actual ID/version\nand closure/fault evidence",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        434.64587194104564,
+        203.90549999999996,
+        547.3371219410457,
+        228.91049999999996
+      ]
+    },
+    {
+      "page": 40,
+      "old": "Identify known physical unit\nusing service record",
+      "new": "Identify physical unit\nfrom its service record",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        640.7478265894028,
+        217.68300000000002,
+        740.4828265894029,
+        242.68800000000005
+      ]
+    },
+    {
+      "page": 40,
+      "old": "Operator authorizes\ncompatible authenticated\nservice image?",
+      "new": "Approved compatible\nservice firmware\nauthorized by operator?",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        504.3745865946513,
+        252.48488500524834,
+        687.3895865946513,
+        319.93238500524836
+      ]
+    },
+    {
+      "page": 40,
+      "old": "Use explicit core service entry\nor brief physical Program button",
+      "new": "Enter service bootloader or\nbriefly press Program button",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        286.61346731893013,
+        271.69878521518433,
+        401.3799673189301,
+        296.7037852151843
+      ]
+    },
+    {
+      "page": 40,
+      "old": "Confirm intended single HalfKay\ntarget; program verified HEX",
+      "new": "Confirm one intended bootloader;\ninstall verified firmware",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        286.61346731893013,
+        329.66101760759216,
+        402.22071731893016,
+        354.6660176075922
+      ]
+    },
+    {
+      "page": 40,
+      "old": "Restart\nidentity/profile/version\nverified?",
+      "new": "After restart, ID,\nhardware and version\nverified?",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        386.0796219410456,
+        372.032625,
+        547.3371219410457,
+        439.48012500000004
+      ]
+    },
+    {
+      "page": 40,
+      "old": "Stop; report incomplete recovery\nand escalate",
+      "new": "Stop; report incomplete\nrecovery and seek support",
+      "font_size": 7.507500171661377,
+      "bounds": [
+        533.7329112819709,
+        459.73012500000004,
+        650.587411281971,
+        484.73512500000004
+      ]
+    },
+    {
+      "page": 41,
+      "old": "Owner requests a bench candidate\n/ version test",
+      "new": "Owner requests a bench build\nor version-update test",
+      "font_size": 7.184999942779541,
+      "bounds": [
+        517.9732215998997,
+        40.798500000000004,
+        686.5507215998996,
+        74.40150000000001
+      ]
+    },
+    {
+      "page": 41,
+      "old": "Review changes; set base/full\nversion and badge label",
+      "new": "Review changes; set version\nand OLED version label",
+      "font_size": 7.184999942779541,
+      "bounds": [
+        550.7677215998997,
+        99.975375,
+        653.7562215998997,
+        123.91312500000001
+      ]
+    },
+    {
+      "page": 41,
+      "old": "Compile approved normal-Teensy\nSerial+MTP source",
+      "new": "Compile approved normal-Teensy\nfirmware with serial and MTP",
+      "font_size": 7.184999942779541,
+      "bounds": [
+        544.1804715998996,
+        146.76899999999995,
+        660.3434715998997,
+        170.70674999999997
+      ]
+    },
+    {
+      "page": 41,
+      "old": "Image/source comparison\nmatches intended changes?",
+      "new": "Built image matches\nintended source changes?",
+      "font_size": 7.184999942779541,
+      "bounds": [
+        275.4348759517766,
+        135.09750000000003,
+        470.4528759517766,
+        182.37150000000003
+      ]
+    },
+    {
+      "page": 41,
+      "old": "Record target, version, exact HEX\nsize/hash and source commit",
+      "new": "Record hardware, version,\nHEX size/hash and source commit",
+      "font_size": 7.184999942779541,
+      "bounds": [
+        174.23025000000007,
+        192.372,
+        290.79150000000004,
+        216.30975
+      ]
+    },
+    {
+      "page": 41,
+      "old": "Sign exact manifest with retained\nprivate bench key",
+      "new": "Sign exact manifest\nwith retained private test key",
+      "font_size": 7.184999942779541,
+      "bounds": [
+        175.823625,
+        245.55975,
+        289.198125,
+        269.49750000000006
+      ]
+    },
+    {
+      "page": 41,
+      "old": "Create four-file .skfw; verify\nsignature/schema/HEX and negative\ncases",
+      "new": "Build four-file .skfw; test\nsignature, format, firmware\nand invalid-package rejection",
+      "font_size": 7.184999942779541,
+      "bounds": [
+        170.227125,
+        291.86850000000004,
+        294.794625,
+        324.4305
+      ]
+    },
+    {
+      "page": 41,
+      "old": "Share .skfw; public key already\ntrusted separately by test app",
+      "new": "Share .skfw; app trusts public\nkey through a separate channel",
+      "font_size": 7.184999942779541,
+      "bounds": [
+        179.02275000000003,
+        349.1805,
+        285.999,
+        373.11825
+      ]
+    },
+    {
+      "page": 41,
+      "old": "User/app performs live install,\nidentity/version and OLED checks",
+      "new": "Install and check device ID,\nfirmware version and OLED",
+      "font_size": 7.184999942779541,
+      "bounds": [
+        175.02450000000007,
+        393.2482499999999,
+        290.79150000000004,
+        417.1859999999999
+      ]
+    },
+    {
+      "page": 41,
+      "old": "Actual test result\nconfirmed?",
+      "new": "Actual device test\nconfirmed?",
+      "font_size": 7.184999942779541,
+      "bounds": [
+        334.314,
+        381.5801249999999,
+        455.7825,
+        428.85412499999984
+      ]
+    },
+    {
+      "page": 41,
+      "old": "Record verified result and any\nlimits",
+      "new": "Record verified result\nand remaining limits",
+      "font_size": 7.184999942779541,
+      "bounds": [
+        322.068,
+        499.0875,
+        468.0285,
+        532.6904999999999
+      ]
+    },
+    {
+      "page": 41,
+      "old": "Stop release or keep live test\nexplicitly pending",
+      "new": "Stop release or clearly mark\ndevice testing as pending",
+      "font_size": 7.184999942779541,
+      "bounds": [
+        459.08924999999994,
+        449.85749999999996,
+        559.68225,
+        476.40544540496546
+      ]
+    }
+  ],
+  "method": "Text-only redaction and replacement; original graphics and connector paths retained"
+}
