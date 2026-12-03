@@ -1,0 +1,2915 @@
+{
+  "guide_date": "2026-12-03",
+  "firmware_version_checked": "1.2.1-dev16",
+  "source_commit_checked": "49b2be6",
+  "chart": "teensy-obd-can-logger\\output\\pdf\\SkiDrive_Flowcharts_Clear_Wording.pdf",
+  "chart_sha256": "4b4fc4583824cd18b60197c01b09ce16ce467ba1c8d7c6b4e15adf2de7bcbb84",
+  "slide_count": 41,
+  "labelled_block_count": 484,
+  "coverage": [
+    {
+      "slide": 1,
+      "block": 1,
+      "label": "Power on or restart",
+      "explanation": "Applying power or restarting begins a new firmware run. Temporary request state and counters must be initialized before recording can start."
+    },
+    {
+      "slide": 1,
+      "block": 2,
+      "label": "Start ID and timer",
+      "explanation": "The logger obtains its identity and starts its elapsed-time source. These let us identify the unit and put recorded events in time order."
+    },
+    {
+      "slide": 1,
+      "block": 3,
+      "label": "Read SD card and settings",
+      "explanation": "The SD card is opened and the settings are read. This tells the logger what to do and where it can save the results."
+    },
+    {
+      "slide": 1,
+      "block": 4,
+      "label": "Settings, timer, memory and log file ready?",
+      "explanation": "Yes means all required startup checks passed; No takes the safe-stop path. This prevents collecting data without valid timing, memory, settings or storage."
+    },
+    {
+      "slide": 1,
+      "block": 5,
+      "label": "Set up CAN1; enter main loop",
+      "explanation": "CAN1 is configured for the selected bitrate and address format. The repeated main loop then handles the operating work."
+    },
+    {
+      "slide": 1,
+      "block": 6,
+      "label": "Which mode is selected?",
+      "explanation": "The configured mode chooses one of two paths for this run. OBD sends requests; CAN mode listens without sending requests."
+    },
+    {
+      "slide": 1,
+      "block": 7,
+      "label": "OBD: find support; send requests and collect replies",
+      "explanation": "The OBD path first gathers support information, filters configured jobs, then sends requests and collects replies. This avoids repeatedly asking for identifiers confirmed unsupported."
+    },
+    {
+      "slide": 1,
+      "block": 8,
+      "label": "CAN: listen and record received frames",
+      "explanation": "The CAN path records received Classical CAN frames without actively requesting values. It lets the same hardware serve as a passive bus recorder."
+    },
+    {
+      "slide": 1,
+      "block": 9,
+      "label": "Handle buffers, SD, display, USB and fault checks",
+      "explanation": "Both modes need storage, buffers, display, USB and fault handling. Sharing these services keeps the two operating modes consistent."
+    },
+    {
+      "slide": 1,
+      "block": 10,
+      "label": "Stop requested, time up, no traffic or fault?",
+      "explanation": "Yes means a stop condition applies; No repeats the operating work. A zero duration removes the duration limit but does not disable fault or no-traffic stopping."
+    },
+    {
+      "slide": 1,
+      "block": 11,
+      "label": "Stop capture; save queued data and close the file",
+      "explanation": "Capture stops before queued records are saved and the file is closed. This creates a defined end to the recording and reduces the risk of an incomplete file."
+    },
+    {
+      "slide": 1,
+      "block": 12,
+      "label": "Allow SD access over USB; restart to record again",
+      "explanation": "The SD card becomes available to the computer after recording has ended. A restart is needed to begin a new recording, preventing simultaneous host editing and logging."
+    },
+    {
+      "slide": 2,
+      "block": 1,
+      "label": "After RAM starts, run the early startup function",
+      "explanation": "The processor calls this early startup function after RAM is available. It is early enough to prepare identity information before USB enumeration."
+    },
+    {
+      "slide": 2,
+      "block": 2,
+      "label": "Read the hardware serial; build the device ID and USB name",
+      "explanation": "The firmware reads a hardware-derived serial number and builds the device ID and USB name. Reflashing changes the program but normally leaves this number unchanged."
+    },
+    {
+      "slide": 2,
+      "block": 3,
+      "label": "Turn on the GPT2 timer clock",
+      "explanation": "GPT2 is a General Purpose Timer inside the processor. Enabling its clock allows it to count time independently of how busy the main loop is."
+    },
+    {
+      "slide": 2,
+      "block": 4,
+      "label": "Timer available and clock correct?",
+      "explanation": "Yes means GPT2 is unused and the expected clock source is present; No records a timer failure. This avoids silently using a timer already claimed by something else."
+    },
+    {
+      "slide": 2,
+      "block": 5,
+      "label": "Reset the hardware timer",
+      "explanation": "The timer is put into a known initial state. Old settings or flags must not carry over into the new timestamp source."
+    },
+    {
+      "slide": 2,
+      "block": 6,
+      "label": "Did reset finish before the limit?",
+      "explanation": "Yes continues after reset finishes; No declares a failure after the bounded wait. A broken timer must not trap startup forever."
+    },
+    {
+      "slide": 2,
+      "block": 7,
+      "label": "Set clock divider; clear flags; set timestamp starting point",
+      "explanation": "The divider and flags are configured and the starting count is stored. This prepares a consistent conversion from hardware counts to elapsed time."
+    },
+    {
+      "slide": 2,
+      "block": 8,
+      "label": "Start timer: one tick per microsecond",
+      "explanation": "The selected divider produces one count per microsecond. That is the timer resolution, not proof that timestamps are accurate to one microsecond in every condition."
+    },
+    {
+      "slide": 2,
+      "block": 9,
+      "label": "Timer ready; continue startup",
+      "explanation": "Startup records that the timer is usable. Later checks can safely allow CAN capture only when this condition is true."
+    },
+    {
+      "slide": 2,
+      "block": 10,
+      "label": "Timer failed; CAN will stay disabled",
+      "explanation": "A failed timer blocks CAN startup. The logger should report the problem rather than produce data with unreliable timing."
+    },
+    {
+      "slide": 2,
+      "block": 11,
+      "label": "Read timestamps during normal code and interrupts",
+      "explanation": "Normal code and the receive interrupt read this counter. The firmware extends counter wraparound so a long recording can continue beyond the approximately 71.6-minute 32-bit wrap."
+    },
+    {
+      "slide": 3,
+      "block": 1,
+      "label": "Start timer, serial, button and USB file service",
+      "explanation": "Startup prepares the timer, serial command interface, button and USB file service. These control and support services must exist even if recording cannot start."
+    },
+    {
+      "slide": 3,
+      "block": 2,
+      "label": "Start OLED if found; continue if missing",
+      "explanation": "The OLED is checked and initialized if present. A missing or failed display must not prevent otherwise healthy recording."
+    },
+    {
+      "slide": 3,
+      "block": 3,
+      "label": "SD card starts successfully?",
+      "explanation": "Yes continues with SD setup; No records that settings and logs cannot be accessed. Recording needs usable storage."
+    },
+    {
+      "slide": 3,
+      "block": 4,
+      "label": "Read SD space; check CONFIG and LOGS folders",
+      "explanation": "The firmware checks available space and the CONFIG and LOGS folders. This separates settings from recorded files and provides an initial storage-usage estimate."
+    },
+    {
+      "slide": 3,
+      "block": 5,
+      "label": "Use CONFIG/config.json; otherwise try root config.json",
+      "explanation": "CONFIG/config.json is preferred; root config.json is used only if the preferred file is absent. This provides legacy compatibility without mixing two configurations."
+    },
+    {
+      "slide": 3,
+      "block": 6,
+      "label": "Settings file present and within size limit?",
+      "explanation": "Yes means a file exists and fits the current size limit; No becomes a configuration error. The check prevents unbounded settings input."
+    },
+    {
+      "slide": 3,
+      "block": 7,
+      "label": "Calculate file fingerprint; read JSON; check format and extra data",
+      "explanation": "A fingerprint identifies the loaded file, then JSON parsing checks its structure and trailing data. A readable file is not automatically a valid configuration."
+    },
+    {
+      "slide": 3,
+      "block": 8,
+      "label": "Are the JSON and settings valid?",
+      "explanation": "Yes accepts settings that pass all checks; No preserves the rejection reason. This blocks partly understood or conflicting settings."
+    },
+    {
+      "slide": 3,
+      "block": 9,
+      "label": "Accept mode/settings; create log file and header",
+      "explanation": "The selected settings are retained and a log file with its identifying header is created. This links the recording to the device, firmware and configuration."
+    },
+    {
+      "slide": 3,
+      "block": 10,
+      "label": "Record configuration error; block startup and save reason",
+      "explanation": "The startup failure reason is saved and CAN startup is blocked. The user can correct the file instead of the logger guessing what to do."
+    },
+    {
+      "slide": 3,
+      "block": 11,
+      "label": "SD unavailable: settings and log cannot load",
+      "explanation": "Without an SD card, the firmware cannot load normal settings or create its recording. This is a storage/startup problem, not evidence that the ECU failed."
+    },
+    {
+      "slide": 3,
+      "block": 12,
+      "label": "Continue to memory and CAN startup",
+      "explanation": "Startup proceeds to the memory and CAN gates. Earlier results determine whether the recording path is allowed or safe closure is required."
+    },
+    {
+      "slide": 4,
+      "block": 1,
+      "label": "Reset settings to default values",
+      "explanation": "Known defaults are loaded before reading user settings. This prevents leftover or missing values from creating unpredictable behavior."
+    },
+    {
+      "slide": 4,
+      "block": 2,
+      "label": "JSON object with version 1 or 2?",
+      "explanation": "Yes accepts a top-level JSON object using schema version 1 or 2; No rejects it. Schema version describes the configuration format, not the firmware version."
+    },
+    {
+      "slide": 4,
+      "block": 3,
+      "label": "Valid operating_mode for version 2?",
+      "explanation": "For version 2, the mode must be recognized and correctly typed. Yes selects OBD or CAN; No rejects the settings rather than guessing."
+    },
+    {
+      "slide": 4,
+      "block": 4,
+      "label": "Choose mode; CAN default startup delay is zero",
+      "explanation": "The mode is stored and its defaults are applied. CAN mode defaults to no startup delay because it does not need OBD discovery."
+    },
+    {
+      "slide": 4,
+      "block": 5,
+      "label": "Check that each setting is allowed for this mode",
+      "explanation": "The parser checks which setting names belong to the selected mode. This catches misspelled settings and OBD-only options incorrectly supplied for passive CAN."
+    },
+    {
+      "slide": 4,
+      "block": 6,
+      "label": "Setting names, bitrate and timings valid?",
+      "explanation": "Yes continues when names, bitrate and timing values are allowed; No rejects the configuration. Input validation prevents impossible or misleading operating settings."
+    },
+    {
+      "slide": 4,
+      "block": 7,
+      "label": "CAN mode selected?",
+      "explanation": "Yes takes the CAN-only acceptance path; No continues with OBD-specific validation. The two modes share hardware but have different configuration needs."
+    },
+    {
+      "slide": 4,
+      "block": 8,
+      "label": "Accept CAN settings; no OBD requests",
+      "explanation": "CAN settings are accepted without creating an OBD request schedule. Passive capture must not accidentally transmit diagnostic requests."
+    },
+    {
+      "slide": 4,
+      "block": 9,
+      "label": "Continue checking OBD addresses and requests",
+      "explanation": "OBD requires further checks for addressing and each scheduled request. This hands validation to the next slide rather than accepting incomplete OBD settings."
+    },
+    {
+      "slide": 4,
+      "block": 10,
+      "label": "Reject settings; report the reason",
+      "explanation": "Any failed validation rejects the entire configuration. Accepting half of a settings file could make the logger behave differently from what the user intended."
+    },
+    {
+      "slide": 5,
+      "block": 1,
+      "label": "Continue checking OBD settings",
+      "explanation": "This slide continues OBD-specific configuration checking. Common JSON and mode checks have already been completed."
+    },
+    {
+      "slide": 5,
+      "block": 2,
+      "label": "Check 11/29-bit format; apply default CAN addresses",
+      "explanation": "The logger selects 11-bit or 29-bit addressing and applies the corresponding default request/response addresses. Correct IDs decide which ECU traffic belongs to OBD communication."
+    },
+    {
+      "slide": 5,
+      "block": 3,
+      "label": "CAN IDs and address combination valid?",
+      "explanation": "Yes continues for a valid address combination; No rejects all settings. A syntactically valid hexadecimal number can still be the wrong address for the chosen format."
+    },
+    {
+      "slide": 5,
+      "block": 4,
+      "label": "Timings valid and 1–256 requests?",
+      "explanation": "Yes requires allowed timings and between 1 and 256 configured requests; No rejects settings. This is a request-entry capacity, not a promise to poll all entries every 10 ms."
+    },
+    {
+      "slide": 5,
+      "block": 5,
+      "label": "Check each entry: request and interval_ms only",
+      "explanation": "Each job is checked for the permitted request and interval fields. This avoids silently ignoring extra fields or misspelled options."
+    },
+    {
+      "slide": 5,
+      "block": 6,
+      "label": "Request bytes, mode and interval valid?",
+      "explanation": "Yes means the bytes, service and requested interval are accepted; No rejects the configuration. Invalid request bytes must not reach the vehicle."
+    },
+    {
+      "slide": 5,
+      "block": 7,
+      "label": "Is this request already in the list?",
+      "explanation": "Yes means an identical request payload was already configured and the entire configuration is rejected; No stores it. A repeated interval does not make a request a duplicate: repeated request bytes do."
+    },
+    {
+      "slide": 5,
+      "block": 8,
+      "label": "Store and count request",
+      "explanation": "The valid unique job is copied into the schedule and counted. This creates the list later compared with ECU support information."
+    },
+    {
+      "slide": 5,
+      "block": 9,
+      "label": "More requests to check?",
+      "explanation": "Yes returns to check the next job; No accepts the finished list. If the Yes return arrow is unclear in the drawing, explain this loop explicitly."
+    },
+    {
+      "slide": 5,
+      "block": 10,
+      "label": "Accept OBD settings",
+      "explanation": "All jobs and OBD settings passed validation. Acceptance still does not prove that the vehicle supports every configured request."
+    },
+    {
+      "slide": 5,
+      "block": 11,
+      "label": "Reject all settings",
+      "explanation": "A failure anywhere rejects the complete file. The error must be fixed before this firmware starts normal recording."
+    },
+    {
+      "slide": 6,
+      "block": 1,
+      "label": "After settings and file setup",
+      "explanation": "Settings and initial file work have finished. This slide checks whether the remaining resources are safe to use."
+    },
+    {
+      "slide": 6,
+      "block": 2,
+      "label": "Settings valid but hardware timer failed?",
+      "explanation": "Yes means otherwise valid settings cannot be used because the independent timer failed; No continues. The gate protects the meaning of captured timestamps."
+    },
+    {
+      "slide": 6,
+      "block": 3,
+      "label": "Record timer fault; block startup",
+      "explanation": "The timer fault is recorded and startup is blocked. Continuing with unreliable timing would make later analysis misleading."
+    },
+    {
+      "slide": 6,
+      "block": 4,
+      "label": "Settings still valid?",
+      "explanation": "Yes permits external-memory allocation; No follows the startup-failure route. There is no reason to arm capture for an already invalid configuration."
+    },
+    {
+      "slide": 6,
+      "block": 5,
+      "label": "Allocate capture and log buffers in external RAM",
+      "explanation": "Large receive and text queues are requested in external PSRAM. These queues absorb bursts while the main loop or SD card is busy."
+    },
+    {
+      "slide": 6,
+      "block": 6,
+      "label": "Are both buffers in external RAM?",
+      "explanation": "Yes requires both allocations to be genuinely in external RAM; No reports failure. An allocator returning a pointer does not by itself prove that PSRAM was used."
+    },
+    {
+      "slide": 6,
+      "block": 7,
+      "label": "Prepare receive and log queues",
+      "explanation": "Queue indexes and limits are initialized. This establishes where new records are added and old records are removed."
+    },
+    {
+      "slide": 6,
+      "block": 8,
+      "label": "Free buffers; record RAM error and block startup",
+      "explanation": "Failed allocations are released and a memory error is saved. Recording is blocked rather than running with much smaller accidental buffers."
+    },
+    {
+      "slide": 6,
+      "block": 9,
+      "label": "Settings valid and SD log ready?",
+      "explanation": "Yes permits CAN initialization; No skips it. Both valid settings and a usable SD log are necessary."
+    },
+    {
+      "slide": 6,
+      "block": 10,
+      "label": "Set CAN addresses and response timeout; start CAN1",
+      "explanation": "OBD address settings and response timeout are applied and CAN1 is started. CAN mode uses its passive configuration instead of the OBD sender."
+    },
+    {
+      "slide": 6,
+      "block": 11,
+      "label": "Remember startup time; continue in main loop",
+      "explanation": "Startup time is remembered so delay and duration decisions can be made later. The main loop does the waiting while continuing other services."
+    },
+    {
+      "slide": 6,
+      "block": 12,
+      "label": "If settings or SD failed, begin safe closure",
+      "explanation": "This is a conditional action: begin safe closure only if configuration or logging is unavailable. It must not be presented as an unconditional stop after successful setup."
+    },
+    {
+      "slide": 6,
+      "block": 13,
+      "label": "Enter main loop",
+      "explanation": "The repeated main loop begins. Successful startup leads to recording control; failed startup leads to error reporting, closure and available USB service."
+    },
+    {
+      "slide": 7,
+      "block": 1,
+      "label": "Start next main-loop pass",
+      "explanation": "Each pass starts the same ordered set of short services. Repetition lets capture processing, storage, commands and display share processor time."
+    },
+    {
+      "slide": 7,
+      "block": 2,
+      "label": "Read timer; check loop delay; move received frames",
+      "explanation": "The elapsed timer is sampled, loop delay is measured and staged frames are transferred. This both preserves incoming data and reveals unusually slow servicing."
+    },
+    {
+      "slide": 7,
+      "block": 3,
+      "label": "Check button/commands; update serial and OLED",
+      "explanation": "Button presses and serial commands are handled and pending serial/display work advances. Control and user feedback therefore remain responsive during recording."
+    },
+    {
+      "slide": 7,
+      "block": 4,
+      "label": "Run finished?",
+      "explanation": "Yes goes to the finished-run USB path; No continues recording work. Finished runs must not restart CAN capture accidentally."
+    },
+    {
+      "slide": 7,
+      "block": 5,
+      "label": "Handle USB communication; return to next loop",
+      "explanation": "After recording, the main loop continues USB and command services. The unit remains usable for retrieving files without automatically starting another run."
+    },
+    {
+      "slide": 7,
+      "block": 6,
+      "label": "With valid settings, process captured frames",
+      "explanation": "Received frames are processed only when startup/settings allow it. This avoids interpreting traffic using invalid configuration state."
+    },
+    {
+      "slide": 7,
+      "block": 7,
+      "label": "If ready and not stopping, check faults; run CAN/OBD",
+      "explanation": "While healthy and not stopping, the mode controller runs. It either performs OBD discovery/polling or passive CAN recording control."
+    },
+    {
+      "slide": 7,
+      "block": 8,
+      "label": "Stopping, receive queues empty and final summary not yet written?",
+      "explanation": "Yes adds the final summary once receiving has drained; No waits or continues normal work. Writing it once avoids duplicate end-of-run summaries."
+    },
+    {
+      "slide": 7,
+      "block": 9,
+      "label": "Write final summary; record queues drained",
+      "explanation": "Health and count information is queued after the capture buffers have emptied. This gives the file a final accounting of the completed run."
+    },
+    {
+      "slide": 7,
+      "block": 10,
+      "label": "Process up to 128 lines; handle serial and USB",
+      "explanation": "Up to 128 queued text lines are handled in this pass, alongside serial and USB work. The limit is a work quota, not the total file capacity."
+    },
+    {
+      "slide": 7,
+      "block": 11,
+      "label": "After 1 s, no request: flush pending data",
+      "explanation": "When a second has elapsed and no OBD transaction is active, pending output is written and flushed. This reduces interference with active response handling."
+    },
+    {
+      "slide": 7,
+      "block": 12,
+      "label": "Once stopping and queues empty, finish CAN stop checks, save file and allow SD access",
+      "explanation": "When stopping has completed its queue and CAN checks, the final data is saved and files can be exposed. A clean result depends on all integrity checks, not just an empty text queue."
+    },
+    {
+      "slide": 7,
+      "block": 13,
+      "label": "Return to next loop pass",
+      "explanation": "Control returns to the beginning without intentionally sleeping for an entire polling interval. Due times determine which work is performed next."
+    },
+    {
+      "slide": 8,
+      "block": 1,
+      "label": "CAN1 receive interrupt",
+      "explanation": "An arriving CAN event interrupts the main loop. The interrupt handler performs time-sensitive receive work before slower logging tasks resume."
+    },
+    {
+      "slide": 8,
+      "block": 2,
+      "label": "Read timers; count this interrupt",
+      "explanation": "Timer samples and interrupt counters record when servicing happened. They help diagnose long interrupt delays and capture performance."
+    },
+    {
+      "slide": 8,
+      "block": 3,
+      "label": "CAN receive overflow flagged?",
+      "explanation": "Yes indicates receive overflow reported by the controller; No continues normal handling. Overflow means at least some incoming data may already have been lost."
+    },
+    {
+      "slide": 8,
+      "block": 4,
+      "label": "If capturing, count overrun; save first details; clear flag",
+      "explanation": "During capture, the loss is counted and the first diagnostic details are saved, then the hardware flag is cleared. Retaining the first evidence helps identify the original failure."
+    },
+    {
+      "slide": 8,
+      "block": 5,
+      "label": "Run CAN library interrupt; handle each received frame",
+      "explanation": "The bundled CAN-library interrupt routine services controller events and invokes the receive callback. In this library, one call removes one FIFO receive frame."
+    },
+    {
+      "slide": 8,
+      "block": 6,
+      "label": "Is frame capture enabled?",
+      "explanation": "Yes lets the callback store a record; No leaves recording disabled. This separates controller servicing from deciding whether this run is capturing data."
+    },
+    {
+      "slide": 8,
+      "block": 7,
+      "label": "Timestamp and number frame; update CAN activity; count any overrun",
+      "explanation": "The callback attaches a timestamp and sequence number, updates traffic activity and tracks overrun evidence. These fields support ordering and later integrity checks."
+    },
+    {
+      "slide": 8,
+      "block": 8,
+      "label": "Queue frame in fast RAM; count full-queue failures",
+      "explanation": "The frame is copied into the fast internal-RAM staging queue. If that finite queue is full, the failure is counted instead of silently treated as successful capture."
+    },
+    {
+      "slide": 8,
+      "block": 9,
+      "label": "More frames pending and fewer than 8 passes?",
+      "explanation": "Yes repeats library servicing while FIFO frames remain and fewer than eight passes have run; No exits the loop. The bound prevents one interrupt entry from monopolizing the processor."
+    },
+    {
+      "slide": 8,
+      "block": 10,
+      "label": "Update worst interrupt time, pass count and timer checks",
+      "explanation": "Worst observed service time, pass count and timer checks are updated. These are measurements for diagnosing performance, not a guarantee that loss can never occur."
+    },
+    {
+      "slide": 8,
+      "block": 11,
+      "label": "Return from interrupt",
+      "explanation": "The processor returns to the interrupted main-loop work. Keeping expensive formatting and SD writes outside this handler helps receive responsiveness."
+    },
+    {
+      "slide": 9,
+      "block": 1,
+      "label": "Move newly captured frames",
+      "explanation": "The main loop moves frames out of the small fast staging queue. This frees room for the next receive interrupt."
+    },
+    {
+      "slide": 9,
+      "block": 2,
+      "label": "Below 512 moves, with a frame waiting and space in the larger buffer?",
+      "explanation": "Yes requires a waiting frame, free backlog space and fewer than 512 moves in this call; No stops transferring. The limit balances receive servicing with other tasks."
+    },
+    {
+      "slide": 9,
+      "block": 3,
+      "label": "Copy frame to external RAM; repeat up to 512 times",
+      "explanation": "One frame record is copied to the larger PSRAM backlog and the transfer repeats. PSRAM provides burst capacity without doing SD writes inside the interrupt."
+    },
+    {
+      "slide": 9,
+      "block": 4,
+      "label": "Record buffer peak; start limited frame processing",
+      "explanation": "The peak queue occupancy is recorded before bounded processing begins. High-water marks show how close the run came to exhausting its buffers."
+    },
+    {
+      "slide": 9,
+      "block": 5,
+      "label": "CAN mode?",
+      "explanation": "Yes formats a passive CAN record; No follows OBD filtering. The selected mode determines what the captured frame means to the file."
+    },
+    {
+      "slide": 9,
+      "block": 6,
+      "label": "Check CAN ID/length; create ASC line; record invalid-frame fault",
+      "explanation": "CAN ID and length are checked before producing an ASC line. Invalid records create fault evidence instead of being silently exported as normal frames."
+    },
+    {
+      "slide": 9,
+      "block": 7,
+      "label": "OBD: log matching IDs and remote frames; exclude other IDs",
+      "explanation": "OBD raw logging keeps frames matching its OBD receive filters, including remote frames. Unrelated bus IDs are excluded, so this is not a full-vehicle bus capture."
+    },
+    {
+      "slide": 9,
+      "block": 8,
+      "label": "Count processed frame; flag any hardware overrun",
+      "explanation": "The processed-frame count advances and any overrun evidence is carried forward. This links visible output to receive integrity accounting."
+    },
+    {
+      "slide": 9,
+      "block": 9,
+      "label": "OBD, not stopping and not a remote frame?",
+      "explanation": "Yes requires OBD mode, an active receiving phase and a data frame; No skips response decoding. Remote frames carry no normal OBD response bytes to assemble."
+    },
+    {
+      "slide": 9,
+      "block": 10,
+      "label": "Pass frame and its captured time to response handling",
+      "explanation": "The response engine receives the data together with its captured timestamp. Using arrival time reduces confusion caused by delays in main-loop processing."
+    },
+    {
+      "slide": 9,
+      "block": 11,
+      "label": "Report new dropped frames; mark receive loss as a fault",
+      "explanation": "New capture drops are reported and treated as a recording fault. Large buffers reduce risk but do not justify hiding actual data loss."
+    },
+    {
+      "slide": 9,
+      "block": 12,
+      "label": "Return to fault checks",
+      "explanation": "Control returns to the health checks and mode controller. Other work can proceed before the next bounded batch of frames is processed."
+    },
+    {
+      "slide": 10,
+      "block": 1,
+      "label": "CAN mode after fault checks",
+      "explanation": "The passive CAN controller runs after common fault checks. It controls capture timing without sending OBD requests."
+    },
+    {
+      "slide": 10,
+      "block": 2,
+      "label": "Did user request a stop?",
+      "explanation": "Yes starts the user-stop path; No continues automatic recording control. An explicit stop must take precedence over keeping the run active."
+    },
+    {
+      "slide": 10,
+      "block": 3,
+      "label": "Stop recording at user request",
+      "explanation": "The stop reason records that the user requested it. This distinguishes an intentional end from traffic loss or a fault."
+    },
+    {
+      "slide": 10,
+      "block": 4,
+      "label": "Not recording and startup delay passed?",
+      "explanation": "Yes means recording has not started and the configured startup delay has elapsed; No keeps waiting or recording. Waiting does not block USB and display servicing."
+    },
+    {
+      "slide": 10,
+      "block": 5,
+      "label": "Set recording start time; enable frame capture",
+      "explanation": "The run time origin is set and capture is enabled. Frames accepted after this point belong to the recording."
+    },
+    {
+      "slide": 10,
+      "block": 6,
+      "label": "Recording time limit reached?",
+      "explanation": "Yes means a nonzero configured duration has expired; No keeps recording. A duration of zero has no fixed time limit."
+    },
+    {
+      "slide": 10,
+      "block": 7,
+      "label": "Stop: configured time is over",
+      "explanation": "The duration reason is saved and safe closure begins. The file still needs queue drain and final storage checks."
+    },
+    {
+      "slide": 10,
+      "block": 8,
+      "label": "No received traffic for more than 3 seconds?",
+      "explanation": "Yes means no accepted CAN traffic for more than three seconds; No continues. This is the automatic SD-access trigger requested for this product."
+    },
+    {
+      "slide": 10,
+      "block": 9,
+      "label": "Disable capture safely; stop for no traffic",
+      "explanation": "Capture is disabled and the no-traffic stop reason is saved. The logger then drains and closes before exposing the SD card."
+    },
+    {
+      "slide": 10,
+      "block": 10,
+      "label": "Wait or continue; update summary once per second",
+      "explanation": "While waiting or recording, periodic summary information is maintained. Summary timing is separate from recording every accepted frame."
+    },
+    {
+      "slide": 10,
+      "block": 11,
+      "label": "Handle logs and USB; return to next loop",
+      "explanation": "Common log and USB services run again on following loop passes. After an idle stop, new traffic does not automatically restart this firmware."
+    },
+    {
+      "slide": 11,
+      "block": 1,
+      "label": "OBD control in main loop",
+      "explanation": "The OBD mode controller runs repeatedly inside the main loop. It coordinates discovery, request completion and later polling."
+    },
+    {
+      "slide": 11,
+      "block": 2,
+      "label": "Check stop; update reply timers only when receive queues are empty",
+      "explanation": "Stop conditions are checked and response timers advance only after receive queues are empty. Already captured replies should be processed before declaring them late."
+    },
+    {
+      "slide": 11,
+      "block": 3,
+      "label": "Current request transaction ended?",
+      "explanation": "Yes means the response engine has finished the active transaction; No leaves it collecting replies. The controller must not start a competing transaction prematurely."
+    },
+    {
+      "slide": 11,
+      "block": 4,
+      "label": "Any hardware transmission still pending?",
+      "explanation": "Yes means a controller TX slot still holds an unconfirmed transmission; No can continue. Software request completion alone does not prove physical transmission finished."
+    },
+    {
+      "slide": 11,
+      "block": 5,
+      "label": "Stop: transmission not confirmed",
+      "explanation": "An unconfirmed transmission stops recording with an explicit reason. This avoids presenting an unsent or unfinished request as a successful exchange."
+    },
+    {
+      "slide": 11,
+      "block": 6,
+      "label": "If scan active, finish its request unless stopping",
+      "explanation": "A completed discovery transaction updates the scan state if stopping has not interrupted it. The scan can then retry or advance to its next map."
+    },
+    {
+      "slide": 11,
+      "block": 7,
+      "label": "Not recording/stopping, and startup delay passed?",
+      "explanation": "Yes allows initial OBD startup when its delay has passed; No continues servicing the loop. The delay is a configurable startup choice."
+    },
+    {
+      "slide": 11,
+      "block": 8,
+      "label": "Start discovery once",
+      "explanation": "Discovery starts once for the run. Repeating the entire scan on every loop would waste requests and delay live polling."
+    },
+    {
+      "slide": 11,
+      "block": 9,
+      "label": "Still discovering supported requests?",
+      "explanation": "Yes continues support-map scanning; No proceeds toward normal polling. This separates learning vehicle capabilities from repeatedly reading values."
+    },
+    {
+      "slide": 11,
+      "block": 10,
+      "label": "When allowed, send the next supported-PID map request",
+      "explanation": "When the request engine and send gap allow it, the next support-map request is sent. Discovery is serialized with the same transport engine."
+    },
+    {
+      "slide": 11,
+      "block": 11,
+      "label": "List ECUs; filter requests; identify expected ECUs",
+      "explanation": "The discovered ECU inventory and maps are used to keep or skip configured jobs and establish expected responders. This supports both efficient polling and missing-ECU reporting."
+    },
+    {
+      "slide": 11,
+      "block": 12,
+      "label": "Return to OBD polling or next loop",
+      "explanation": "Control returns to later OBD polling or the next pass. Discovery does not remove the need for common buffering, SD and USB services."
+    },
+    {
+      "slide": 12,
+      "block": 1,
+      "label": "Reset supported-PID scan",
+      "explanation": "The scan state and collected support evidence are cleared for a new run. Support must come from this connected vehicle/session rather than stale RAM."
+    },
+    {
+      "slide": 12,
+      "block": 2,
+      "label": "Build next support-map request; Mode 02 uses freeze frame 00",
+      "explanation": "The next supported-identifier bitmap request is built. Mode 02 includes freeze-frame number 00 because its request layout differs from live-data Mode 01."
+    },
+    {
+      "slide": 12,
+      "block": 3,
+      "label": "Register responding ECU; flag overflow if inventory full",
+      "explanation": "A responding CAN ID is registered as an ECU, up to the inventory capacity. Overflow is flagged so an incomplete inventory is not mistaken for proof of no support."
+    },
+    {
+      "slide": 12,
+      "block": 4,
+      "label": "Positive reply matches the requested support map?",
+      "explanation": "Yes accepts a positive map for the service/range currently requested; No does not use it as support evidence. A random positive response is not necessarily the right map."
+    },
+    {
+      "slide": 12,
+      "block": 5,
+      "label": "Combine 32 support bits; mark this range as known",
+      "explanation": "The four data bytes contribute 32 support bits and the range is marked known. A known zero bit can establish lack of support; a missing reply cannot."
+    },
+    {
+      "slide": 12,
+      "block": 6,
+      "label": "At request end, check retry conditions",
+      "explanation": "At transaction end the scanner decides whether evidence is still missing. This avoids retrying while the original response is still being assembled."
+    },
+    {
+      "slide": 12,
+      "block": 7,
+      "label": "First attempt and expected map missing?",
+      "explanation": "Yes retries once when the first attempt lacks expected evidence; No advances. The bounded retry balances transient communication failure against endless discovery."
+    },
+    {
+      "slide": 12,
+      "block": 8,
+      "label": "Retry this request once",
+      "explanation": "The same support-map request is sent a second time. Failure again remains uncertainty rather than a fabricated list of unsupported identifiers."
+    },
+    {
+      "slide": 12,
+      "block": 9,
+      "label": "Below range E0 and another range advertised?",
+      "explanation": "Yes advances to another advertised range below E0; No finishes this service's scan. The continuation bit says whether asking for the next range is meaningful."
+    },
+    {
+      "slide": 12,
+      "block": 10,
+      "label": "Move to next 32-ID range",
+      "explanation": "The base identifier increases by 0x20, covering the next 32 identifiers. It is a bitmap-range step, not a time interval."
+    },
+    {
+      "slide": 12,
+      "block": 11,
+      "label": "Start next service at range 00",
+      "explanation": "The scanner starts the next supported service at its initial range. Service-specific maps cannot be freely substituted for one another."
+    },
+    {
+      "slide": 12,
+      "block": 12,
+      "label": "All four services checked?",
+      "explanation": "Yes means all four implemented discovery services have been checked; No continues the service sequence. These are support-map scans, not all ten OBD modes."
+    },
+    {
+      "slide": 12,
+      "block": 13,
+      "label": "Finish discovery; use collected support evidence",
+      "explanation": "Discovery finishes with the evidence actually received. Later filtering must preserve uncertainty when support could not be established."
+    },
+    {
+      "slide": 13,
+      "block": 1,
+      "label": "Check each configured request",
+      "explanation": "Each configured job is compared with the discovery result. This turns the user's requested list into the run's enabled schedule."
+    },
+    {
+      "slide": 13,
+      "block": 2,
+      "label": "Support unknown, no map, scan unfinished or ECU list overflowed?",
+      "explanation": "Yes means evidence is incomplete or unreliable; No permits a stronger support decision. Unknown support must not automatically become unsupported."
+    },
+    {
+      "slide": 13,
+      "block": 3,
+      "label": "Keep if uncertain",
+      "explanation": "The job is retained when support cannot be decided safely. This may produce a timeout later, but avoids excluding a valid request based on missing evidence."
+    },
+    {
+      "slide": 13,
+      "block": 4,
+      "label": "Check each ECU's support-map evidence",
+      "explanation": "Support maps are examined separately for each discovered ECU. One ECU may support a request that another ECU does not."
+    },
+    {
+      "slide": 13,
+      "block": 5,
+      "label": "Does any ECU support this identifier?",
+      "explanation": "Yes means at least one ECU supports the requested identifier and the job stays enabled. No leads to checking whether absence is actually confirmed."
+    },
+    {
+      "slide": 13,
+      "block": 6,
+      "label": "Do all known ECUs confirm no support?",
+      "explanation": "Yes requires all relevant known evidence to confirm no support; No keeps the uncertain job. Silence or an incomplete map is insufficient proof."
+    },
+    {
+      "slide": 13,
+      "block": 7,
+      "label": "Skip; log no support",
+      "explanation": "A confirmed unsupported job is disabled and the reason is logged. The logger avoids wasting repeated polling time on that job."
+    },
+    {
+      "slide": 13,
+      "block": 8,
+      "label": "Record keep/skip reasons and final request counts",
+      "explanation": "Keep/skip decisions and the final counts are recorded. This makes the effective schedule explainable when it differs from the JSON list."
+    },
+    {
+      "slide": 13,
+      "block": 9,
+      "label": "Any requests still enabled?",
+      "explanation": "Yes starts normal polling of retained jobs; No stops. A configuration containing entries is not useful if every entry was confirmed unsupported."
+    },
+    {
+      "slide": 13,
+      "block": 10,
+      "label": "Stop: no enabled requests",
+      "explanation": "Recording ends with the no-enabled-request reason. It should not pretend to perform live polling with an empty schedule."
+    },
+    {
+      "slide": 13,
+      "block": 11,
+      "label": "Start polling schedule and contact timer",
+      "explanation": "The due-time schedule and connection-contact tracking are initialized. These provide fair polling and later connection-loss detection."
+    },
+    {
+      "slide": 13,
+      "block": 12,
+      "label": "Before sending, list the ECUs known to support the request",
+      "explanation": "Before each transaction, the expected ECU set is derived from support evidence. Missing replies are meaningful only when we know which ECUs should have answered."
+    },
+    {
+      "slide": 14,
+      "block": 1,
+      "label": "OBD polling active",
+      "explanation": "This is the repeatedly serviced OBD polling controller. It chooses work only when the previous transaction and receive backlog permit it."
+    },
+    {
+      "slide": 14,
+      "block": 2,
+      "label": "Two connection probes missed?",
+      "explanation": "Yes means the configured connection probes failed twice; No continues. This detects loss without stopping merely because one ordinary PID was unanswered."
+    },
+    {
+      "slide": 14,
+      "block": 3,
+      "label": "Stop: ECU link lost",
+      "explanation": "A connection-loss reason starts safe closure. It is different from a storage fault or a negative ECU reply."
+    },
+    {
+      "slide": 14,
+      "block": 4,
+      "label": "User stop or recording time limit?",
+      "explanation": "Yes requests an end for user stop or duration expiry; No keeps polling. An active transaction may need controlled completion or cancellation."
+    },
+    {
+      "slide": 14,
+      "block": 5,
+      "label": "Stop when current request finishes; otherwise wait",
+      "explanation": "New polling stops and any required current-transaction handling finishes. This prevents adding more work while trying to close the run."
+    },
+    {
+      "slide": 14,
+      "block": 6,
+      "label": "No active request, receive queues empty and gap elapsed?",
+      "explanation": "Yes requires no active transaction, empty receive queues and the minimum send gap; No waits through the main loop. Due jobs do not authorize overlapping requests."
+    },
+    {
+      "slide": 14,
+      "block": 7,
+      "label": "Connection probe needed?",
+      "explanation": "Yes gives priority to the connection check; No considers the clear button and ordinary jobs. Connection evidence is needed before declaring the ECU link healthy."
+    },
+    {
+      "slide": 14,
+      "block": 8,
+      "label": "Send connection check: 01 00",
+      "explanation": "Mode 01 PID 00 is sent as a connection probe. Its purpose here is contact checking, not measuring an engine value."
+    },
+    {
+      "slide": 14,
+      "block": 9,
+      "label": "Mode 04 clear request queued?",
+      "explanation": "Yes selects the queued Mode 04 operation; No chooses a normal scheduled job. The user-triggered clear operation is separate from periodic polling."
+    },
+    {
+      "slide": 14,
+      "block": 10,
+      "label": "List target ECUs; send the clear request",
+      "explanation": "Expected clear targets are listed and service 04 is submitted. This lets the result be checked against more than one responding ECU."
+    },
+    {
+      "slide": 14,
+      "block": 11,
+      "label": "Choose next due request fairly; record missed polling periods",
+      "explanation": "The scheduler chooses a due enabled job fairly and counts missed periods. A 10 ms interval is a desired schedule, not guaranteed completion every 10 ms."
+    },
+    {
+      "slide": 14,
+      "block": 12,
+      "label": "Send request; count only accepted submissions",
+      "explanation": "A successful hardware submission advances the job and request counts. A failed attempt must not be reported as if the request went out normally."
+    },
+    {
+      "slide": 14,
+      "block": 13,
+      "label": "If submission fails, stop recording",
+      "explanation": "If submission cannot be made under the required conditions, recording stops with evidence. Continuing could create a misleading request/response record."
+    },
+    {
+      "slide": 14,
+      "block": 14,
+      "label": "Update summary when due; handle common tasks; next loop",
+      "explanation": "Periodic summaries and common services still run. Fair scheduling and bounded work avoid intentionally blocking all other duties for a PID interval."
+    },
+    {
+      "slide": 15,
+      "block": 1,
+      "label": "Start an OBD request",
+      "explanation": "A chosen OBD job enters the common request-start path. Discovery, probes and polling use the same transaction machinery."
+    },
+    {
+      "slide": 15,
+      "block": 2,
+      "label": "Mode, settings and minimum send gap ready?",
+      "explanation": "Yes requires the correct mode/settings and elapsed minimum gap; No returns failure or waits at the caller. This prevents uncontrolled transmission spacing."
+    },
+    {
+      "slide": 15,
+      "block": 3,
+      "label": "Identify expected ECUs; remember request for the log",
+      "explanation": "The known expected responders and the exact request bytes are stored. They are needed for reply matching and intelligible log entries."
+    },
+    {
+      "slide": 15,
+      "block": 4,
+      "label": "Request engine ready to start?",
+      "explanation": "Yes means the request engine is idle and can accept a new job; No refuses it. One active transaction avoids ambiguous overlap on the same ECU link."
+    },
+    {
+      "slide": 15,
+      "block": 5,
+      "label": "Reset request state; build one padded CAN frame",
+      "explanation": "Old transaction state is cleared and a padded single CAN request frame is built. Padding bytes are transport bytes, not extra requested PIDs."
+    },
+    {
+      "slide": 15,
+      "block": 6,
+      "label": "OBD sender ready, SD good and no fault?",
+      "explanation": "Yes requires a ready sender, usable SD and no blocking fault; No refuses transmission. The logger must be able to record the request it sends."
+    },
+    {
+      "slide": 15,
+      "block": 7,
+      "label": "Pause interrupts briefly; submit in free TX slot",
+      "explanation": "Interrupts are briefly masked while a free controller TX mailbox is selected and loaded. This protects the shared hardware operation from conflicting access."
+    },
+    {
+      "slide": 15,
+      "block": 8,
+      "label": "Exactly one frame accepted for sending?",
+      "explanation": "Yes requires exactly one accepted submission; No signals failure. Accepted means handed to CAN hardware, not necessarily acknowledged or answered by an ECU."
+    },
+    {
+      "slide": 15,
+      "block": 9,
+      "label": "Log TX; mark request active; start minimum-gap timer",
+      "explanation": "The raw TX trace is recorded, the transaction becomes active and the next-send gap begins. These establish what was requested and when."
+    },
+    {
+      "slide": 15,
+      "block": 10,
+      "label": "Request started; wait for ECU replies",
+      "explanation": "The controller now collects matching responses and services their timing. It does not immediately assume success after loading the TX mailbox."
+    },
+    {
+      "slide": 15,
+      "block": 11,
+      "label": "Return failure; caller stops if required",
+      "explanation": "The caller receives failure and decides the stop path required for that context. This keeps unsuccessful transmission from masquerading as a normal request."
+    },
+    {
+      "slide": 16,
+      "block": 1,
+      "label": "Handle received OBD frame using its captured time",
+      "explanation": "An OBD-filtered data frame is handed to the ISO-TP receiver with its capture time. ISO-TP combines CAN frames into complete OBD messages."
+    },
+    {
+      "slide": 16,
+      "block": 2,
+      "label": "Request active, time valid, CAN ID and length accepted?",
+      "explanation": "Yes requires an active transaction and acceptable timing, ID and frame length; No ignores it for this transaction. Raw capture can still retain traffic that is not decoded."
+    },
+    {
+      "slide": 16,
+      "block": 3,
+      "label": "Single-frame length valid and reply matches request?",
+      "explanation": "Yes accepts a valid single-frame length whose response belongs to the request; No does not complete it. A single frame can contain at most seven normal-addressing payload bytes."
+    },
+    {
+      "slide": 16,
+      "block": 4,
+      "label": "Update reply time; find ECU; copy complete payload",
+      "explanation": "Reply timing is refreshed, the responding ECU is located and its complete short payload is copied. Separate ECU state prevents mixing responses from different IDs."
+    },
+    {
+      "slide": 16,
+      "block": 5,
+      "label": "Handle assembled response",
+      "explanation": "A complete message moves to matching, length/value validation and event logging. CAN-frame validity alone is not enough to validate an OBD response."
+    },
+    {
+      "slide": 16,
+      "block": 6,
+      "label": "First-frame length valid and reply matches request?",
+      "explanation": "Yes accepts a valid first frame matching the request; No rejects or ignores it. A first frame announces the full length of a longer message."
+    },
+    {
+      "slide": 16,
+      "block": 7,
+      "label": "Store total length and first 6 bytes; reset sequence and block counters",
+      "explanation": "The announced payload length and first six data bytes are saved. Sequence and block counters start a new assembly for that ECU."
+    },
+    {
+      "slide": 16,
+      "block": 8,
+      "label": "Begin assembly; send permission for more frames",
+      "explanation": "The logger sends a Flow Control frame allowing the ECU to continue. This transport transmission is needed even though the user thinks of the tool as an OBD logger."
+    },
+    {
+      "slide": 16,
+      "block": 9,
+      "label": "Consecutive frame: continue that ECU's response",
+      "explanation": "A consecutive frame adds more bytes to an already started message. Its ECU and sequence must match the assembly in progress."
+    },
+    {
+      "slide": 16,
+      "block": 10,
+      "label": "Ignore unrelated frame; report recognized malformed response",
+      "explanation": "Unrelated traffic does not complete the request, while recognizable malformed responses generate evidence. Keeping raw traffic makes these decisions diagnosable."
+    },
+    {
+      "slide": 16,
+      "block": 11,
+      "label": "Which ISO-TP frame type?",
+      "explanation": "The leading ISO-TP type selects single frame, first frame or consecutive-frame handling. It is transport information, separate from the OBD service byte such as 41."
+    },
+    {
+      "slide": 17,
+      "block": 1,
+      "label": "Handle consecutive frame",
+      "explanation": "A consecutive CAN frame continues a longer ISO-TP response. It is meaningful only after a valid first frame from that ECU."
+    },
+    {
+      "slide": 17,
+      "block": 2,
+      "label": "Is this ECU building a response?",
+      "explanation": "Yes means this ECU has an active incomplete assembly; No ignores this frame for assembly. This prevents stray continuation bytes becoming a new message."
+    },
+    {
+      "slide": 17,
+      "block": 3,
+      "label": "Frame number and length correct?",
+      "explanation": "Yes requires the expected sequence number and enough data bytes; No aborts/reports the invalid assembly. Missing or out-of-order frames cannot be silently accepted."
+    },
+    {
+      "slide": 17,
+      "block": 4,
+      "label": "Copy bytes; advance sequence number and refresh reply time",
+      "explanation": "The new bytes are copied and sequence/timing state advances. This maintains both the assembled message and the inactivity timer."
+    },
+    {
+      "slide": 17,
+      "block": 5,
+      "label": "Response fully assembled?",
+      "explanation": "Yes finishes the message when its announced length is reached; No continues collecting frames. The final CAN frame may contain unused padding."
+    },
+    {
+      "slide": 17,
+      "block": 6,
+      "label": "After 8 frames, send another Flow Control permission",
+      "explanation": "After a block of eight consecutive frames, another Flow Control permission is sent if more bytes remain. This eight-frame transport block is unrelated to eight ISR passes."
+    },
+    {
+      "slide": 17,
+      "block": 7,
+      "label": "Finish assembly; prepare validation",
+      "explanation": "Assembly ends and the complete payload is prepared for validation. Further decisions use OBD bytes rather than transport headers and padding."
+    },
+    {
+      "slide": 17,
+      "block": 8,
+      "label": "Does response match the current request?",
+      "explanation": "Yes means the assembled response belongs to the active request; No records it as unmatched. A valid message can still be unrelated to the current transaction."
+    },
+    {
+      "slide": 17,
+      "block": 9,
+      "label": "Check data format/value",
+      "explanation": "Reviewed response layouts are checked for correct lengths and selected values. The logger must distinguish valid data from plausible-looking malformed payloads."
+    },
+    {
+      "slide": 17,
+      "block": 10,
+      "label": "Response data invalid?",
+      "explanation": "Yes records invalid data without marking that ECU complete; No continues positive/negative classification. Invalid data must not be counted as a successful reply."
+    },
+    {
+      "slide": 17,
+      "block": 11,
+      "label": "Log invalid payload; do not mark ECU complete",
+      "explanation": "The invalid payload and reason are logged. Waiting can continue for a valid reply or until the applicable timeout."
+    },
+    {
+      "slide": 17,
+      "block": 12,
+      "label": "Negative response starting with 7F?",
+      "explanation": "Yes selects a negative response beginning with 7F; No treats the response as positive if its service matches. Negative is an ECU result, not automatically a recording failure."
+    },
+    {
+      "slide": 17,
+      "block": 13,
+      "label": "78: ECU still processing; other negative reply: complete",
+      "explanation": "NRC 78 means the ECU is still working; another valid negative response completes its result. Waiting is bounded so a pending ECU cannot hold the transaction forever."
+    },
+    {
+      "slide": 17,
+      "block": 14,
+      "label": "Positive response: mark ECU complete and log it",
+      "explanation": "A valid positive response marks this ECU complete and is logged. Other expected ECUs may still need to reply."
+    },
+    {
+      "slide": 17,
+      "block": 15,
+      "label": "Continue collecting replies for the current request",
+      "explanation": "Control returns to collecting this transaction's remaining replies. Completion of one ECU does not always end a functional request answered by several ECUs."
+    },
+    {
+      "slide": 18,
+      "block": 1,
+      "label": "Check assembled matching reply",
+      "explanation": "A complete matching response enters data validation. This catches incorrect lengths and selected invalid fields before calling a reply successful."
+    },
+    {
+      "slide": 18,
+      "block": 2,
+      "label": "Payload missing or empty?",
+      "explanation": "Yes rejects a missing or zero-length payload; No checks its service format. Without even a service byte, the response cannot be interpreted."
+    },
+    {
+      "slide": 18,
+      "block": 3,
+      "label": "Negative reply or clear acknowledgement?",
+      "explanation": "Yes chooses the short negative/clear formats; No checks positive-data definitions. Not every service has PID data after its response byte."
+    },
+    {
+      "slide": 18,
+      "block": 4,
+      "label": "Require 3 bytes for negative; 1 byte for clear acknowledgement",
+      "explanation": "A negative response requires three payload bytes and a clear acknowledgement requires one. These exact short formats prevent extra or missing bytes being accepted casually."
+    },
+    {
+      "slide": 18,
+      "block": 5,
+      "label": "Known definition for service 41/42/46/49?",
+      "explanation": "Yes uses a reviewed definition for the supported service; No retains the raw data as unreviewed. The implementation is not a complete validator for every catalogue entry."
+    },
+    {
+      "slide": 18,
+      "block": 6,
+      "label": "Definition not reviewed; retain raw data",
+      "explanation": "The data remains available even without a reviewed decoder. Unreviewed does not by itself mean unsupported, invalid or fully standards-checked."
+    },
+    {
+      "slide": 18,
+      "block": 7,
+      "label": "Supported-ID bitmap reply?",
+      "explanation": "Yes selects a supported-identifier bitmap response; No continues service-specific validation. A bitmap describes capabilities rather than an ordinary live value."
+    },
+    {
+      "slide": 18,
+      "block": 8,
+      "label": "Check bitmap length; reject reserved continuation at E0",
+      "explanation": "The bitmap length and reserved continuation rule at E0 are checked. Bad support evidence must not incorrectly enable or disable later polling."
+    },
+    {
+      "slide": 18,
+      "block": 9,
+      "label": "Live or freeze-frame response: 41/42?",
+      "explanation": "Yes selects live or freeze-frame response checking; No considers other supported response types. Mode 02 has an additional freeze-frame header component."
+    },
+    {
+      "slide": 18,
+      "block": 10,
+      "label": "Check PID length and response header",
+      "explanation": "Expected PID data length and response headers are checked. The required length includes bytes defined for unsupported sub-items where the definition requires them."
+    },
+    {
+      "slide": 18,
+      "block": 11,
+      "label": "VIN response 49 02?",
+      "explanation": "Yes identifies the vehicle-identification-number response; No follows other reviewed or raw handling. A VIN has stricter structure than arbitrary text."
+    },
+    {
+      "slide": 18,
+      "block": 12,
+      "label": "Check 20 bytes, count 1, and 17-character VIN",
+      "explanation": "The complete VIN payload must be 20 bytes: 49 02, count 01 and 17 valid VIN characters. This excludes ISO-TP header and CAN padding bytes."
+    },
+    {
+      "slide": 18,
+      "block": 13,
+      "label": "Return checked result, wrong length or invalid value",
+      "explanation": "The validation result identifies reviewed valid data, a wrong length or an invalid value. The event layer can log the specific reason."
+    },
+    {
+      "slide": 18,
+      "block": 14,
+      "label": "Reject wrong length",
+      "explanation": "An impossible or missing length is rejected rather than read past the available bytes. This protects both interpretation and memory safety."
+    },
+    {
+      "slide": 19,
+      "block": 1,
+      "label": "Check active request timers",
+      "explanation": "The active request is periodically checked for completion or timeout. Timeouts apply to the transaction, not to the SD-card write batch."
+    },
+    {
+      "slide": 19,
+      "block": 2,
+      "label": "Expire multi-frame replies after 1 s without a frame",
+      "explanation": "An incomplete multi-frame response expires after one second without its next frame. This frees assembly state when a transfer is abandoned."
+    },
+    {
+      "slide": 19,
+      "block": 3,
+      "label": "Any ECU assembling or pending: keep waiting",
+      "explanation": "The engine checks for ECUs still assembling data or reporting pending processing. These states require different waiting behavior from simple silence."
+    },
+    {
+      "slide": 19,
+      "block": 4,
+      "label": "All expected ECUs done and none still waiting?",
+      "explanation": "Yes finishes early when all known expected ECUs are complete and none remain waiting; No continues timing checks. There is no need to wait the full quiet window after everyone is done."
+    },
+    {
+      "slide": 19,
+      "block": 5,
+      "label": "Finish completed request",
+      "explanation": "The completed transaction is closed and its result becomes available. The main loop can consider the next request after its other gates pass."
+    },
+    {
+      "slide": 19,
+      "block": 6,
+      "label": "10 seconds since request started?",
+      "explanation": "Yes applies the ten-second hard transaction limit; No allows further waiting. Pending or multi-frame traffic cannot extend a request indefinitely."
+    },
+    {
+      "slide": 19,
+      "block": 7,
+      "label": "Record deadline for ECUs still pending or assembling",
+      "explanation": "ECUs still assembling or pending receive explicit deadline results. A bounded failure is preferable to freezing the polling schedule."
+    },
+    {
+      "slide": 19,
+      "block": 8,
+      "label": "Reply window passed and no ECU still waiting?",
+      "explanation": "Yes ends an ordinary transaction after its reply window when no assembly/pending state remains; No keeps waiting. Matching arrivals can refresh the reply window."
+    },
+    {
+      "slide": 19,
+      "block": 9,
+      "label": "Finish request; report missing or absent replies",
+      "explanation": "Absent or missing responses are reported with transaction context. This distinguishes a timeout from a valid negative response."
+    },
+    {
+      "slide": 19,
+      "block": 10,
+      "label": "Mark request ended",
+      "explanation": "The request becomes inactive and an end event is emitted. Ending a software request does not flush or erase unrelated receive records."
+    },
+    {
+      "slide": 19,
+      "block": 11,
+      "label": "Main loop checks whether hardware TX is still pending",
+      "explanation": "The main loop separately checks controller TX mailboxes for an unfinished transmission. This catches a physical submission that did not really finish."
+    },
+    {
+      "slide": 19,
+      "block": 12,
+      "label": "Otherwise keep waiting; return to next loop",
+      "explanation": "If no end condition applies, the engine returns and is checked again later. The processor can continue logging and USB work while waiting."
+    },
+    {
+      "slide": 20,
+      "block": 1,
+      "label": "Handle request/response event",
+      "explanation": "The request engine emits an event such as a payload, timeout or transaction end. The event layer turns that state change into logs and control evidence."
+    },
+    {
+      "slide": 20,
+      "block": 2,
+      "label": "Does event include response bytes?",
+      "explanation": "Yes means response bytes are attached; No follows timing/status event handling. Only a payload event carries an assembled OBD message."
+    },
+    {
+      "slide": 20,
+      "block": 3,
+      "label": "Refresh ECU contact; clear missed-probe count",
+      "explanation": "Response contact refreshes the link timer and clears missed probes. This records ECU contact, while payload validity is assessed separately."
+    },
+    {
+      "slide": 20,
+      "block": 4,
+      "label": "Use timeout/end events to update probe status",
+      "explanation": "Timeout and end events update the probe outcome when the transaction was a probe. A failed ordinary PID is not automatically a failed global connection check."
+    },
+    {
+      "slide": 20,
+      "block": 5,
+      "label": "Update Mode 04 feedback if a clear request is active",
+      "explanation": "If a clear operation is active, its per-ECU feedback is updated. The user should see confirmation based on actual replies."
+    },
+    {
+      "slide": 20,
+      "block": 6,
+      "label": "Is this a payload event?",
+      "explanation": "Yes selects full payload logging; No logs timing/end context. The two event types need different information to explain what occurred."
+    },
+    {
+      "slide": 20,
+      "block": 7,
+      "label": "Log request and full response; identify invalid data layout",
+      "explanation": "The request and assembled response are logged together and invalid layouts are identified. This lets a reader connect the response to the question asked."
+    },
+    {
+      "slide": 20,
+      "block": 8,
+      "label": "Log timeout/end context and route status message",
+      "explanation": "Timeouts and end events retain the request context and status reason. They must not invent data bytes that never arrived."
+    },
+    {
+      "slide": 20,
+      "block": 9,
+      "label": "During discovery, register ECU; store valid positive support map",
+      "explanation": "During discovery, ECU IDs and valid positive support maps are registered. Only validated maps should drive later support filtering."
+    },
+    {
+      "slide": 20,
+      "block": 10,
+      "label": "Explain negative response; show readiness for matching positive replies",
+      "explanation": "A negative response is explained and matching positive readiness data can be decoded. Readiness explanation is an aid, while raw response bytes remain important."
+    },
+    {
+      "slide": 20,
+      "block": 11,
+      "label": "On end, notify main loop",
+      "explanation": "Request-end or cancellation is announced to the main controller. It can then finish discovery, evaluate hardware TX or schedule the next action."
+    },
+    {
+      "slide": 20,
+      "block": 12,
+      "label": "Return; main loop selects probe or next request",
+      "explanation": "The controller returns to its normal priority order. Event logging itself must not independently launch overlapping requests."
+    },
+    {
+      "slide": 21,
+      "block": 1,
+      "label": "Check button in valid OBD mode",
+      "explanation": "The clear button is evaluated only in valid OBD operation. Passive CAN mode must not transmit a clear request because the same button exists."
+    },
+    {
+      "slide": 21,
+      "block": 2,
+      "label": "Filter button bounce; require release; measure hold",
+      "explanation": "Contact bounce is filtered, release is required and hold time is measured. This prevents accidental or repeated clears from a bouncing or stuck button."
+    },
+    {
+      "slide": 21,
+      "block": 3,
+      "label": "Armed button held for at least 2 seconds?",
+      "explanation": "Yes requires an armed button held for at least two seconds; No waits. Holding briefly must not erase diagnostic information."
+    },
+    {
+      "slide": 21,
+      "block": 4,
+      "label": "Recording active and clear request allowed?",
+      "explanation": "Yes requires active recording and the other clear-operation guards; No ignores the action. Pressing the button at an unsafe state must send nothing."
+    },
+    {
+      "slide": 21,
+      "block": 5,
+      "label": "Queue Mode 04; show waiting; record button action",
+      "explanation": "A clear request is queued and waiting feedback is shown. It is not sent immediately in the middle of another transaction."
+    },
+    {
+      "slide": 21,
+      "block": 6,
+      "label": "Record ignored press; send nothing",
+      "explanation": "The ignored action and its reason are recorded where appropriate. The lack of transmission is intentional, not a failed button wire by itself."
+    },
+    {
+      "slide": 21,
+      "block": 7,
+      "label": "After priority probes, list the expected target ECUs",
+      "explanation": "After higher-priority connection probes, the expected target ECUs are determined. Confirmation needs a meaningful target list."
+    },
+    {
+      "slide": 21,
+      "block": 8,
+      "label": "Start feedback and send 04; stop if submission fails",
+      "explanation": "Feedback starts and service 04 is submitted; transmission failure enters the failure/stop path. This is an active erase operation, unlike ordinary passive recording."
+    },
+    {
+      "slide": 21,
+      "block": 9,
+      "label": "Collect replies and update each ECU's result",
+      "explanation": "Each target's reply is collected independently. One ECU's positive acknowledgement is not proof that every target accepted the clear."
+    },
+    {
+      "slide": 21,
+      "block": 10,
+      "label": "All target ECUs replied 44, with no failure?",
+      "explanation": "Yes requires every expected target to reply 44 with no failure; No cannot claim confirmed success. Unknown targets or missing responses limit confirmation."
+    },
+    {
+      "slide": 21,
+      "block": 11,
+      "label": "Clear confirmed; show success for 3 seconds",
+      "explanation": "A confirmed result is displayed for three seconds. The timer expires through loop servicing rather than blocking the logger for three seconds."
+    },
+    {
+      "slide": 21,
+      "block": 12,
+      "label": "Clear not confirmed; show failure for 900 ms",
+      "explanation": "An unconfirmed result is displayed for 900 ms. This covers missing, invalid or negative outcomes without claiming the fault codes were cleared."
+    },
+    {
+      "slide": 21,
+      "block": 13,
+      "label": "Return; expire feedback; release button before another clear request",
+      "explanation": "Feedback timers continue and the button must be released before another clear. A successful acknowledgement does not guarantee a real vehicle fault will not return."
+    },
+    {
+      "slide": 22,
+      "block": 1,
+      "label": "Create frame, response or event log text",
+      "explanation": "Frames, response payloads and status events become text. This stage separates human-readable formatting from receiving the original CAN records."
+    },
+    {
+      "slide": 22,
+      "block": 2,
+      "label": "Status event or direct log text?",
+      "explanation": "The route depends on whether the input is a status event or direct recording text. Not every console message needs to become a log-file line."
+    },
+    {
+      "slide": 22,
+      "block": 3,
+      "label": "Stopping or event that must be saved?",
+      "explanation": "Yes means stopping or an event that must be retained, so it takes the saved-log route; No may use the console-only route. This keeps important closure evidence."
+    },
+    {
+      "slide": 22,
+      "block": 4,
+      "label": "Queue serial-only note when space permits",
+      "explanation": "A best-effort serial note is queued when room exists. Console congestion should not be confused with successful SD recording."
+    },
+    {
+      "slide": 22,
+      "block": 5,
+      "label": "Queue log text; report text-queue overflow",
+      "explanation": "File-bound text enters its queue and full-queue failures are counted. Finite buffering means overload must be visible."
+    },
+    {
+      "slide": 22,
+      "block": 6,
+      "label": "Process up to 128 log lines",
+      "explanation": "At most 128 queued text lines are pumped during one loop pass. This bounds formatting/output work so receive processing can run again."
+    },
+    {
+      "slide": 22,
+      "block": 7,
+      "label": "Would next line exceed the 8192-byte batch?",
+      "explanation": "Yes means adding the next complete line would exceed 8,192 bytes; No appends it. A line must not overrun the write buffer."
+    },
+    {
+      "slide": 22,
+      "block": 8,
+      "label": "Rotate file if needed; write current batch",
+      "explanation": "The current batch is written, rotating the file first if necessary. This makes room for the waiting line without splitting the buffer incorrectly."
+    },
+    {
+      "slide": 22,
+      "block": 9,
+      "label": "Append line; copy to serial; remove it from queue",
+      "explanation": "The line is appended to the batch, mirrored to serial where allowed, and removed from the queue. Removing it means transferred to the batch, not necessarily durable on SD yet."
+    },
+    {
+      "slide": 22,
+      "block": 10,
+      "label": "Batch reached 4096 bytes?",
+      "explanation": "Yes writes once the batch reaches 4,096 bytes; No retains a partial batch. The write threshold is lower than the buffer's maximum capacity."
+    },
+    {
+      "slide": 22,
+      "block": 11,
+      "label": "Write batch; update SD space, write time and error counts",
+      "explanation": "The SD operation updates estimated usage, write-duration measurements and error counts. These measurements support storage status and fault diagnosis."
+    },
+    {
+      "slide": 22,
+      "block": 12,
+      "label": "Return; timed/final flush writes remaining partial batch",
+      "explanation": "Partial batches are written during the timed or final flush. A quiet period must not leave the final small amount of text permanently only in RAM."
+    },
+    {
+      "slide": 23,
+      "block": 1,
+      "label": "Write pending log batch",
+      "explanation": "A pending text batch is about to be stored. This is where the segment-size guard protects file manageability."
+    },
+    {
+      "slide": 23,
+      "block": 2,
+      "label": "SD ready, data waiting, and file cap would be exceeded?",
+      "explanation": "Yes means the next batch would exceed the configured file cap and rotation is needed; No keeps the current segment. This limit is about file size, not RAM."
+    },
+    {
+      "slide": 23,
+      "block": 3,
+      "label": "Keep current log segment",
+      "explanation": "The current file continues when it has enough room. Rotating unnecessarily would create many small files."
+    },
+    {
+      "slide": 23,
+      "block": 4,
+      "label": "Add CAN footer if needed",
+      "explanation": "CAN ASC output gets its closing marker before a segment is closed. This preserves the expected text-file structure."
+    },
+    {
+      "slide": 23,
+      "block": 5,
+      "label": "Closing marker and flush successful?",
+      "explanation": "Yes continues after a successful footer/flush; No records a storage failure. Opening a replacement file cannot repair a failed write silently."
+    },
+    {
+      "slide": 23,
+      "block": 6,
+      "label": "Close file; find next unused numbered filename",
+      "explanation": "The old file closes and an unused numbered filename is selected. Existing recordings must not be overwritten."
+    },
+    {
+      "slide": 23,
+      "block": 7,
+      "label": "New file and header written?",
+      "explanation": "Yes requires successful creation and header output; No stops with a storage error. A filename alone is not proof the new file is usable."
+    },
+    {
+      "slide": 23,
+      "block": 8,
+      "label": "Announce new file; preserve receive queues and time origin",
+      "explanation": "The new segment is announced while queues and the recording time origin remain intact. Rotation must not restart timing or discard received data."
+    },
+    {
+      "slide": 23,
+      "block": 9,
+      "label": "Write batch; update SD usage",
+      "explanation": "The batch is written to the selected segment and usage estimates advance on successful writes. This continues the same recording across multiple files."
+    },
+    {
+      "slide": 23,
+      "block": 10,
+      "label": "Record SD failure; mark logging fault",
+      "explanation": "A failed write/create/flush marks logging faulty and SD unavailable as appropriate. The firmware stops rather than claiming continued complete recording."
+    },
+    {
+      "slide": 23,
+      "block": 11,
+      "label": "Return to main loop and stop/error handling",
+      "explanation": "The main loop performs the controlled stop/error path if required. Rotation is a storage service, not a separate recording mode."
+    },
+    {
+      "slide": 24,
+      "block": 1,
+      "label": "Stop recording with a reason",
+      "explanation": "A stop reason enters the shared closure path. It may come from a user command, inactivity, elapsed duration or a fault."
+    },
+    {
+      "slide": 24,
+      "block": 2,
+      "label": "Startup failure already requested safe closure",
+      "explanation": "Startup failure can also lead to closure even if normal recording never began. USB access and a clear error state remain useful in that case."
+    },
+    {
+      "slide": 24,
+      "block": 3,
+      "label": "Already stopping or finished?",
+      "explanation": "Yes avoids starting closure a second time; No begins it. Repeated commands must not reset buffers or duplicate footers."
+    },
+    {
+      "slide": 24,
+      "block": 4,
+      "label": "Ignore repeated stop request",
+      "explanation": "An already active or finished stop request is left intact. This preserves the original reason and current saving progress."
+    },
+    {
+      "slide": 24,
+      "block": 5,
+      "label": "Finish schedule; cancel clear and response handling; prevent new requests",
+      "explanation": "New schedule work is disabled and clear/response state is cancelled as needed. Closure must stop creating fresh requests before trying to drain queues."
+    },
+    {
+      "slide": 24,
+      "block": 6,
+      "label": "Disable capture safely; record pending FIFO state; stop CAN hardware",
+      "explanation": "Capture is disabled, pending FIFO evidence is recorded and CAN stopping begins. Already software-captured records can drain, but unserviced hardware FIFO records are not guaranteed saved."
+    },
+    {
+      "slide": 24,
+      "block": 7,
+      "label": "Mark stopping; save reason and boundary",
+      "explanation": "The run enters stopping state and records its end boundary and reason. This defines which records belong to the completed run."
+    },
+    {
+      "slide": 24,
+      "block": 8,
+      "label": "Drain receive buffers; write final health summary",
+      "explanation": "Remaining software receive buffers are processed, then a final health summary is queued. This preserves captured data before the file is finalized."
+    },
+    {
+      "slide": 24,
+      "block": 9,
+      "label": "Final summary done and text queue empty?",
+      "explanation": "Yes permits final file work once summary and text output have drained; No keeps servicing them. An empty receive queue alone is not sufficient."
+    },
+    {
+      "slide": 24,
+      "block": 10,
+      "label": "Write final batch/footer; flush, check and close file",
+      "explanation": "The remaining batch and footer are written, flushed, checked and closed. Errors here still make the final result unclean."
+    },
+    {
+      "slide": 24,
+      "block": 11,
+      "label": "Record clean/failed result; mark recording finished",
+      "explanation": "The final clean/failed result is recorded and the run is marked finished. Finished does not automatically mean successful."
+    },
+    {
+      "slide": 24,
+      "block": 12,
+      "label": "If SD mounted, expose files and refresh USB view",
+      "explanation": "If the SD card is mounted, its files are exposed over USB and the host view is refreshed. Availability for retrieval does not erase an earlier logging fault."
+    },
+    {
+      "slide": 24,
+      "block": 13,
+      "label": "Report saved or failed; keep USB active; no auto-restart",
+      "explanation": "USB remains active and the result is reported. Recording does not auto-resume, protecting files being accessed by the computer."
+    },
+    {
+      "slide": 25,
+      "block": 1,
+      "label": "Read USB serial commands",
+      "explanation": "USB serial input is checked repeatedly. These commands control the logger, rather than being sent as OBD messages to the vehicle."
+    },
+    {
+      "slide": 25,
+      "block": 2,
+      "label": "Build command from a limited number of bytes",
+      "explanation": "Only a limited number of bytes are consumed per loop and a command line is assembled. Case-sensitive names avoid ambiguous command interpretation."
+    },
+    {
+      "slide": 25,
+      "block": 3,
+      "label": "Complete line with no buffer overflow?",
+      "explanation": "Yes dispatches a complete non-overflowed line; No keeps assembling or discards invalid input. The 32-byte buffer includes room for its terminating zero."
+    },
+    {
+      "slide": 25,
+      "block": 4,
+      "label": "Which command?",
+      "explanation": "The command name selects stop, identity/status query or update preparation. Unknown commands must not accidentally trigger an update."
+    },
+    {
+      "slide": 25,
+      "block": 5,
+      "label": "stop / close: request stop",
+      "explanation": "stop or close requests safe recording closure. It does not immediately pull power or guarantee closure is already complete."
+    },
+    {
+      "slide": 25,
+      "block": 6,
+      "label": "device_info / update_status: reply with status JSON",
+      "explanation": "device_info and update_status return a structured status snapshot. The Windows app uses this to identify the unit and decide whether it is ready."
+    },
+    {
+      "slide": 25,
+      "block": 7,
+      "label": "prepare_update: stop and save when allowed; reply with state",
+      "explanation": "prepare_update asks the firmware to stop and save when permitted. Its immediate response can still say preparing; the app must check again."
+    },
+    {
+      "slide": 25,
+      "block": 8,
+      "label": "Ignore unknown/oversized line; reset command buffer",
+      "explanation": "Unknown or oversized input is ignored and the line buffer is reset. This prevents partially parsed commands from being acted on."
+    },
+    {
+      "slide": 25,
+      "block": 9,
+      "label": "Updater waits for safe closure; use separate recovery if preparation fails",
+      "explanation": "The updater waits for a fresh clean-ready result and stops normal installation on failure. Recovery is a separate controlled service route."
+    },
+    {
+      "slide": 25,
+      "block": 10,
+      "label": "Enter bootloader; external loader installs firmware",
+      "explanation": "After preparation, the external updater invokes the bootloader and loader. This firmware does not install its own replacement while recording."
+    },
+    {
+      "slide": 25,
+      "block": 11,
+      "label": "After restart, app checks same device ID and new version",
+      "explanation": "After reboot, the app checks the same unit ID and expected full firmware version. A loader reporting completion alone is insufficient verification."
+    },
+    {
+      "slide": 25,
+      "block": 12,
+      "label": "Return to command handling and main loop",
+      "explanation": "Control returns to command and main-loop servicing. Querying status should not freeze recording or USB file work."
+    },
+    {
+      "slide": 26,
+      "block": 1,
+      "label": "Update the display",
+      "explanation": "The OLED service is called regularly as a supporting task. Display work must not be the owner of recording control."
+    },
+    {
+      "slide": 26,
+      "block": 2,
+      "label": "Advance clear-result timers",
+      "explanation": "Mode 04 success/failure timers advance. Their expiry lets the normal recording message return without a blocking delay."
+    },
+    {
+      "slide": 26,
+      "block": 3,
+      "label": "OLED available?",
+      "explanation": "Yes continues display work; No returns immediately. A missing or disabled display must not stop an otherwise healthy logger."
+    },
+    {
+      "slide": 26,
+      "block": 4,
+      "label": "Return; keep logging active",
+      "explanation": "The display routine returns while the recording services continue. This implements the requirement to tolerate OLED failure."
+    },
+    {
+      "slide": 26,
+      "block": 5,
+      "label": "If sending a frame, send one 16-byte chunk and return",
+      "explanation": "If a screen transfer is in progress, one small chunk is sent and this call ends. Breaking the image into pieces reduces one long display workload."
+    },
+    {
+      "slide": 26,
+      "block": 6,
+      "label": "First draw or 100 ms since last draw?",
+      "explanation": "Yes permits a new draw on the first call or after at least 100 ms; No returns. This limits redraw frequency to roughly ten per second at most."
+    },
+    {
+      "slide": 26,
+      "block": 7,
+      "label": "Check recent replies, connection loss, faults and line animation",
+      "explanation": "Recent traffic, reply activity, faults and connection state are evaluated. They determine the badge, message and whether the bottom pulse moves."
+    },
+    {
+      "slide": 26,
+      "block": 8,
+      "label": "Choose LIVE, WAIT or ERROR",
+      "explanation": "LIVE, WAIT or ERROR is selected from actual state. LIVE is an activity indication, not proof that no frame has ever been lost."
+    },
+    {
+      "slide": 26,
+      "block": 9,
+      "label": "Choose main message using status priority",
+      "explanation": "The most important applicable message wins according to status priority. An error should not be hidden by a lower-priority recording message."
+    },
+    {
+      "slide": 26,
+      "block": 10,
+      "label": "Draw startup/normal screen; send OLED setup commands",
+      "explanation": "The selected startup or normal screen is drawn and OLED setup commands are prepared. Actual image transfer is handled incrementally."
+    },
+    {
+      "slide": 27,
+      "block": 1,
+      "label": "Draw the next OLED screen",
+      "explanation": "A complete new OLED image is prepared after the previous transfer allows it. This separates drawing the pixels from transmitting them."
+    },
+    {
+      "slide": 27,
+      "block": 2,
+      "label": "Clear image; set text style; estimate SD space used",
+      "explanation": "The frame buffer is cleared and text/SD estimates are prepared. Old pixels must be removed so new shorter messages do not leave leftovers."
+    },
+    {
+      "slide": 27,
+      "block": 3,
+      "label": "First 1.5 seconds and no fault?",
+      "explanation": "Yes shows the startup screen during the first 1.5 seconds when no fault overrides it; No shows normal state. This is a timed display choice, not a startup sleep."
+    },
+    {
+      "slide": 27,
+      "block": 4,
+      "label": "Show SkiDrive and ID",
+      "explanation": "The startup screen identifies SkiDrive and the numeric unit. It helps a user recognize which physical logger is connected."
+    },
+    {
+      "slide": 27,
+      "block": 5,
+      "label": "Show mode, activity and right badge with equal spacing",
+      "explanation": "The top row shows mode, activity and the selected right badge with measured spacing. The right badge alternates firmware and estimated SD usage."
+    },
+    {
+      "slide": 27,
+      "block": 6,
+      "label": "Show status and bottom line; move or hold pulse",
+      "explanation": "The main status and bottom connection pulse are drawn. A stopped pulse communicates loss of active connection/traffic according to the selected mode."
+    },
+    {
+      "slide": 27,
+      "block": 7,
+      "label": "Select the full SSD1306 display area",
+      "explanation": "The SSD1306 is told which columns/pages will receive image data. The display area is the full 128 by 32 pixels, not a 1306-pixel screen."
+    },
+    {
+      "slide": 27,
+      "block": 8,
+      "label": "OLED command sent successfully?",
+      "explanation": "Yes permits image transfer; No disables display service. Failed command transmission means the device cannot be assumed usable."
+    },
+    {
+      "slide": 27,
+      "block": 9,
+      "label": "Start sending screen image in 16-byte pieces",
+      "explanation": "The screen is sent in 16-byte data pieces. A full monochrome 128 by 32 image needs 512 bytes, so it takes 32 such data pieces."
+    },
+    {
+      "slide": 27,
+      "block": 10,
+      "label": "Piece sent successfully?",
+      "explanation": "Yes advances to the next piece; No records display failure. Small transfers limit the amount of display work done in one service call."
+    },
+    {
+      "slide": 27,
+      "block": 11,
+      "label": "Continue until all 512 bytes are sent; allow next screen",
+      "explanation": "After all 512 bytes have been sent, the next frame may be drawn. The firmware avoids changing the buffer halfway through one image."
+    },
+    {
+      "slide": 27,
+      "block": 12,
+      "label": "Disable OLED; report failure over serial; keep logging",
+      "explanation": "OLED operation is disabled after failure and a serial note is produced. Recording continues if its own resources remain healthy."
+    },
+    {
+      "slide": 28,
+      "block": 1,
+      "label": "Handle positive response",
+      "explanation": "A valid positive OBD response reaches optional readiness explanation. Raw request/response logging is still the primary evidence."
+    },
+    {
+      "slide": 28,
+      "block": 2,
+      "label": "Exactly 41 01 plus 4 data bytes?",
+      "explanation": "Yes requires exactly service 41, PID 01 and four data bytes; No skips this decoder. Similar-looking data from another PID must not be interpreted as this layout."
+    },
+    {
+      "slide": 28,
+      "block": 3,
+      "label": "No readiness decoding; keep raw response in the log",
+      "explanation": "The response remains in the raw trace without this extra explanation. No readiness label is better than applying the wrong decoder."
+    },
+    {
+      "slide": 28,
+      "block": 4,
+      "label": "Read A/B/C/D; extract lamp and fault-code count",
+      "explanation": "Bytes A to D are read; A contains warning-lamp state and stored DTC count. These are reported ECU status fields, not a complete diagnosis."
+    },
+    {
+      "slide": 28,
+      "block": 5,
+      "label": "Read support/completion bits",
+      "explanation": "Support and incomplete bits are extracted. Supported and completed are different questions, so both must be considered."
+    },
+    {
+      "slide": 28,
+      "block": 6,
+      "label": "Compression-ignition engine bit set?",
+      "explanation": "Yes selects compression-ignition definitions, normally diesel; No selects spark-ignition definitions. The bit changes how the engine-specific monitor positions are interpreted."
+    },
+    {
+      "slide": 28,
+      "block": 7,
+      "label": "Use diesel monitor names and reserved-bit checks",
+      "explanation": "Diesel-specific monitor labels and reserved-bit masks are used. Bytes C and D are not simply discarded for diesel vehicles; their meanings differ."
+    },
+    {
+      "slide": 28,
+      "block": 8,
+      "label": "Use spark monitor names and reserved-bit checks",
+      "explanation": "Spark-ignition labels and their reserved-bit masks are used. Choosing the correct engine type prevents falsely naming diesel monitors as petrol monitors."
+    },
+    {
+      "slide": 28,
+      "block": 9,
+      "label": "Show monitor state: N/A, complete or incomplete",
+      "explanation": "Each monitor is shown as unsupported, complete or incomplete. Complete means the readiness check ran, not necessarily that every physical component is fault-free."
+    },
+    {
+      "slide": 28,
+      "block": 10,
+      "label": "Any reserved bits set?",
+      "explanation": "Yes records a warning when reserved positions are unexpectedly set; No continues normal explanation. The original bytes are retained for investigation."
+    },
+    {
+      "slide": 28,
+      "block": 11,
+      "label": "Log readiness warning; preserve original response",
+      "explanation": "A readiness warning is added without rewriting the ECU response. This preserves evidence instead of hiding an unusual bit pattern."
+    },
+    {
+      "slide": 28,
+      "block": 12,
+      "label": "Explain readiness result; return to event handling",
+      "explanation": "The human-readable readiness result is logged and processing returns. It supplements the raw payload rather than replacing it."
+    },
+    {
+      "slide": 29,
+      "block": 1,
+      "label": "Start USB file service",
+      "explanation": "The Media Transfer Protocol file service is initialized. MTP is the USB method used to show SD files in Windows."
+    },
+    {
+      "slide": 29,
+      "block": 2,
+      "label": "Start 20 Hz metadata service until main loop takes over",
+      "explanation": "A temporary 20 Hz service keeps USB metadata responding before the main loop is available. This is not a 20 Hz logging rate."
+    },
+    {
+      "slide": 29,
+      "block": 3,
+      "label": "Main USB loop stops the temporary timer",
+      "explanation": "Once normal looping begins, the temporary service is stopped. The main loop then owns regular MTP servicing."
+    },
+    {
+      "slide": 29,
+      "block": 4,
+      "label": "Log safely closed and SD card mounted?",
+      "explanation": "Yes requires a closed run and mounted SD; No keeps files unexposed. Starting SD hardware alone does not authorize host file access."
+    },
+    {
+      "slide": 29,
+      "block": 5,
+      "label": "Keep SD files hidden while recording",
+      "explanation": "The computer cannot access the recording files while the logger owns them for writing. This prevents competing edits and file-system operations."
+    },
+    {
+      "slide": 29,
+      "block": 6,
+      "label": "Expose SD once; refresh Windows file view",
+      "explanation": "The SD store is added once and the Windows view is refreshed. A mounted but unexposed card and an exposed card are different states."
+    },
+    {
+      "slide": 29,
+      "block": 7,
+      "label": "Check listed file and its parent folders",
+      "explanation": "Requested file lists are checked against valid objects and parent folders. Invalid index entries should not become phantom Windows files."
+    },
+    {
+      "slide": 29,
+      "block": 8,
+      "label": "Valid named folders and no hidden system item?",
+      "explanation": "Yes includes a valid visible entry; No excludes it. Both the item and its parent chain matter for a consistent folder view."
+    },
+    {
+      "slide": 29,
+      "block": 9,
+      "label": "Include file in USB file list",
+      "explanation": "The item can be counted and returned in MTP enumeration. Consistent counts and handles help Windows browse reliably."
+    },
+    {
+      "slide": 29,
+      "block": 10,
+      "label": "Skip hidden/invalid files",
+      "explanation": "System/index or invalid entries are left out of the file list. Hiding these items is presentation filtering, not a security boundary."
+    },
+    {
+      "slide": 29,
+      "block": 11,
+      "label": "Allow USB file access and property changes",
+      "explanation": "Standard file and property requests are served by the bundled MTP code. These are separate from the custom serial update commands."
+    },
+    {
+      "slide": 29,
+      "block": 12,
+      "label": "Continue USB service; restart required to record again",
+      "explanation": "USB file service continues after recording ends. A restart is needed before the logger takes recording ownership again."
+    },
+    {
+      "slide": 30,
+      "block": 1,
+      "label": "Check USB file-service requests",
+      "explanation": "The bundled MTP dispatcher checks for a computer request. These are standard USB file-service operations initiated by Windows or an app."
+    },
+    {
+      "slide": 30,
+      "block": 2,
+      "label": "USB data packet available?",
+      "explanation": "Yes processes an available USB packet; No returns to other work. Absence of file traffic should not block the logger loop."
+    },
+    {
+      "slide": 30,
+      "block": 3,
+      "label": "Valid 12–32-byte command packet?",
+      "explanation": "Yes requires a valid command container between 12 and 32 bytes; No rejects it. This size is for the command header and parameters, not the transferred file."
+    },
+    {
+      "slide": 30,
+      "block": 4,
+      "label": "Copy command/ID; release input packet",
+      "explanation": "Command fields and the transaction ID are copied before the receive packet is released. The transaction ID links the response to the host request."
+    },
+    {
+      "slide": 30,
+      "block": 5,
+      "label": "Which operation was requested?",
+      "explanation": "The operation code selects the appropriate MTP handler. This dispatcher is part of the USB library, not the OBD scheduler."
+    },
+    {
+      "slide": 30,
+      "block": 6,
+      "label": "Read device/storage details",
+      "explanation": "Metadata operations report device, session and storage information. Windows needs these before it can display files."
+    },
+    {
+      "slide": 30,
+      "block": 7,
+      "label": "Upload, download, delete, format, move or copy files",
+      "explanation": "File operations invoke upload/download/delete/format/move/copy handlers. Their actual success still depends on storage and protocol checks."
+    },
+    {
+      "slide": 30,
+      "block": 8,
+      "label": "Read or change device/file properties",
+      "explanation": "Property handlers read or change allowed device/file properties. These include metadata, not arbitrary execution of firmware commands."
+    },
+    {
+      "slide": 30,
+      "block": 9,
+      "label": "Report operation not supported",
+      "explanation": "Unimplemented operation codes receive a not-supported result. A clear error is safer than pretending an operation succeeded."
+    },
+    {
+      "slide": 30,
+      "block": 10,
+      "label": "Build response; send it when USB is ready",
+      "explanation": "A response container is assembled and sent when USB is available. It carries the transaction result back to the computer."
+    },
+    {
+      "slide": 30,
+      "block": 11,
+      "label": "After format succeeds, notify host to refresh device",
+      "explanation": "After successful format, a host notification refreshes the device view. The flowchart describes library capability, not a request that users should routinely format the SD card."
+    },
+    {
+      "slide": 30,
+      "block": 12,
+      "label": "Update USB status; service file storage",
+      "explanation": "USB and storage housekeeping run alongside command handling. This maintains session state and file-system progress."
+    },
+    {
+      "slide": 30,
+      "block": 13,
+      "label": "Return to main loop",
+      "explanation": "Control returns to the main loop. Repeated short service opportunities keep the file interface alive."
+    },
+    {
+      "slide": 30,
+      "block": 14,
+      "label": "Release malformed packet; return the appropriate error response",
+      "explanation": "A malformed packet is released and an appropriate error is returned where possible. It must not be processed using untrusted or missing parameter bytes."
+    },
+    {
+      "slide": 31,
+      "block": 1,
+      "label": "Computer requests file operation",
+      "explanation": "A computer asks for a file operation over MTP. This operates on SD files exposed after the logger has stopped."
+    },
+    {
+      "slide": 31,
+      "block": 2,
+      "label": "Upload, read or change files?",
+      "explanation": "The requested action selects upload, read or modification behavior. They use different data directions and storage operations."
+    },
+    {
+      "slide": 31,
+      "block": 3,
+      "label": "For upload, read destination and file details; create file reference",
+      "explanation": "For upload, the destination and file metadata are checked and a file object is created. This establishes where incoming bytes will be stored."
+    },
+    {
+      "slide": 31,
+      "block": 4,
+      "label": "Receive limited-size pieces; write them to storage",
+      "explanation": "Incoming data is received and written in bounded pieces. An uploaded file is not restricted to the 12–32-byte command-header size."
+    },
+    {
+      "slide": 31,
+      "block": 5,
+      "label": "For reading, locate file; apply requested range",
+      "explanation": "For a read, the object is located and any permitted offset/range is applied. This prevents reading an undefined object or wrong part of a file."
+    },
+    {
+      "slide": 31,
+      "block": 6,
+      "label": "Send file header and data pieces over USB",
+      "explanation": "A data header and file bytes are sent in USB pieces. Large files use many transfers rather than one enormous packet."
+    },
+    {
+      "slide": 31,
+      "block": 7,
+      "label": "Packet, USB and storage operations OK?",
+      "explanation": "Yes continues or completes when USB, packet structure and storage operations succeed; No returns an error. A transfer must not be called complete merely because it started."
+    },
+    {
+      "slide": 31,
+      "block": 8,
+      "label": "Finish transfer; update file information",
+      "explanation": "Successful completion updates file information. Windows then sees the final state of the operation."
+    },
+    {
+      "slide": 31,
+      "block": 9,
+      "label": "Return file-operation, storage or partial-deletion error",
+      "explanation": "Failures are translated into MTP storage/file or partial-deletion results. The host can distinguish an incomplete action from success."
+    },
+    {
+      "slide": 31,
+      "block": 10,
+      "label": "Delete, format, move or copy; translate storage result",
+      "explanation": "Delete, format, move and copy invoke their corresponding storage functions. Their return values determine the protocol result."
+    },
+    {
+      "slide": 31,
+      "block": 11,
+      "label": "Return result; handle notifications and storage",
+      "explanation": "The result and required notifications are returned to the host. Normal service then resumes for the next request."
+    },
+    {
+      "slide": 32,
+      "block": 1,
+      "label": "Check logger health",
+      "explanation": "Health monitoring checks whether recording can still be trusted. It operates alongside the normal OBD or CAN controller."
+    },
+    {
+      "slide": 32,
+      "block": 2,
+      "label": "Read up to 8 CAN error reports; record real error flags/counts",
+      "explanation": "A bounded number of CAN error reports is read and counted. Raw controller status is kept as evidence, rather than treating every nonzero register as fatal."
+    },
+    {
+      "slide": 32,
+      "block": 3,
+      "label": "Hardware overrun or CAN bus-off?",
+      "explanation": "Yes identifies receive overrun or bus-off conditions requiring fault handling; No continues. These indicate loss of capture integrity or inability to participate normally."
+    },
+    {
+      "slide": 32,
+      "block": 4,
+      "label": "Mark logging fault; preserve first overrun details",
+      "explanation": "A logging fault is latched and first-overrun details are retained. Preserving the first failure helps separate cause from later symptoms."
+    },
+    {
+      "slide": 32,
+      "block": 5,
+      "label": "Logging fault or SD unavailable?",
+      "explanation": "Yes stops when a blocking logging fault exists or SD is unusable; No permits mode work. Storage and capture integrity are both essential."
+    },
+    {
+      "slide": 32,
+      "block": 6,
+      "label": "Stop: logging or CAN failure",
+      "explanation": "Controlled closure starts with an explanatory reason. Remaining captured data should be saved where possible rather than abandoned immediately."
+    },
+    {
+      "slide": 32,
+      "block": 7,
+      "label": "Continue mode control; not every invalid/negative reply requires a stop",
+      "explanation": "Ordinary negative or malformed ECU replies can be logged without stopping the whole recorder. The distinction is between a diagnostic result and a broken recording system."
+    },
+    {
+      "slide": 32,
+      "block": 8,
+      "label": "When due or stopping, record health and per-request counts",
+      "explanation": "Periodic or final health summaries include counters and per-request results. They show load, missing responses and any detected loss."
+    },
+    {
+      "slide": 32,
+      "block": 9,
+      "label": "Handle logs, USB and display",
+      "explanation": "Logging, USB and OLED services continue as permitted. Even a stopped or failed recorder should remain understandable and retrievable."
+    },
+    {
+      "slide": 33,
+      "block": 1,
+      "label": "Helper function exists in code",
+      "explanation": "This slide describes code present in the repository, not necessarily a running feature. A function definition alone does not prove execution."
+    },
+    {
+      "slide": 33,
+      "block": 2,
+      "label": "Does current firmware actually call it?",
+      "explanation": "Yes follows the actual active call path; No classifies it as an unused helper. Call sites establish which behavior is enabled."
+    },
+    {
+      "slide": 33,
+      "block": 3,
+      "label": "Follow that function's active flowchart",
+      "explanation": "For called functions, use their runtime slides to explain behavior. This prevents documenting dead code as a second operating mechanism."
+    },
+    {
+      "slide": 33,
+      "block": 4,
+      "label": "Which unused helper group?",
+      "explanation": "The unused function's purpose is grouped for maintenance clarity. These groups explain why source exists without promising a user feature."
+    },
+    {
+      "slide": 33,
+      "block": 5,
+      "label": "Date conversion and general log-header tools",
+      "explanation": "General date/header helpers may be retained from other logging paths. Their existence does not mean the active logger has an RTC or calendar timestamps."
+    },
+    {
+      "slide": 33,
+      "block": 6,
+      "label": "General request, response, value and fault-code formatting",
+      "explanation": "General request/value/DTC formatting helpers may remain unused in the active path. They do not prove complete decoding of every PID or diagnostic service."
+    },
+    {
+      "slide": 33,
+      "block": 7,
+      "label": "Old stop-button and LED feedback helpers",
+      "explanation": "Old stop-button and LED routines remain as inactive helpers. They do not mean the removed SD-access button or external LED UI is still required."
+    },
+    {
+      "slide": 33,
+      "block": 8,
+      "label": "Present but inactive; not an enabled product feature",
+      "explanation": "These helpers are available for future maintenance but are not enabled behavior. Presentation claims must follow current calls, not file names alone."
+    },
+    {
+      "slide": 34,
+      "block": 1,
+      "label": "Early startup after RAM initialization",
+      "explanation": "Identity setup happens after RAM initialization and before USB detection. The device name must be ready before the host asks for descriptors."
+    },
+    {
+      "slide": 34,
+      "block": 2,
+      "label": "Read hardware fuse serial",
+      "explanation": "A numeric serial value is derived from hardware fuse bits. This provides a persistent basis for the unit's identity across firmware uploads."
+    },
+    {
+      "slide": 34,
+      "block": 3,
+      "label": "Build SkiDrive_<serial> in the API name buffer",
+      "explanation": "The API ID string is built as SkiDrive_<serial>. The prefix is branding; the number is the persistent hardware-derived part."
+    },
+    {
+      "slide": 34,
+      "block": 4,
+      "label": "Set USB device name before Windows detects it",
+      "explanation": "The USB product name is prepared early. Windows can show the intended product label instead of an old OBD-only name."
+    },
+    {
+      "slide": 34,
+      "block": 5,
+      "label": "Report product, hardware profile and full firmware version",
+      "explanation": "Status replies include product information, hardware profile and the full firmware build string. The software uses these for compatibility and post-update verification."
+    },
+    {
+      "slide": 34,
+      "block": 6,
+      "label": "Is the numeric serial needed?",
+      "explanation": "Yes extracts the numeric suffix when a short ID or filename needs it; No can use the full API label. Different display contexts need different forms."
+    },
+    {
+      "slide": 34,
+      "block": 7,
+      "label": "Accept SkiDrive_ or old OBD_; require digits after prefix",
+      "explanation": "Both the new SkiDrive_ prefix and legacy OBD_ prefix can be recognized when extracting the serial. This supports migration without inventing a new hardware number."
+    },
+    {
+      "slide": 34,
+      "block": 8,
+      "label": "Valid numeric serial suffix?",
+      "explanation": "Yes accepts a nonempty all-digit suffix; No rejects it. A malformed identity must not become an unsafe filename component."
+    },
+    {
+      "slide": 34,
+      "block": 9,
+      "label": "Use serial in filenames and short startup ID",
+      "explanation": "The numeric serial is used in mode-specific filenames and the compact startup display. This ties files back to the physical unit."
+    },
+    {
+      "slide": 34,
+      "block": 10,
+      "label": "Reject invalid filename ID; show unknown marker",
+      "explanation": "Invalid extraction is rejected and an unknown marker is used for display as appropriate. The code must not silently treat arbitrary text as a valid number."
+    },
+    {
+      "slide": 34,
+      "block": 11,
+      "label": "Hardware number stays stable; name/version labels may change",
+      "explanation": "The hardware-derived number remains stable while version and brand strings can change. The assigned hardware revision is a provisioning label, not a fuse-derived production PCB identifier."
+    },
+    {
+      "slide": 35,
+      "block": 1,
+      "label": "Stop requested or startup failed",
+      "explanation": "A normal stop or startup failure starts the CAN stop guard. Safe file closure must include knowing whether the controller has stopped."
+    },
+    {
+      "slide": 35,
+      "block": 2,
+      "label": "Stop check not yet started?",
+      "explanation": "Yes initializes the stop check; No preserves the existing state. Repeating preparation must not erase a previous stop failure."
+    },
+    {
+      "slide": 35,
+      "block": 3,
+      "label": "Keep stop-check state",
+      "explanation": "An already waiting, stopped or failed state is maintained. This makes the guard consistent across many main-loop passes."
+    },
+    {
+      "slide": 35,
+      "block": 4,
+      "label": "Was CAN hardware started?",
+      "explanation": "Yes requires a hardware halt acknowledgement; No can finish immediately. A controller never started cannot have an active transmission to stop."
+    },
+    {
+      "slide": 35,
+      "block": 5,
+      "label": "Mark CAN stopped",
+      "explanation": "CAN is marked stopped without a hardware wait if it was never enabled. This supports USB-only startup-failure and update scenarios."
+    },
+    {
+      "slide": 35,
+      "block": 6,
+      "label": "Request CAN halt; start acknowledgement timer",
+      "explanation": "The halt/freeze request is issued and its timer starts. Merely setting a software flag does not stop CAN hardware."
+    },
+    {
+      "slide": 35,
+      "block": 7,
+      "label": "Has CAN confirmed that it stopped?",
+      "explanation": "Yes marks a confirmed stop; No continues waiting or reaches timeout. The hardware acknowledgement is the evidence being checked."
+    },
+    {
+      "slide": 35,
+      "block": 8,
+      "label": "Log CAN_STOPPED",
+      "explanation": "The stopped event is logged. It contributes to the later clean-update preparation result."
+    },
+    {
+      "slide": 35,
+      "block": 9,
+      "label": "Still no confirmation after 250 ms?",
+      "explanation": "Yes declares failure after 250 ms without acknowledgement; No keeps waiting. This is a safety deadline, not a periodic logging interval."
+    },
+    {
+      "slide": 35,
+      "block": 10,
+      "label": "Latch stop failure and log CAN_STOP_FAILED",
+      "explanation": "The failure is latched and CAN_STOP_FAILED is reported. It must not be cleared by repeatedly asking to prepare an update."
+    },
+    {
+      "slide": 35,
+      "block": 11,
+      "label": "Keep saving and USB active; check stop while waiting",
+      "explanation": "While waiting, queue draining and USB servicing continue. The firmware polls again without an unconditional blocking 250 ms sleep."
+    },
+    {
+      "slide": 35,
+      "block": 12,
+      "label": "Stop check finished and queues empty?",
+      "explanation": "Yes proceeds when the CAN guard is terminal and software queues are empty; No keeps servicing closure. A terminal failed guard still produces an unclean result."
+    },
+    {
+      "slide": 35,
+      "block": 13,
+      "label": "Check saved data; write footer, flush, close",
+      "explanation": "Drop/error/unwritten-data evidence is checked and final footer/flush/close work runs. An empty queue alone cannot erase earlier recording loss."
+    },
+    {
+      "slide": 35,
+      "block": 14,
+      "label": "Clean save: ready for update; any failed check: update blocked",
+      "explanation": "A clean save can report ready; a failed check blocks normal update preparation. This is an app-update gate, not hardware-enforced firmware authentication."
+    },
+    {
+      "slide": 36,
+      "block": 1,
+      "label": "Reply to device_info, update_status or prepare_update",
+      "explanation": "A recognized serial query requests a current structured snapshot. The same formatting path is used for identity, status and preparation replies."
+    },
+    {
+      "slide": 36,
+      "block": 2,
+      "label": "Choose state from stopping, finished and clean-save flags",
+      "explanation": "The state is selected as not_prepared, preparing, ready or failed from actual closure flags. It is not guessed from the OLED message."
+    },
+    {
+      "slide": 36,
+      "block": 3,
+      "label": "Collect device details, hardware profile and counters",
+      "explanation": "Identity, build/profile information, mode and fault counters are collected. The Windows app needs actual values to match and prepare the correct unit."
+    },
+    {
+      "slide": 36,
+      "block": 4,
+      "label": "Required data and output buffer available?",
+      "explanation": "Yes allows formatting with valid required data and buffer space; No reports a formatting error. Partial identity data must not become a misleading valid JSON reply."
+    },
+    {
+      "slide": 36,
+      "block": 5,
+      "label": "Safely escape stop-reason text in a limited-size buffer",
+      "explanation": "Stop-reason characters are escaped for JSON in a bounded buffer. Quotes, slashes and control characters must not break the reply structure."
+    },
+    {
+      "slide": 36,
+      "block": 6,
+      "label": "Does the entire reason fit?",
+      "explanation": "Yes means the complete escaped reason fits; No rejects formatting. Silently truncating it could conceal the important failure detail."
+    },
+    {
+      "slide": 36,
+      "block": 7,
+      "label": "Build all 18 JSON fields; add @UPDATE prefix and newline",
+      "explanation": "All 18 defined JSON fields are formatted with the @UPDATE prefix and a newline. Eighteen is the current protocol field count, not an 18-byte file limit."
+    },
+    {
+      "slide": 36,
+      "block": 8,
+      "label": "Does complete reply fit the output buffer?",
+      "explanation": "Yes allows sending the complete framed reply; No emits a format error. The output must fit as a whole in its bounded reply buffer."
+    },
+    {
+      "slide": 36,
+      "block": 9,
+      "label": "Queue complete reply for USB serial output",
+      "explanation": "One complete reply is queued for USB serial output. The app can parse its line framing and JSON reliably."
+    },
+    {
+      "slide": 36,
+      "block": 10,
+      "label": "Report reply-format error; do not send partial JSON",
+      "explanation": "A format error is reported without emitting a partial status JSON object. This avoids the app accepting incomplete update-safety information."
+    },
+    {
+      "slide": 36,
+      "block": 11,
+      "label": "Return to main loop; no firmware is written here",
+      "explanation": "The main loop resumes; these commands never write the application flash themselves. The external loader performs installation after safe preparation."
+    },
+    {
+      "slide": 37,
+      "block": 1,
+      "label": "A new normal OLED screen is due",
+      "explanation": "Badge selection occurs when a normal display redraw is due. It changes the right badge without changing logging mode."
+    },
+    {
+      "slide": 37,
+      "block": 2,
+      "label": "Has badge switching already started?",
+      "explanation": "Yes uses the existing alternation clock; No initializes it. A new run needs a known first badge."
+    },
+    {
+      "slide": 37,
+      "block": 3,
+      "label": "Start timer; show firmware version first",
+      "explanation": "The timer starts with firmware version visible first. This gives the user a quick indication of the installed display version."
+    },
+    {
+      "slide": 37,
+      "block": 4,
+      "label": "Count elapsed 2-second periods",
+      "explanation": "Elapsed time is divided into two-second periods. This keeps switching based on time even when a draw was delayed."
+    },
+    {
+      "slide": 37,
+      "block": 5,
+      "label": "Has a full 2 seconds passed?",
+      "explanation": "Yes advances after a full period; No keeps the current badge. Two seconds is a UI choice, not an OBD timing requirement."
+    },
+    {
+      "slide": 37,
+      "block": 6,
+      "label": "Advance timer; switch badge for each odd number of periods",
+      "explanation": "The clock advances and an odd number of missed periods flips the badge. An even number returns to the same badge, preserving the time pattern."
+    },
+    {
+      "slide": 37,
+      "block": 7,
+      "label": "Show firmware version now?",
+      "explanation": "Yes draws the firmware badge; No draws SD usage. The selection is independent of the mode and activity badges."
+    },
+    {
+      "slide": 37,
+      "block": 8,
+      "label": "Right badge: V1.2.1",
+      "explanation": "V1.2.1 is the short display version. It intentionally omits the development suffix that remains visible in USB status."
+    },
+    {
+      "slide": 37,
+      "block": 9,
+      "label": "Right badge: estimated SD usage",
+      "explanation": "The SD badge shows estimated percentage used. It is an estimate from startup space and successful writes, not a precision measurement of every filesystem overhead change."
+    },
+    {
+      "slide": 37,
+      "block": 10,
+      "label": "Draw mode, activity and selected right badge",
+      "explanation": "Mode, activity and the chosen right badge are drawn with spacing. Alternation keeps the small 128-pixel screen readable."
+    },
+    {
+      "slide": 37,
+      "block": 11,
+      "label": "Draw main message and moving or stopped bottom line",
+      "explanation": "The main message and connection pulse remain present while the badge alternates. Version display should not hide a fault or recording state."
+    },
+    {
+      "slide": 37,
+      "block": 12,
+      "label": "Send screen image in 16-byte pieces",
+      "explanation": "The 512-byte image is sent in 16-byte data pieces. Badge switching uses the same bounded OLED service as other screen changes."
+    },
+    {
+      "slide": 38,
+      "block": 1,
+      "label": "User chooses one .skfw file",
+      "explanation": "The Windows app receives one .skfw update package. The package is an archive containing the manifest, firmware, notes and signature."
+    },
+    {
+      "slide": 38,
+      "block": 2,
+      "label": "Package, size limits and manifest valid?",
+      "explanation": "Yes passes archive/manifest structure and size checks; No rejects before programming. The file extension alone is not proof of a genuine update."
+    },
+    {
+      "slide": 38,
+      "block": 3,
+      "label": "Signed release package, not a software template?",
+      "explanation": "Yes requires an actual signed release package; No rejects a template or incomplete example. A template is documentation, not installable firmware."
+    },
+    {
+      "slide": 38,
+      "block": 4,
+      "label": "Does app already trust this signing key?",
+      "explanation": "Yes requires an already approved public key; No rejects an unknown signer. A public key supplied inside an untrusted download cannot authorize itself."
+    },
+    {
+      "slide": 38,
+      "block": 5,
+      "label": "Is manifest signature valid with trusted key?",
+      "explanation": "Yes verifies the exact manifest signature with the trusted key; No rejects it. Signing proves integrity and signer authorization, not encryption."
+    },
+    {
+      "slide": 38,
+      "block": 6,
+      "label": "Firmware size, hash, HEX checksums and addresses valid?",
+      "explanation": "Yes checks payload size/hash and valid HEX checksums/address ranges; No rejects damaged or incompatible firmware. A valid signature does not excuse malformed firmware bytes."
+    },
+    {
+      "slide": 38,
+      "block": 7,
+      "label": "Approved normal-hardware target and allowed version?",
+      "explanation": "Yes requires the intended product, normal-hardware target and allowed version; No rejects it. Hardware compatibility and release policy are separate checks from cryptography."
+    },
+    {
+      "slide": 38,
+      "block": 8,
+      "label": "Accept package; still require live device preparation",
+      "explanation": "The package is accepted as a candidate, but live device preparation is still required. Offline validation alone cannot show that a connected logger saved its file."
+    },
+    {
+      "slide": 38,
+      "block": 9,
+      "label": "Reject installation; explain the failed check",
+      "explanation": "Installation is refused with a specific failed-check reason. Rejection must happen before entering the bootloader or altering firmware."
+    },
+    {
+      "slide": 38,
+      "block": 10,
+      "label": "Do not start programming until package and device checks pass",
+      "explanation": "Both package and live-device checks must pass before flashing. These are Windows updater responsibilities, not all operations performed by the running logger."
+    },
+    {
+      "slide": 39,
+      "block": 1,
+      "label": "App verifies package; selects compatible normal logger",
+      "explanation": "The app validates the package and selects a compatible normal Teensy-based logger. Multiple devices must not cause an update to the wrong unit."
+    },
+    {
+      "slide": 39,
+      "block": 2,
+      "label": "Confirm USB-only, stable power and completed SD transfers",
+      "explanation": "The user confirms stable USB power, disconnected CAN and finished SD transfers. The firmware cannot physically prove every wiring condition from a serial reply."
+    },
+    {
+      "slide": 39,
+      "block": 3,
+      "label": "Read device details; remember its ID and target version",
+      "explanation": "The current ID, hardware profile and target version are retained. These provide the baseline for matching after restart."
+    },
+    {
+      "slide": 39,
+      "block": 4,
+      "label": "Send prepare_update; logger stops and saves",
+      "explanation": "prepare_update makes the logger stop capture and save queued data. A reply that says preparing is not permission to flash yet."
+    },
+    {
+      "slide": 39,
+      "block": 5,
+      "label": "Fresh status says safely ready?",
+      "explanation": "Yes requires a fresh ready result; No continues bounded preparation checks or aborts. An old cached ready reply must not authorize a new install."
+    },
+    {
+      "slide": 39,
+      "block": 6,
+      "label": "While preparing, retry status checks until time limit",
+      "explanation": "While preparation is in progress, the app polls status until its defined deadline. It should show progress without bypassing the safety gate."
+    },
+    {
+      "slide": 39,
+      "block": 7,
+      "label": "Failure or timeout: stop normal installation",
+      "explanation": "A failure or timeout stops the normal update. The app must not automatically force programming over an unclean closure."
+    },
+    {
+      "slide": 39,
+      "block": 8,
+      "label": "When ready: 134-baud trigger; close serial port",
+      "explanation": "Once ready, the app uses the Teensy USB 134-baud trigger and closes serial. This is a bootloader-entry signal, not the speed used to transmit firmware bytes."
+    },
+    {
+      "slide": 39,
+      "block": 9,
+      "label": "Wait for bootloader; run hidden loader with verified firmware",
+      "explanation": "The app waits for the intended bootloader and invokes the hidden loader with verified HEX. Hiding the window is UI behavior, not a security mechanism."
+    },
+    {
+      "slide": 39,
+      "block": 10,
+      "label": "After restart, same ID, hardware profile and expected firmware version?",
+      "explanation": "Yes requires the same ID/profile and expected full firmware version after restart; No is a verification failure. Reappearance on a COM port alone is insufficient."
+    },
+    {
+      "slide": 39,
+      "block": 11,
+      "label": "Report verified update success",
+      "explanation": "Only successful post-restart checks justify reporting a verified update. Recording/UI testing may still be a separate bench step."
+    },
+    {
+      "slide": 39,
+      "block": 12,
+      "label": "Report failed verification; use controlled recovery",
+      "explanation": "Failed verification invokes the controlled support path. A normal Teensy prototype does not provide a promised automatic rollback to the old image."
+    },
+    {
+      "slide": 40,
+      "block": 1,
+      "label": "Normal update failed or old firmware cannot prepare",
+      "explanation": "This path is for an interrupted or failed update, or firmware unable to prepare normally. It is separate from ordinary customer installation."
+    },
+    {
+      "slide": 40,
+      "block": 2,
+      "label": "Stop installer; keep CAN disconnected and USB stable",
+      "explanation": "Normal installation is stopped and stable USB-only conditions are maintained. Repeated uncontrolled retries can obscure the original problem."
+    },
+    {
+      "slide": 40,
+      "block": 3,
+      "label": "Does logger reply with identity/status?",
+      "explanation": "Yes gathers live identity/status; No uses service records and physical identification. A nonresponding application cannot be trusted to identify itself."
+    },
+    {
+      "slide": 40,
+      "block": 4,
+      "label": "Save actual ID/version and closure/fault evidence",
+      "explanation": "Actual version, ID and fault/closure evidence are saved. Support needs the observed state rather than assumptions about what was installed."
+    },
+    {
+      "slide": 40,
+      "block": 5,
+      "label": "Identify physical unit from its service record",
+      "explanation": "The physical unit is matched to its service record. This is especially important when application USB identity is unavailable."
+    },
+    {
+      "slide": 40,
+      "block": 6,
+      "label": "Approved compatible service firmware authorized by operator?",
+      "explanation": "Yes requires an operator-authorized compatible recovery image; No stops. Recovery must not become an unchecked bypass for arbitrary firmware."
+    },
+    {
+      "slide": 40,
+      "block": 7,
+      "label": "Enter service bootloader or briefly press Program button",
+      "explanation": "The unit enters service bootloader mode, potentially with the physical Program button. That button is separate from the Mode 04 GPIO button."
+    },
+    {
+      "slide": 40,
+      "block": 8,
+      "label": "Confirm one intended bootloader; install verified firmware",
+      "explanation": "The intended single bootloader is selected and the verified recovery image is installed. USB bootloader presence may not expose the same full application identity."
+    },
+    {
+      "slide": 40,
+      "block": 9,
+      "label": "After restart, ID, hardware and version verified?",
+      "explanation": "Yes requires correct ID/profile/version after reboot; No remains an incomplete recovery. Loading bytes is not sufficient proof of a restored unit."
+    },
+    {
+      "slide": 40,
+      "block": 10,
+      "label": "Record successful service recovery",
+      "explanation": "Successful service recovery and its checks are recorded. The result should be traceable to the unit and image used."
+    },
+    {
+      "slide": 40,
+      "block": 11,
+      "label": "Stop; report incomplete recovery and seek support",
+      "explanation": "Support reports the incomplete recovery instead of declaring success. Loss of power during flashing may require another physical Program-button recovery attempt."
+    },
+    {
+      "slide": 41,
+      "block": 1,
+      "label": "Owner requests a bench build or version-update test",
+      "explanation": "A bench release or version-only test begins with an explicit owner request. This defines what the build is intended to prove."
+    },
+    {
+      "slide": 41,
+      "block": 2,
+      "label": "Review changes; set version and OLED version label",
+      "explanation": "Source changes are reviewed and full USB plus short OLED versions are set. A changed version label does not automatically mean new functional behavior."
+    },
+    {
+      "slide": 41,
+      "block": 3,
+      "label": "Compile approved normal-Teensy firmware with serial and MTP",
+      "explanation": "The approved normal-Teensy configuration is compiled with serial and MTP support. The resulting HEX is the program image used by the loader."
+    },
+    {
+      "slide": 41,
+      "block": 4,
+      "label": "Built image matches intended source changes?",
+      "explanation": "Yes means the image came from the intended source/build settings; No stops the release. Accidentally packaging an old HEX would invalidate update testing."
+    },
+    {
+      "slide": 41,
+      "block": 5,
+      "label": "Record hardware, version, HEX size/hash and source commit",
+      "explanation": "Hardware target, version, image hash/size and source commit are recorded. This connects a downloadable package to a reproducible source revision."
+    },
+    {
+      "slide": 41,
+      "block": 6,
+      "label": "Sign exact manifest with retained private test key",
+      "explanation": "The exact manifest is signed using the retained private bench key. The private key must never be included in the package or given to customers."
+    },
+    {
+      "slide": 41,
+      "block": 7,
+      "label": "Build four-file .skfw; test signature, format, firmware and invalid-package rejection",
+      "explanation": "The four-file archive is built and positive/negative validation tests are run. Deliberately invalid cases check that the app rejects unsafe packages."
+    },
+    {
+      "slide": 41,
+      "block": 8,
+      "label": "Share .skfw; app trusts public key through a separate channel",
+      "explanation": "The .skfw is shared and its public key is trusted through a separate approved channel. Bench trust must not silently become production trust."
+    },
+    {
+      "slide": 41,
+      "block": 9,
+      "label": "Install and check device ID, firmware version and OLED",
+      "explanation": "The image is installed and identity, full version and OLED behavior are checked. A package passing offline tests is not yet a proven device update."
+    },
+    {
+      "slide": 41,
+      "block": 10,
+      "label": "Actual device test confirmed?",
+      "explanation": "Yes requires actual device evidence; No records testing as pending. Compilation or a generated file cannot substitute for a hardware result."
+    },
+    {
+      "slide": 41,
+      "block": 11,
+      "label": "Record verified result and remaining limits",
+      "explanation": "The verified result and remaining limitations are documented. For example, version-only success does not prove maximum-load CAN recording."
+    },
+    {
+      "slide": 41,
+      "block": 12,
+      "label": "Stop release or clearly mark device testing as pending",
+      "explanation": "A failed or untested release is stopped or clearly marked pending. This keeps bench candidates from being described as production-certified firmware."
+    }
+  ]
+}

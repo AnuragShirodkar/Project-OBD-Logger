@@ -22,6 +22,10 @@ dev16 limit of 256 entries. This is a documentation change, not a firmware flash
 Use the Canva edit URL in `canva-verification.json` for the finished version.
 Intermediate import checks are filed separately in Canva and are not releases.
 
+For an explanation of every labelled block and decision, use the
+[41-slide presenter guide](../presenter-guide-2026-12-03/README.md), available
+as Word and PDF with examples, branch meanings and implementation limits.
+
 ## Appearance and editability
 
 The PDF changes text only. Its graphic paths, including curved connector bends

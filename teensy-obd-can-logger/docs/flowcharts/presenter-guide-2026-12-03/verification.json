@@ -1,0 +1,15 @@
+{
+  "pages": 62,
+  "slides": 41,
+  "explained_blocks": 484,
+  "missing_blocks": [],
+  "out_of_page_text": [],
+  "pages_below_70_words": [],
+  "fonts": [
+    "TimesNewRomanPS-BoldMT",
+    "TimesNewRomanPSMT"
+  ],
+  "render_method": "Microsoft Word native PDF export; every page rasterized at 72 dpi",
+  "visual_review": "Completed: all 62 pages inspected in 31 unscaled two-page render images; no clipping, overlap, missing glyphs or stranded block headings observed",
+  "firmware_or_diagram_changes": false
+}
