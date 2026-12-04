@@ -766,8 +766,11 @@ void updateDisplay(){
     char countdown[]="5s";countdown[0]=char('0'+modeSelection.seconds(now));
     drawDisplayBadge(0,25,"SEL");
     drawDisplayBadge(40,28,countdown);drawDisplayBadge(85,43,storage);
-    oled.setTextSize(2);oled.setCursor(10,12);
-    oled.print(modeSelection.can?"OBD >CAN":">OBD CAN");
+    // Fixed label positions; only the outline moves with the selected mode.
+    // Leave a clear gap below the top badges and keep the frame inside 128x32.
+    oled.drawRoundRect(modeSelection.can?73:5,11,50,20,3,SSD1306_WHITE);
+    oled.setTextSize(2);oled.setCursor(12,14);oled.print("OBD");
+    oled.setCursor(80,14);oled.print("CAN");
   }else if(showSplash){
     oled.setTextSize(2);oled.setCursor(16,1);oled.print(SKIDRIVE_PRODUCT);
     const char *numericId=skidriveNumericId(loggerName);

@@ -20,7 +20,7 @@ This is the separate OBD/CAN Arduino sketch. Open `TeensyOBDSDLogger/TeensyOBDSD
 
 ## Dual-mode firmware (current behaviour)
 
-Firmware `1.2.1-dev17` supports two stored configurations and one active mode:
+Firmware `1.2.1-dev18` supports two stored configurations and one active mode:
 
 - `/CONFIG/config_obd.json`: version 2, `operating_mode: "obd"`.
 - `/CONFIG/config_can.json`: version 2, `operating_mode: "can"`.
@@ -36,6 +36,8 @@ countdown. OBD is highlighted initially. A short press of the pin-40 button togg
 OBD/CAN and restarts the countdown. After five seconds without pressing, the
 highlighted mode is loaded and validated, then its startup delay begins. Holding
 the button pauses the countdown and does not clear faults during selection.
+From dev18, both mode labels stay fixed and a rounded outline frames the selected
+label, replacing the earlier arrow. The five-second selection behavior is unchanged.
 
 With one named file, its mode starts automatically after validation. The filename
 and internal mode must agree. Invalid/missing selected settings block CAN and show
