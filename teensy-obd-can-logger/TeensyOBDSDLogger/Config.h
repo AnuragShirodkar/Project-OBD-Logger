@@ -10,7 +10,7 @@ constexpr size_t MAX_CONFIG_BYTES=32768;
 inline bool configSizeAllowed(size_t bytes){return bytes<=MAX_CONFIG_BYTES;}
 struct Config {
   OperatingMode mode=OperatingMode::Obd;
-  uint32_t bitrate=500000,startup=5000,duration=0,responseTimeout=70;
+  uint32_t bitrate=500000,startup=5000,duration=0,responseTimeout=70,roundDelaySec=0;
   obd::Address address; Job jobs[MAX_CONFIG_REQUESTS];size_t count=0;
 };
 inline bool hexId(const char *s,uint32_t &id){
@@ -46,7 +46,7 @@ inline bool parseConfig(JsonVariantConst input,Config &c,const char *&error){
   for(JsonPairConst kv:o){const char *k=kv.key().c_str();
     const bool common=!strcmp(k,"version")||!strcmp(k,"bitrate")||!strcmp(k,"startup_delay_ms")||!strcmp(k,"run_duration_ms");
     const bool selector=modern&&!strcmp(k,"operating_mode");
-    const bool diagnostic=c.mode==OperatingMode::Obd&&(!strcmp(k,"address_bits")||!strcmp(k,"tx_id")||!strcmp(k,"rx_id")||!strcmp(k,"response_timeout_ms")||!strcmp(k,"requests"));
+    const bool diagnostic=c.mode==OperatingMode::Obd&&(!strcmp(k,"address_bits")||!strcmp(k,"tx_id")||!strcmp(k,"rx_id")||!strcmp(k,"response_timeout_ms")||!strcmp(k,"requests")||!strcmp(k,"round_delay_sec"));
     if(!common&&!selector&&!diagnostic){error="Unknown or mode-incompatible configuration key";return false;}
   }
   if(!readUInt(o,"bitrate",c.bitrate,125000,1000000)||
@@ -56,6 +56,9 @@ inline bool parseConfig(JsonVariantConst input,Config &c,const char *&error){
   }
   if(c.duration&&c.duration<1000){error="Nonzero run duration must be at least 1000 ms";return false;}
   if(c.mode==OperatingMode::Can){error=nullptr;return true;}
+  if(!readUInt(o,"round_delay_sec",c.roundDelaySec,0,86400)){
+    error="round_delay_sec must be a whole number from 0 to 86400";return false;
+  }
   uint32_t bits=11;
   if(!readUInt(o,"address_bits",bits,11,29)||(bits!=11&&bits!=29)){error="address_bits must be 11 or 29";return false;}
   c.address.extended=bits==29;c.address.tx=bits==29?0x18DB33F1:0x7DF;

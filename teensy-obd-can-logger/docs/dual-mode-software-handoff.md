@@ -14,3 +14,7 @@ The firmware has one CAN channel and one selected operating mode. The existing U
 OBD sequencing uses one active transaction, no extra request gap, and a fixed 70 ms initial-response deadline. Early completion requires all expected responders. Unknown responder sets use the full collection window. ISO-TP/pending handling retains its longer limits. Never present 70 ms as a guaranteed PID refresh period or a deadline that truncates every multi-frame response.
 
 Full USB contract: firmware-package/firmware-update-usb.md. Implementation notes: first-event-timebase.md and sequential-obd-polling.md. Physical mode-button tests, live multi-ECU reconnection, sustained traffic and SD fault tests remain separate from compilation/USB-only verification.
+
+## dev21: optional OBD round delay
+
+Generate top-level `round_delay_sec` only for OBD (whole seconds 0–86400). Missing/0 keeps continuous polling. After one complete enabled-request round is saved, the logger waits this many seconds before repeating. Do not add this key to CAN configs. Suggested UI: **Wait between OBD rounds (seconds)**. The delay is independent of the fixed 70 ms initial-response deadline. See [details and UI help](obd-round-delay.md).

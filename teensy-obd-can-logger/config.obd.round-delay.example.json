@@ -1,0 +1,29 @@
+{
+  "version": 2,
+  "operating_mode": "obd",
+  "bitrate": 500000,
+  "address_bits": 11,
+  "tx_id": "7DF",
+  "rx_id": "0",
+  "startup_delay_ms": 500,
+  "run_duration_ms": 0,
+  "response_timeout_ms": 70,
+  "round_delay_sec": 100,
+  "requests": [
+    {"request": "01 04"},
+    {"request": "01 05"},
+    {"request": "01 0B"},
+    {"request": "01 0C"},
+    {"request": "01 0D"},
+    {"request": "01 0F"},
+    {"request": "01 10"},
+    {"request": "01 11"},
+    {"request": "01 1C"},
+    {"request": "01 1F"},
+    {"request": "01 21"},
+    {"request": "01 23"},
+    {"request": "01 2F"},
+    {"request": "01 33"},
+    {"request": "01 42"}
+  ]
+}

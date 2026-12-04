@@ -23,6 +23,7 @@
 #include "AscComments.h"
 #include "LogTimebase.h"
 #include "CommunicationRecovery.h"
+#include "RoundDelay.h"
 constexpr char FIRMWARE_VERSION[]=SKIDRIVE_FIRMWARE_VERSION;
 automatic::CanStopGuard canStopGuard;
 bool firmwareUpdateRequested=false;
@@ -47,6 +48,9 @@ bool traceExchangeShown=false;
 #endif
 automatic::Config config;
 automatic::Schedule schedule;
+automatic::RoundDelay roundDelay;
+bool scheduledRequest=false,scheduledLast=false;
+uint32_t completedRounds=0;
 bool modeKnown=false,configurationRejected=false;
 bool canMode(){return config.mode==automatic::OperatingMode::Can;}
 bool configGood=false, running=false, finished=false, closing=false, completedClean=false;
@@ -186,7 +190,7 @@ void recordAt(uint32_t when,const char *kind,uint32_t id,const char *text){
   else snprintf(line,sizeof line,"%s%7lu  %s  %s\n",prefix,(unsigned long)when,kind,text?text:"");
   // Keep the readable trace free of periodic scheduler/debug records.
   // Preserve faults, button actions, and final health counters in the sole log.
-  if(closing||strstr(kind,"ERROR")||strstr(kind,"FAILED")||strstr(kind,"OVERFLOW")||strstr(kind,"OVERRUN")||!strcmp(kind,"BUS_OFF")||!strncmp(kind,"COMM_",5)||!strncmp(kind,"MODE04_",7)||!strncmp(kind,"PID_FILTER",10))obdWrite(line);
+  if(closing||strstr(kind,"ERROR")||strstr(kind,"FAILED")||strstr(kind,"OVERFLOW")||strstr(kind,"OVERRUN")||!strcmp(kind,"BUS_OFF")||!strncmp(kind,"COMM_",5)||!strncmp(kind,"ROUND_",6)||!strncmp(kind,"MODE04_",7)||!strncmp(kind,"PID_FILTER",10))obdWrite(line);
   else queueConsole(line);
 }
 void note(const char *kind,const char *text){recordAt(millis(),kind,0,text);}
@@ -248,11 +252,11 @@ bool writeHeaders(){
   size_t n=strlen(header),written=obdfile.write((const uint8_t*)header,n);
   storageUsed+=written;if(written!=n)return false;
   if(!canMode()){
-    snprintf(header,sizeof header,"// OBD: %u-bit TX %lX RX %lX; configured requests %u\n"
+    snprintf(header,sizeof header,"// OBD: %u-bit TX %lX RX %lX; configured requests %u; round delay %lu seconds\n"
       "// Tx time: mailbox submission; Rx time: software capture; comments use elapsed milliseconds\n"
       "// PRE_START/PRE_REQUEST_RX_POWER_ON comments retain explicitly marked power-on time\n",
       config.address.extended?29:11,(unsigned long)config.address.tx,
-      (unsigned long)config.address.rx,unsigned(config.count));
+      (unsigned long)config.address.rx,unsigned(config.count),(unsigned long)config.roundDelaySec);
     n=strlen(header);written=obdfile.write((const uint8_t*)header,n);storageUsed+=written;
     if(written!=n)return false;
   }
@@ -432,6 +436,7 @@ obd::DiagnosticCore diagnostics(sink);
 void beginCommunicationRecovery(const char *reason){
   if(closing||finished||communicationRecovery.active())return;
   markCommunicationLost(reason);
+  roundDelay.reset();scheduledRequest=scheduledLast=false;
   diagnostics.cancel();transactionEnded=false;
   if(mode4Requested){mode4Requested=false;mode4Feedback.finish(millis());note("MODE04_CANCELLED","Communication lost; require a new user hold after recovery");}
   noInterrupts();captureEnabled=false;
@@ -614,6 +619,7 @@ void resetRunState(){
   firmwareUpdateRequested=false;switchRequested=false;sdMode=sdAccessRequested=false;
   communicationLost=rediscoveryRequested=canQuiet=false;nextConnectionProbe=communicationGaps=0;
   communicationRecovery=automatic::CommunicationRecovery();
+  roundDelay.reset();scheduledRequest=scheduledLast=false;completedRounds=0;
   mode4Requested=false;mode4Feedback=automatic::Mode4Feedback();
   discovery=automatic::Discovery();schedule=automatic::Schedule();
   canStopGuard=automatic::CanStopGuard();
@@ -757,6 +763,7 @@ void summary(){
 void stopRun(const char *reason){
   if(closing||finished)return;
   lastStopReason=reason;
+  roundDelay.reset();scheduledRequest=scheduledLast=false;
   if(mode4Requested){note("MODE04_CANCELLED","Queued manual request cancelled by stop/fault");mode4Requested=false;mode4Feedback.finish(millis());}
   running=false;ready=false;diagnostics.cancel();transactionEnded=false;
   noInterrupts();captureEnabled=false;uint32_t boundaryFlags=canStarted?FLEXCANb_IFLAG1(CAN1):0;interrupts();
@@ -815,17 +822,23 @@ void updateDisplay(){
 
   const bool recentReply=canMode()?automatic::canTrafficRecent(canFrameSeen,lastCanFrameAt,now):
     obdReplySeen && uint32_t(now-lastObdReplyAt)<5000;
+  const bool intentionalWait=!canMode()&&running&&roundDelay.paused()&&!communicationLost;
   const bool lost=!canMode()&&(missedProbes>=2 ||
-    (obdReplySeen && !recentReply) || !strcmp(stopDisplay,"ECU disconnected"));
+    (obdReplySeen && !intentionalWait && uint32_t(now-lastContact)>=5000) || !strcmp(stopDisplay,"ECU disconnected"));
   const bool fault=loggingFault || (closing&&!configGood) ||
     (finished&&!completedClean);
-  const bool flowing=recentReply && !closing && !finished && !fault;
+  const bool flowing=recentReply && !intentionalWait && !closing && !finished && !fault;
 
   const bool linkError=configGood&&!closing&&!finished&&
     (communicationLost||communicationRecovery.active()||(canMode()&&running&&!recentReply)||lost);
   const char *badge=(fault||linkError)?"ERROR":sdMode?"USB":flowing?"LIVE":"WAIT";
 
   const char *status=running?"RECORDING":"CONNECTING";
+  char roundStatus[24];
+  if(intentionalWait){
+    if(roundDelay.needsSave())status="SAVING";
+    else {snprintf(roundStatus,sizeof roundStatus,"WAIT %lus",(unsigned long)roundDelay.remainingSeconds(now));status=roundStatus;}
+  }
   if(!canMode()&&!closing && !finished){
     if(userButton.holdPending()&&!modeSelection.active)status="HOLD CLEAR";
     if(mode4Feedback.phase==automatic::Mode4Feedback::Waiting)status="CLEAR WAIT";
@@ -1017,6 +1030,16 @@ void loop(){
           beginCommunicationRecovery("Transmission unconfirmed");
           note("TX_UNCONFIRMED","Rearming controller; keep current mode/log; not a successful ECU exchange");
         }else if(discovery.busy()&&!closing)discovery.finishTransaction();
+        else if(scheduledRequest&&!closing){
+          if(scheduledLast){
+            ++completedRounds;
+            char b[96];snprintf(b,sizeof b,"round=%lu delay_sec=%lu; completed attempts include timeout/negative results",
+              (unsigned long)completedRounds,(unsigned long)config.roundDelaySec);
+            note("ROUND_COMPLETE",b);
+            roundDelay.complete(config.roundDelaySec);
+          }
+          scheduledRequest=scheduledLast=false;
+        }
         if(rediscoveryRequested&&!communicationRecovery.active()&&!closing){
           rediscoveryRequested=false;running=false;discoveryStarted=false;discovery=automatic::Discovery();
           setupAt=millis()-config.startup;
@@ -1063,6 +1086,12 @@ void loop(){
         }
       }
       now=millis();
+      if(roundDelay.poll(now)){
+        // Do not classify the deliberate quiet period as a stale ECU reply.
+        // This restarts the liveness grace, not the response timestamp or epoch.
+        lastContact=now;probeNeeded=false;
+        note("ROUND_RESUME","Round delay elapsed; continuing configured request order");
+      }
       if(running||communicationLost){
         if(missedProbes>=2){
           markCommunicationLost("Two connection probes missed; staying in OBD mode");
@@ -1078,7 +1107,7 @@ void loop(){
               const uint8_t probe[]={0x01,0x00};connectionProbe=true;probeNeeded=false;++transaction;
               if(!startRequest(probe,sizeof probe))beginCommunicationRecovery("Recovery probe TX failed");
             }
-          }else if(probeNeeded){
+          }else if(probeNeeded&&!roundDelay.paused()){
             const uint8_t probe[]={0x01,0x00};
             connectionProbe=true;probeNeeded=false;++transaction;
             if(!startRequest(probe,sizeof probe))beginCommunicationRecovery("Connection probe TX failed");
@@ -1096,13 +1125,15 @@ void loop(){
               if(mode4Feedback.active){mode4Feedback.finish(millis());note("MODE04_NOT_CONFIRMED","Transmission failed");}
               beginCommunicationRecovery("Manual Mode 04 transmission failed");
             }
-          }else {
+          }else if(!roundDelay.paused()){
             int index=schedule.select(config.jobs,config.count);
             if(index>=0){auto &j=config.jobs[index];++transaction;
               char b[110];snprintf(b,sizeof b,"job=%u sequential=1 submitted=%lu",
                 unsigned(index+1),(unsigned long)j.sent);
               note("SCHEDULE_SEND",b);
-              if(startRequest(j.bytes,j.length))++j.sent;
+              if(startRequest(j.bytes,j.length)){
+                ++j.sent;scheduledRequest=true;scheduledLast=schedule.lastInRound(config.jobs,config.count,size_t(index));
+              }
               else beginCommunicationRecovery("Request transmission failed");
             }
           }
@@ -1117,6 +1148,14 @@ void loop(){
   for(unsigned i=0;i<128&&logCount;++i){pumpLog();pumpConsole();}
   pumpConsole();
   MTP.loop();
+  if(!canMode()&&!closing&&!finished&&roundDelay.needsSave()&&!diagnostics.busy()&&!logCount){
+    writeBatch();flushFiles();flushAt=millis();
+    if(fileWriteError()){++sdFailures;sdGood=false;loggingFault=true;}
+    if(sdGood&&!loggingFault){
+      roundDelay.saved(millis());
+      note("ROUND_WAIT","Round output saved; countdown starts now; scheduled requests/probes paused");
+    }else stopRun("Round save failed; delay not started");
+  }
   if(sdGood&&!diagnostics.busy()&&uint32_t(millis()-flushAt)>=1000){
     writeBatch();flushFiles();flushAt=millis();
     if(fileWriteError()){++sdFailures;sdGood=false;loggingFault=true;}

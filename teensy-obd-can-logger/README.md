@@ -1,6 +1,6 @@
 # SkiDrive OBD/CAN Logger
 
-Current firmware: **1.2.1-dev20**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
+Current firmware: **1.2.1-dev21**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
 
 ## Startup and the single button
 
@@ -30,6 +30,8 @@ Enabled requests then run continuously in round-robin order, **one transaction a
 ISO-TP assembly and NRC 78 pending replies retain their longer limits: 1-second inactivity and 10-second overall transaction limit. Flow Control block size 8 and requested STmin 10 ms are separate from request scheduling. Physical response/SD processing can add latency; this is not a guaranteed per-PID refresh rate.
 
 Generate request objects with `request` only, such as `{"request":"02 03 00"}`. Old valid `interval_ms` values are accepted for migration but ignored. `response_timeout_ms` may be omitted or set to 70; another value is rejected. Modes 04/05/08 are not configurable polling jobs. Mode 04 remains deliberate button operation.
+
+Optional `round_delay_sec` (0–86400 whole seconds, OBD only) waits after a complete enabled-request round is saved before repeating. Omitted or 0 retains continuous polling. During a deliberate wait, scheduled requests/probes pause and OLED shows a countdown without a false link-loss error. See [round delay](docs/obd-round-delay.md) and the 15-request `config.obd.round-delay.example.json` (100 seconds). CAN configuration/capture is unchanged.
 
 ## CAN capture, time and communication loss
 

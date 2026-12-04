@@ -51,6 +51,10 @@ try {
   if ($LASTEXITCODE) { throw 'Sequential polling compilation failed' }
   & ./build/test_sequential_polling.exe
   if ($LASTEXITCODE) { throw 'Sequential polling tests failed' }
+  & g++ -std=c++11 -Wall -Wextra -Werror tests/test_round_delay.cpp -o build/test_round_delay.exe
+  if ($LASTEXITCODE) { throw 'Round delay compilation failed' }
+  & ./build/test_round_delay.exe
+  if ($LASTEXITCODE) { throw 'Round delay tests failed' }
   & g++ -std=c++11 -Wall -Wextra -Werror "-I$ArduinoJson" tests/report_layout_coverage.cpp -o build/report_layout_coverage.exe
   if ($LASTEXITCODE) { throw 'Layout coverage reporter compilation failed' }
   & ./build/report_layout_coverage.exe config.json

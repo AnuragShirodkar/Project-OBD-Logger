@@ -36,3 +36,7 @@ deadline, late arrival before timer servicing, long VIN and pending responses,
 256-entry cyclic order, disabled requests and JSON migration. Real ECU acceptance
 and throughput require traffic tests; immediate scheduling is not a guarantee of
 a particular per-PID update rate or standards certification.
+
+## Optional delay between rounds (dev21)
+
+Continuous sequencing remains the default. With top-level round_delay_sec > 0, complete the enabled request list once, write/flush the round, then wait the configured seconds before repeating. The initial 70 ms reply deadline is unchanged. See [OBD round delay](obd-round-delay.md) for schema, countdown, manual-button and recovery behaviour. CAN rejects this OBD-only key.

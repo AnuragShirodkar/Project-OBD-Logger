@@ -11,6 +11,11 @@ class Schedule {
   size_t cursor=0;
 public:
   void begin(){cursor=0;}
+  bool lastInRound(const Job *jobs,size_t count,size_t selected)const{
+    if(selected>=count)return false;
+    for(size_t i=selected+1;i<count;++i)if(jobs[i].enabled)return false;
+    return true;
+  }
   // The transaction engine, not a per-PID timer, gates the next opportunity.
   int select(Job *jobs,size_t count) {
     for(size_t n=0;n<count;++n){

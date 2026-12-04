@@ -4,12 +4,22 @@
 #include <iostream>
 bool parse(const char *text){JsonDocument d;assert(!deserializeJson(d,text));automatic::Config c;const char *error;return automatic::parseConfig(d.as<JsonVariantConst>(),c,error);}
 int main(){
-  for(const char *example:{"config.obd.example.json","config.can.example.json","config.template.json"}){
+  for(const char *example:{"config.obd.example.json","config.can.example.json","config.template.json","config.obd.round-delay.example.json"}){
     std::ifstream input(example);assert(input);JsonDocument exampleDocument;
     assert(!deserializeJson(exampleDocument,input));automatic::Config exampleConfig;const char *why;
     assert(automatic::parseConfig(exampleDocument.as<JsonVariantConst>(),exampleConfig,why));
   }
   assert(parse(R"({"version":2,"operating_mode":"can"})"));
+  assert(!parse(R"({"version":2,"operating_mode":"can","round_delay_sec":100})"));
+  for(const char *badDelay:{"-1","1.5","86401","4294967295","null","true","\"100\""}){
+    std::string text=std::string("{\"version\":2,\"operating_mode\":\"obd\",\"round_delay_sec\":")+badDelay+",\"requests\":[{\"request\":\"01 0C\"}]}";
+    assert(!parse(text.c_str()));
+  }
+  {JsonDocument timed;assert(!deserializeJson(timed,R"({"version":2,"operating_mode":"obd","round_delay_sec":100,"requests":[{"request":"01 0C"}]})"));
+    automatic::Config round;const char *why;
+    assert(automatic::parseConfig(timed.as<JsonVariantConst>(),round,why)&&round.roundDelaySec==100);
+    timed["round_delay_sec"]=86400;assert(automatic::parseConfig(timed.as<JsonVariantConst>(),round,why)&&round.roundDelaySec==86400);
+    timed.remove("round_delay_sec");assert(automatic::parseConfig(timed.as<JsonVariantConst>(),round,why)&&round.roundDelaySec==0);}
   assert(parse(R"({"version":2,"operating_mode":"can","bitrate":1000000,"startup_delay_ms":100,"run_duration_ms":1000})"));
   assert(parse(R"({"version":2,"operating_mode":"obd","requests":[{"request":"01 0C","interval_ms":250}]})"));
   for(const char *bad:{R"({})",R"({"version":2})",R"({"version":3,"operating_mode":"can"})",
