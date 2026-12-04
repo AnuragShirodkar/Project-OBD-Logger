@@ -25,4 +25,30 @@ Build report: FLASH code 173480, data 29740, headers 8744 bytes; RAM1 variables 
 
 ## Deployment and remaining validation
 
-This task compiled the firmware but did not flash a device or change its SD configuration. Last verified installed version remains dev20. Live bench tests still need to verify the 100-second delay after actual round save, OLED countdown, no false link-loss indication, stop/mode switch/Mode 04 during waiting, SD write failures and connection loss/recovery. A host save-gate test is not proof of power-loss-safe SD persistence.
+The initial implementation task compiled the firmware without flashing or changing SD settings. The subsequent user-requested dev21 installation is recorded below. Live bench tests still need to verify the 100-second delay after actual round save, OLED countdown, no false link-loss indication, stop/mode switch/Mode 04 during waiting, SD write failures and connection loss/recovery. A host save-gate test is not proof of power-loss-safe SD persistence.
+
+## Subsequent USB installation — 2026-12-04
+
+The user explicitly requested flashing dev21. COM8 identified SkiDrive_1757338 on standard prototype hardware SKIDRIVE_T41_PROTO_A. Fresh dev20 identity and preparation replies reported operating_mode sd, state ready, CAN ESR1 0, SD mounted, OLED ready and zero logging faults, SD failures, log drops and capture drops. No log was open; CAN had not started in this idle SD session.
+
+The compiled HEX matched the SHA-256 recorded above. The 134-baud trigger entered HalfKay; exactly one recovery target was present. The hidden command-line loader successfully programmed 211968 bytes (2.6% usage) and rebooted. No graphical loader was launched.
+
+Post-restart device_info/update_status confirmed:
+
+```
+id: SkiDrive_1757338
+firmware: 1.2.1-dev21
+hardware: SKIDRIVE_T41_PROTO_A
+operating_mode: unknown
+state: not_prepared
+sd_mounted: true
+oled_ready: true
+logging_fault: false
+sd_failures: 0
+log_drops: 0
+capture_drops: 0
+can_esr1: 0
+stop_reason: none
+```
+
+The logger was left at the startup CAN/OBD/SD selector, without starting CAN. No SD configurations or recordings were edited or deleted during this installation. Existing OBD configuration without round_delay_sec remains continuous; enabling the pause requires adding the desired nonzero value to that configuration. This installation verifies version/identity and USB-reported health, not live ECU round timing or physical button/OLED appearance. Raw preparation/status replies and loader output remain under ignored build/dev21-bench.
