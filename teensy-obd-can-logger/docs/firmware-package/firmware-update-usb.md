@@ -87,7 +87,7 @@ Response to `update_status\n` after successful preparation:
   defined centrally in ProductIdentity.h. It is independent of device ID, firmware
   version, SD and JSON; it is not an autodetected PCB silkscreen. Future production
   PCBs need their own revision. Older `unassigned` devices remain blocked.
-- **operating_mode**: `obd`, `can` or `unknown` when no valid selection is available.
+- **operating_mode**: `obd`, `can`, `sd` or `unknown` before a logging configuration or SD access is selected. From dev20 every boot waits at the CAN/OBD/SD selector. SD access and update preparation from this idle selector need no CAN connection or valid configuration.
 - **state**: `not_prepared`, `preparing`, `ready` or `failed`, as defined below.
 - **sd_mounted**: boolean startup mount result, not a live presence check or proof
   that a log was saved.

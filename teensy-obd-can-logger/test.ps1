@@ -63,6 +63,10 @@ try {
   if ($LASTEXITCODE) { throw 'Run-control test compilation failed' }
   & ./build/test_run_control.exe
   if ($LASTEXITCODE) { throw 'Run-control tests failed' }
+  & g++ -std=c++11 -Wall -Wextra -Werror tests/test_communication_recovery.cpp -o build/test_communication_recovery.exe
+  if ($LASTEXITCODE) { throw 'Communication recovery compilation failed' }
+  & ./build/test_communication_recovery.exe
+  if ($LASTEXITCODE) { throw 'Communication recovery tests failed' }
   & g++ -std=c++11 -Wall -Wextra -Werror tests/test_discovery.cpp -o build/test_discovery.exe
   if ($LASTEXITCODE) { throw 'Discovery test compilation failed' }
   & ./build/test_discovery.exe

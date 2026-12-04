@@ -13,14 +13,14 @@ int main(int argc,char **argv){
   assert(automatic::passiveAction(true,false,100,600,1599,500,1000)==PassiveAction::Wait);
   assert(automatic::passiveAction(true,false,100,600,1600,500,1000)==PassiveAction::StopDuration);
   assert(automatic::passiveAction(true,false,100,600,3600,500,0)==PassiveAction::Wait);
-  assert(automatic::passiveAction(true,false,100,600,3601,500,0)==PassiveAction::StopIdle);
+  assert(automatic::passiveAction(true,false,100,600,3601,500,0)==PassiveAction::Wait);
   assert(automatic::passiveAction(true,false,100,600,10000000,500,0,true,9999999)==PassiveAction::Wait);
   assert(automatic::passiveAction(true,false,0,100,6000,0,0,true,3000)==PassiveAction::Wait);
-  assert(automatic::passiveAction(true,false,0,100,6001,0,0,true,3000)==PassiveAction::StopIdle);
+  assert(automatic::passiveAction(true,false,0,100,6001,0,0,true,3000)==PassiveAction::Wait);
   assert(automatic::passiveAction(true,false,0,100,6001,0,0,true,5999)==PassiveAction::Wait);
   assert(automatic::passiveAction(false,false,100,0,3100,5000,0)==PassiveAction::Wait);
   assert(automatic::passiveAction(true,false,0,0xfffffff0u,2984,0,0,true,0xfffffff0u)==PassiveAction::Wait);
-  assert(automatic::passiveAction(true,false,0,0xfffffff0u,2985,0,0,true,0xfffffff0u)==PassiveAction::StopIdle);
+  assert(automatic::passiveAction(true,false,0,0xfffffff0u,2985,0,0,true,0xfffffff0u)==PassiveAction::Wait);
   assert(automatic::passiveAction(true,false,0,0xfffffff0u,0x20u,0,48)==PassiveAction::StopDuration);
   automatic::CaptureClock clock;
   assert(clock.sample(0xfffffff0u)==0xfffffff0ull);

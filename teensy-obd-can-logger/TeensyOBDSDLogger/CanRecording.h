@@ -30,14 +30,14 @@ constexpr uint32_t CAN_IDLE_TIMEOUT_MS=3000;
 inline bool canIdleExpired(bool seen,uint32_t last,uint32_t started,uint32_t now){
   return uint32_t(now-(seen?last:started))>CAN_IDLE_TIMEOUT_MS;
 }
-enum class PassiveAction { Wait, Start, StopUser, StopDuration, StopIdle };
+enum class PassiveAction { Wait, Start, StopUser, StopDuration };
 inline PassiveAction passiveAction(bool running,bool stop,uint32_t setup,uint32_t started,
                                   uint32_t now,uint32_t startup,uint32_t duration,
                                   bool seen=false,uint32_t last=0){
   if(stop)return PassiveAction::StopUser;
   if(!running&&uint32_t(now-setup)>=startup)return PassiveAction::Start;
   if(running&&durationReached(duration,started,now))return PassiveAction::StopDuration;
-  if(running&&canIdleExpired(seen,last,started,now))return PassiveAction::StopIdle;
+  (void)seen;(void)last; // Silence affects activity indication, never SD ownership.
   return PassiveAction::Wait;
 }
 // Caller serializes ISR/main access, sampling at least once each micros() wrap.
