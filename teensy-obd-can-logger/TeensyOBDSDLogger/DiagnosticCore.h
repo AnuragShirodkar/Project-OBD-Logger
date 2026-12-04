@@ -61,6 +61,7 @@ class DiagnosticCore {
   uint32_t started=0;
   bool active=false, matched=false;
   uint32_t responseWindow=1500, lastResponse=0;
+  bool fixedInitialWindow=false;
   uint32_t expectedIds[8]={};size_t expectedCount=0;
   bool allExpectedComplete()const {
     if(!expectedCount)return false;
@@ -121,6 +122,7 @@ public:
   explicit DiagnosticCore(Sink &s):sink(s) {}
   bool busy() const {return active;}
   void setResponseWindow(uint32_t ms) { responseWindow=ms; }
+  void setFixedInitialWindow(bool enabled){fixedInitialWindow=enabled;}
   void cancel() {if(active)emit("CANCELLED");active=false;}
   bool start(const uint8_t *p,size_t n,const Address &a,uint32_t now,const uint32_t *expected=nullptr,size_t count=0) {
     if(count>8||(count&&!expected))return false;
@@ -139,6 +141,12 @@ public:
   void receive(const Frame &f,uint32_t now) {
     if(!active || int32_t(now-started)<0 || !address.accepts(f) || !f.len || f.len>8)return;
     uint8_t pci=f.data[0]>>4;
+    if(fixedInitialWindow&&uint32_t(now-started)>=10000){emit("RESPONSE_DEADLINE",f.id);return;}
+    if(fixedInitialWindow&&(pci==0||pci==1)&&uint32_t(now-started)>=responseWindow){
+      bool continuing=false;
+      for(const auto &s:states)if(s.used&&s.id==f.id&&(s.pending||s.receiving))continuing=true;
+      if(!continuing){emit("LATE_INITIAL_RESPONSE",f.id);return;}
+    }
     if(pci==0) {
       size_t len=f.data[0]&15;
       if(!len || len>7 || len+1>f.len){emit("BAD_SINGLE_FRAME",f.id);return;}
@@ -181,7 +189,7 @@ public:
     } else if(uint32_t(now-started)>=10000){
       for(auto &s:states)if(s.used && (s.pending || s.receiving))emit("RESPONSE_DEADLINE",s.id);
       endRequest(true);
-    } else if(uint32_t(now-lastResponse)>=responseWindow && !waiting){
+    } else if(uint32_t(now-(fixedInitialWindow?started:lastResponse))>=responseWindow && !waiting){
       endRequest(true);
     }
   }

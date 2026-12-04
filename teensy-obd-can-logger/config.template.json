@@ -10,20 +10,16 @@
   "response_timeout_ms": 70,
   "requests": [
     {
-      "request": "01 0C",
-      "interval_ms": 250
+      "request": "01 0C"
     },
     {
-      "request": "01 0D",
-      "interval_ms": 250
+      "request": "01 0D"
     },
     {
-      "request": "03",
-      "interval_ms": 1000
+      "request": "03"
     },
     {
-      "request": "09 02",
-      "interval_ms": 5000
+      "request": "09 02"
     }
   ]
 }

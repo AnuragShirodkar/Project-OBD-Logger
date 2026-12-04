@@ -7,9 +7,6 @@ int main(){
   assert(!durationReached(0,0,0xffffffffu));
   assert(!durationReached(60000,100,60099));assert(durationReached(60000,100,60100));
   assert(durationReached(1000,0xffffff00u,744));
-  RequestSpacing spacing;assert(spacing.ready(0));spacing.submitted(100);
-  assert(!spacing.ready(108));assert(spacing.ready(110));
-  spacing.submitted(0xfffffffau);assert(!spacing.ready(3));assert(spacing.ready(4));
   UserButton b;
   assert(!b.update(true,0)&&!b.update(true,5000));
   b.update(false,5010);assert(b.update(false,5040)==UserButton::Released);

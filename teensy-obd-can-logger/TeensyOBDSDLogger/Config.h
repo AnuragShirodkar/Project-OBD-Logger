@@ -63,7 +63,7 @@ inline bool parseConfig(JsonVariantConst input,Config &c,const char *&error){
   if(!o["rx_id"].isUnbound()&&(!o["rx_id"].is<const char*>()||!hexId(o["rx_id"],c.address.rx)))return false;
   uint32_t limit=bits==29?0x1FFFFFFF:0x7FF, functional=bits==29?0x18DB33F1:0x7DF;
   if(c.address.tx>limit||c.address.rx>limit||(!c.address.rx&&c.address.tx!=functional)||(c.address.rx&&c.address.tx==functional)||c.address.rx==c.address.tx){error="Invalid functional/physical address pair";return false;}
-  if(!readUInt(o,"startup_delay_ms",c.startup,0,600000)||!readUInt(o,"run_duration_ms",c.duration,0,86400000)||!readUInt(o,"response_timeout_ms",c.responseTimeout,10,10000)){error="Timing outside allowed range";return false;}
+  if(!readUInt(o,"startup_delay_ms",c.startup,0,600000)||!readUInt(o,"run_duration_ms",c.duration,0,86400000)||!readUInt(o,"response_timeout_ms",c.responseTimeout,70,70)){error="Timing outside allowed range; OBD initial response timeout is fixed at 70 ms";return false;}
   if(c.duration&&c.duration<1000){error="Nonzero run duration must be at least 1000 ms";return false;}
   if(!o["requests"].is<JsonArrayConst>()){error="requests must be an array";return false;}
   JsonArrayConst a=o["requests"].as<JsonArrayConst>();
@@ -76,7 +76,10 @@ inline bool parseConfig(JsonVariantConst input,Config &c,const char *&error){
     if(!item["request"].is<const char*>()||!obd::parseHex(item["request"],j.bytes,3,j.length)){error="Invalid request hex bytes";return false;}
     unsigned mode=j.bytes[0];
     if(!((mode==1&&j.length==2)||(mode==2&&j.length==3)||((mode==3||mode==7||mode==10)&&j.length==1)||((mode==6||mode==9)&&j.length==2))){error="Only modes 01,02,03,06,07,09,0A with correct parameters allowed";return false;}
-    if(item["interval_ms"].isUnbound()||!readUInt(item,"interval_ms",j.interval,10,3600000)){error="interval_ms must be 10..3600000";return false;}
+    // Accept a well-formed old interval for migration, but do not schedule by it.
+    // New generators omit interval_ms. No hidden per-request wait remains.
+    uint32_t legacyInterval=10;
+    if(!readUInt(item,"interval_ms",legacyInterval,10,3600000)){error="Legacy interval_ms must be 10..3600000; omit it for sequential polling";return false;}
     for(size_t i=0;i<c.count;++i)if(c.jobs[i].length==j.length&&!memcmp(c.jobs[i].bytes,j.bytes,j.length)){error="Duplicate request";return false;}
     ++c.count;
   }

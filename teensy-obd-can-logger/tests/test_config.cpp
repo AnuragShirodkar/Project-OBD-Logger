@@ -47,10 +47,10 @@ int main(){
   assert(encoded.size()>8192&&automatic::configSizeAllowed(encoded.size()));
   JsonDocument reloaded;assert(!deserializeJson(reloaded,encoded,DeserializationOption::NestingLimit(4)));
   assert(automatic::parseConfig(reloaded.as<JsonVariantConst>(),large,error)&&large.count==256);
-  automatic::Schedule full;full.begin(large.jobs,large.count,0);
-  for(int i=0;i<512;++i)assert(full.select(large.jobs,large.count,10000+i*70)==i%256);
-  large.jobs[255].enabled=false;full.begin(large.jobs,large.count,0);
-  for(int i=0;i<510;++i)assert(full.select(large.jobs,large.count,10000+i*70)==i%255);
+  automatic::Schedule full;full.begin();
+  for(int i=0;i<512;++i)assert(full.select(large.jobs,large.count)==i%256);
+  large.jobs[255].enabled=false;full.begin();
+  for(int i=0;i<510;++i)assert(full.select(large.jobs,large.count)==i%255);
   assert(automatic::configSizeAllowed(32768));assert(!automatic::configSizeAllowed(32769));
   auto extra=entries.add<JsonObject>();extra["request"]="09 02";extra["interval_ms"]=10;
   assert(!automatic::parseConfig(capacity.as<JsonVariantConst>(),large,error));
@@ -75,15 +75,14 @@ int main(){
   assert(parse(R"({"version":1,"run_duration_ms":0,"requests":[{"request":"03","interval_ms":10}]})"));
   assert(!parse(R"({"version":1,"run_duration_ms":1,"requests":[{"request":"03","interval_ms":10}]})"));
   assert(parse(R"({"version":1,"run_duration_ms":60000,"requests":[{"request":"03","interval_ms":10}]})"));
-  automatic::Schedule s;s.begin(c.jobs,c.count,100);
-  for(int i=0;i<6;++i)assert(s.select(c.jobs,c.count,100)==i);
-  assert(s.select(c.jobs,c.count,100)==-1);
-  assert(s.select(c.jobs,c.count,180)==0);assert(c.jobs[0].skipped==7&&c.jobs[0].next==190);
-  for(int i=1;i<5;++i)assert(s.select(c.jobs,c.count,180)==i);
-  assert(s.select(c.jobs,c.count,180)==-1);
-  s.begin(c.jobs,c.count,0xfffffffau);assert(s.select(c.jobs,c.count,0xfffffffau)==0);
-  assert(c.jobs[0].next==4);s.finish(c.jobs,c.count,14);assert(c.jobs[0].next==24);
-  // Fairness: even when all 10 ms jobs are overdue, the one-second job gets a turn.
-  s.begin(c.jobs,c.count,0);for(int i=0;i<12;++i)assert(s.select(c.jobs,c.count,2000+i*1500)==i%6);
-  std::cout<<"Config and scheduling tests passed\n";
+  automatic::Schedule s;s.begin();
+  for(int i=0;i<18;++i)assert(s.select(c.jobs,c.count)==i%6);
+  c.jobs[2].enabled=false;s.begin();
+  const int enabledOrder[]={0,1,3,4,5};
+  for(int i=0;i<15;++i)assert(s.select(c.jobs,c.count)==enabledOrder[i%5]);
+  assert(parse(R"({"version":2,"operating_mode":"obd","requests":[{"request":"01 0C"}]})"));
+  assert(!parse(R"({"version":2,"operating_mode":"obd","response_timeout_ms":10,"requests":[{"request":"01 0C"}]})"));
+  assert(!parse(R"({"version":2,"operating_mode":"obd","response_timeout_ms":10000,"requests":[{"request":"01 0C"}]})"));
+  assert(parse(R"({"version":2,"operating_mode":"obd","response_timeout_ms":70,"requests":[{"request":"01 0C"}]})"));
+  std::cout<<"Config limits, migration and sequential ordering tests passed\n";
 }

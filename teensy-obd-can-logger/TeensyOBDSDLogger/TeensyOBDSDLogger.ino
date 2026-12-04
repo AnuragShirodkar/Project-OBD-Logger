@@ -37,7 +37,6 @@ uint32_t lastContact=0;
 const char *stopDisplay="Stopped";
 const char *lastStopReason="none";
 automatic::Discovery discovery;
-automatic::RequestSpacing requestSpacing;
 bool discoveryStarted=false;
 uint8_t traceRequestBytes[7]={};size_t traceRequestLength=0;
 uint32_t traceRequestAt=0;
@@ -414,13 +413,12 @@ public:
 obd::DiagnosticCore diagnostics(sink);
 bool startRequest(const uint8_t *p,size_t n){
   if(canMode()||!configGood)return false;
-  uint32_t now=millis();if(!requestSpacing.ready(now))return false;
-  uint32_t expected[8];size_t count=discovery.expected(p,n,expected);
-  char detail[100];snprintf(detail,sizeof detail,"min_gap_ms=10 initial_timeout_ms=%lu expected_ecus=%u early_completion=%u",(unsigned long)config.responseTimeout,unsigned(count),unsigned(count>0||addressing.rx!=0));
+  uint32_t now=millis();
+  uint32_t expected[8];size_t count=discovery.expected(p,n,expected,true);
+  char detail[100];snprintf(detail,sizeof detail,"min_gap_ms=0 initial_timeout_ms=70 expected_ecus=%u early_completion=%u",unsigned(count),unsigned(count>0||addressing.rx!=0));
   note("REQUEST_TIMING",detail);
   memcpy(traceRequestBytes,p,n);traceRequestLength=n;traceRequestAt=now;traceExchangeShown=false;
   if(!diagnostics.start(p,n,addressing,now,expected,count))return false;
-  requestSpacing.submitted(now);
   return true;
 }
 
@@ -539,7 +537,7 @@ void resetRunState(){
   firmwareUpdateRequested=false;switchRequested=false;
   mode4Requested=false;mode4Feedback=automatic::Mode4Feedback();
   discovery=automatic::Discovery();schedule=automatic::Schedule();
-  requestSpacing=automatic::RequestSpacing();canStopGuard=automatic::CanStopGuard();
+  canStopGuard=automatic::CanStopGuard();
   discoveryStarted=connectionProbe=probeNeeded=obdReplySeen=responseSeen=transactionEnded=false;
   missedProbes=0;lastContact=lastObdReplyAt=0;
   traceRequestLength=0;traceExchangeShown=false;transaction=0;
@@ -591,6 +589,7 @@ void startSelectedMode(bool passiveCan){
   if(configGood&&sdGood){
     addressing=config.address;configuredRate=config.bitrate;
     diagnostics.setResponseWindow(config.responseTimeout);
+    diagnostics.setFixedInitialWindow(true);
     captureEnabled=!canMode();configureCan(config.bitrate,canMode());canStarted=true;
     note("CAPTURE_START",canMode()?"Listen-only; capture begins after startup delay; no diagnostic traffic":
       "ACK enabled; diagnostic requests delayed; no resets during polling");
@@ -663,19 +662,14 @@ void summary(){
     note("CAN_OVERRUN_DETAIL",b);
   }
   for(size_t i=0;i<config.count;++i){auto &j=config.jobs[i];
-    snprintf(b,sizeof b,"job=%u mode=%02X enabled=%u interval_ms=%lu submitted=%lu skipped_periods=%lu late_starts=%lu max_lateness_ms=%lu",
-      unsigned(i+1),j.bytes[0],unsigned(j.enabled),(unsigned long)j.interval,(unsigned long)j.sent,(unsigned long)j.skipped,(unsigned long)j.late,(unsigned long)j.maxLate);
+    snprintf(b,sizeof b,"job=%u mode=%02X enabled=%u submitted=%lu; sequential polling, no per-job interval",
+      unsigned(i+1),j.bytes[0],unsigned(j.enabled),(unsigned long)j.sent);
     note("SCHEDULE",b);
   }
 }
 void stopRun(const char *reason){
   if(closing||finished)return;
   lastStopReason=reason;
-  if(running&&!canMode()){
-    uint32_t end=millis();
-    if(automatic::durationReached(config.duration,runStart,end))end=runStart+config.duration-1;
-    schedule.finish(config.jobs,config.count,end);
-  }
   if(mode4Requested){note("MODE04_CANCELLED","Queued manual request cancelled by stop/fault");mode4Requested=false;mode4Feedback.finish(millis());}
   running=false;ready=false;diagnostics.cancel();transactionEnded=false;
   noInterrupts();captureEnabled=false;uint32_t boundaryFlags=canStarted?FLEXCANb_IFLAG1(CAN1):0;interrupts();
@@ -932,7 +926,7 @@ void loop(){
           note("DISCOVERY_START","Modes 01/02(frame 00)/06/09; at most two attempts per range; collecting expected-responder maps");
         }
         if(discovery.busy()){
-          if(!diagnostics.busy()&&capturePending()==0&&requestSpacing.ready(millis())){
+          if(!diagnostics.busy()&&capturePending()==0){
             uint8_t request[3];size_t length=discovery.request(request);++transaction;
             char b[96];snprintf(b,sizeof b,"mode=%02X range=%02X attempt=%u",request[0],request[1],discovery.attemptNumber());
             note("DISCOVERY_SEND",b);
@@ -961,7 +955,7 @@ void loop(){
           obdStatus(discovery.count?"Discovery complete":"Discovery complete: no ECU detected");
           if(!enabledCount){stopDisplay="No enabled requests";stopRun(stopDisplay);return;}
           runStart=millis();lastContact=runStart;running=true;
-          schedule.begin(config.jobs,config.count,runStart);note("RUN_START","One transaction at a time; late periods skipped, never replayed");
+          schedule.begin();note("RUN_START","Sequential polling; one transaction at a time; no interval or extra request gap");
         }
       }
       now=millis();
@@ -972,7 +966,7 @@ void loop(){
           // Stop scheduling at the duration boundary; let the active exchange finish (up to 10 s).
           if(!diagnostics.busy())stopRun(switchRequested?"Mode switch requested":stopRequested?"User requested stop":"Configured duration finished");
 
-        }else if(!diagnostics.busy()&&capturePending()==0&&requestSpacing.ready(millis())){
+        }else if(!diagnostics.busy()&&capturePending()==0){
           if(probeNeeded){
             const uint8_t probe[]={0x01,0x00};
             connectionProbe=true;probeNeeded=false;++transaction;
@@ -992,10 +986,10 @@ void loop(){
               loggingFault=true;stopRun("Manual Mode 04 transmission failed");
             }
           }else {
-            int index=schedule.select(config.jobs,config.count,now);
+            int index=schedule.select(config.jobs,config.count);
             if(index>=0){auto &j=config.jobs[index];++transaction;
-              char b[110];snprintf(b,sizeof b,"job=%u target_interval_ms=%lu skipped_total=%lu late_starts=%lu",
-                unsigned(index+1),(unsigned long)j.interval,(unsigned long)j.skipped,(unsigned long)j.late);
+              char b[110];snprintf(b,sizeof b,"job=%u sequential=1 submitted=%lu",
+                unsigned(index+1),(unsigned long)j.sent);
               note("SCHEDULE_SEND",b);
               if(startRequest(j.bytes,j.length))++j.sent;
               else {loggingFault=true;stopRun("Request transmission failed");}

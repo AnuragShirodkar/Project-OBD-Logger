@@ -32,12 +32,10 @@ int main(){
   d.begin();assert(d.count==0&&d.requestSupport(fuel,2)==Discovery::Unknown); // Boot clears previous vehicle.
 
   Job jobs[3];jobs[0].enabled=false;jobs[2].enabled=false;Schedule schedule;
-  schedule.begin(jobs,3,0);assert(schedule.select(jobs,3,100)==1);
-  assert(schedule.select(jobs,3,100)==-1);schedule.finish(jobs,3,1000);
-  assert(jobs[0].skipped==0&&jobs[2].skipped==0&&jobs[0].late==0);
-  jobs[1].enabled=false;assert(schedule.select(jobs,3,2000)==-1);
-  assert(schedule.select(jobs,0,2000)==-1);
-  jobs[1].enabled=true;schedule.begin(jobs,3,0xfffffffau);
-  assert(schedule.select(jobs,3,4)==1);
+  schedule.begin();assert(schedule.select(jobs,3)==1);
+  assert(schedule.select(jobs,3)==1); // No artificial wait between eligible turns.
+  jobs[1].enabled=false;assert(schedule.select(jobs,3)==-1);
+  assert(schedule.select(jobs,0)==-1);
+  jobs[1].enabled=true;schedule.begin();assert(schedule.select(jobs,3)==1);
   puts("PASS: conservative support filtering, unknown/mixed ECUs, modes, disabled scheduling and wrap");
 }

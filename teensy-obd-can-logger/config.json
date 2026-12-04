@@ -9,260 +9,196 @@
   "response_timeout_ms": 70,
   "requests": [
     {
-      "request": "01 00",
-      "interval_ms": 10
+      "request": "01 00"
     },
     {
-      "request": "01 01",
-      "interval_ms": 10
+      "request": "01 01"
     },
     {
-      "request": "01 04",
-      "interval_ms": 10
+      "request": "01 04"
     },
     {
-      "request": "01 05",
-      "interval_ms": 10
+      "request": "01 05"
     },
     {
-      "request": "01 0B",
-      "interval_ms": 10
+      "request": "01 0B"
     },
     {
-      "request": "01 0C",
-      "interval_ms": 10
+      "request": "01 0C"
     },
     {
-      "request": "01 0D",
-      "interval_ms": 10
+      "request": "01 0D"
     },
     {
-      "request": "01 0F",
-      "interval_ms": 10
+      "request": "01 0F"
     },
     {
-      "request": "01 10",
-      "interval_ms": 10
+      "request": "01 10"
     },
     {
-      "request": "01 11",
-      "interval_ms": 10
+      "request": "01 11"
     },
     {
-      "request": "01 1C",
-      "interval_ms": 10
+      "request": "01 1C"
     },
     {
-      "request": "01 1F",
-      "interval_ms": 10
+      "request": "01 1F"
     },
     {
-      "request": "01 21",
-      "interval_ms": 10
+      "request": "01 21"
     },
     {
-      "request": "01 23",
-      "interval_ms": 10
+      "request": "01 23"
     },
     {
-      "request": "01 2F",
-      "interval_ms": 10
+      "request": "01 2F"
     },
     {
-      "request": "01 30",
-      "interval_ms": 10
+      "request": "01 30"
     },
     {
-      "request": "01 31",
-      "interval_ms": 10
+      "request": "01 31"
     },
     {
-      "request": "01 33",
-      "interval_ms": 10
+      "request": "01 33"
     },
     {
-      "request": "01 41",
-      "interval_ms": 10
+      "request": "01 41"
     },
     {
-      "request": "01 42",
-      "interval_ms": 10
+      "request": "01 42"
     },
     {
-      "request": "01 49",
-      "interval_ms": 10
+      "request": "01 49"
     },
     {
-      "request": "01 4A",
-      "interval_ms": 10
+      "request": "01 4A"
     },
     {
-      "request": "01 4D",
-      "interval_ms": 10
+      "request": "01 4D"
     },
     {
-      "request": "01 69",
-      "interval_ms": 10
+      "request": "01 69"
     },
     {
-      "request": "01 71",
-      "interval_ms": 10
+      "request": "01 71"
     },
     {
-      "request": "01 85",
-      "interval_ms": 10
+      "request": "01 85"
     },
     {
-      "request": "01 88",
-      "interval_ms": 10
+      "request": "01 88"
     },
     {
-      "request": "01 8F",
-      "interval_ms": 10
+      "request": "01 8F"
     },
     {
-      "request": "01 9B",
-      "interval_ms": 10
+      "request": "01 9B"
     },
     {
-      "request": "01 A2",
-      "interval_ms": 10
+      "request": "01 A2"
     },
     {
-      "request": "01 A5",
-      "interval_ms": 10
+      "request": "01 A5"
     },
     {
-      "request": "02 00 00",
-      "interval_ms": 10
+      "request": "02 00 00"
     },
     {
-      "request": "02 02 00",
-      "interval_ms": 10
+      "request": "02 02 00"
     },
     {
-      "request": "02 04 00",
-      "interval_ms": 10
+      "request": "02 04 00"
     },
     {
-      "request": "02 05 00",
-      "interval_ms": 10
+      "request": "02 05 00"
     },
     {
-      "request": "02 0B 00",
-      "interval_ms": 10
+      "request": "02 0B 00"
     },
     {
-      "request": "02 0C 00",
-      "interval_ms": 10
+      "request": "02 0C 00"
     },
     {
-      "request": "02 0D 00",
-      "interval_ms": 10
+      "request": "02 0D 00"
     },
     {
-      "request": "02 0F 00",
-      "interval_ms": 10
+      "request": "02 0F 00"
     },
     {
-      "request": "02 10 00",
-      "interval_ms": 10
+      "request": "02 10 00"
     },
     {
-      "request": "02 11 00",
-      "interval_ms": 10
+      "request": "02 11 00"
     },
     {
-      "request": "02 1F 00",
-      "interval_ms": 10
+      "request": "02 1F 00"
     },
     {
-      "request": "02 21 00",
-      "interval_ms": 10
+      "request": "02 21 00"
     },
     {
-      "request": "02 23 00",
-      "interval_ms": 10
+      "request": "02 23 00"
     },
     {
-      "request": "02 33 00",
-      "interval_ms": 10
+      "request": "02 33 00"
     },
     {
-      "request": "02 42 00",
-      "interval_ms": 10
+      "request": "02 42 00"
     },
     {
-      "request": "02 49 00",
-      "interval_ms": 10
+      "request": "02 49 00"
     },
     {
-      "request": "03",
-      "interval_ms": 10
+      "request": "03"
     },
     {
-      "request": "06 00",
-      "interval_ms": 10
+      "request": "06 00"
     },
     {
-      "request": "06 21",
-      "interval_ms": 10
+      "request": "06 21"
     },
     {
-      "request": "06 31",
-      "interval_ms": 10
+      "request": "06 31"
     },
     {
-      "request": "06 85",
-      "interval_ms": 10
+      "request": "06 85"
     },
     {
-      "request": "06 98",
-      "interval_ms": 10
+      "request": "06 98"
     },
     {
-      "request": "06 B2",
-      "interval_ms": 10
+      "request": "06 B2"
     },
     {
-      "request": "07",
-      "interval_ms": 10
+      "request": "07"
     },
     {
-      "request": "09 00",
-      "interval_ms": 1000
+      "request": "09 00"
     },
     {
-      "request": "09 02",
-      "interval_ms": 1000
+      "request": "09 02"
     },
     {
-      "request": "09 04",
-      "interval_ms": 1000
+      "request": "09 04"
     },
     {
-      "request": "09 06",
-      "interval_ms": 1000
+      "request": "09 06"
     },
     {
-      "request": "09 08",
-      "interval_ms": 1000
+      "request": "09 08"
     },
     {
-      "request": "09 0A",
-      "interval_ms": 1000
+      "request": "09 0A"
     },
     {
-      "request": "09 0B",
-      "interval_ms": 1000
+      "request": "09 0B"
     },
     {
-      "request": "09 17",
-      "interval_ms": 1000
+      "request": "09 17"
     },
     {
-      "request": "0A",
-      "interval_ms": 10
+      "request": "0A"
     }
   ]
 }
