@@ -1,43 +1,70 @@
-# SD configuration and recording folders
+# SkiDrive SD layout — dev17
 
-Firmware `1.1.0-dev6-folders` creates `/CONFIG` and `/LOGS` on a writable SD card.
-The Windows app should save settings to `/CONFIG/config.json` and enumerate new
-recordings under `/LOGS`. The JSON schema itself is unchanged. Restart the logger
-after finishing configuration transfers so it loads the changed settings.
+Store configurations at these exact paths (Windows may hide `.json` extensions):
 
-Configuration precedence:
+```
+/CONFIG/config_obd.json
+/CONFIG/config_can.json
+/OBD_LOG/01_OBD_<serial>.ASC
+/CAN_LOG/01_CAN_<serial>.ASC
+```
 
-1. If `/CONFIG/config.json` exists, use it.
-2. Otherwise try the legacy `/config.json` at the card root.
-3. From dual-mode firmware `1.2.0-dev1-dual-mode`, a missing or invalid selected file
-   stops without enabling CAN and exposes SD access with CONFIG ERROR on the OLED.
-   The earlier automatic Mode 01 fallback is removed to prevent unexpected traffic.
+Firmware creates CONFIG, OBD_LOG and CAN_LOG. A regular file occupying one of
+those directory names is an error; it is never overwritten. Log files use the
+next unused sequence for that mode, never overwrite recordings, and rotate
+before exceeding 250,000,000 bytes including the header/footer.
 
-An invalid canonical config does not silently select a different old root config.
-Existing settings and recordings are not moved or deleted automatically. To migrate,
-copy a known-good root config into CONFIG while recording is safely stopped, verify
-the copy, then restart. Retain the root copy as a backup if desired; it will be ignored
-while the canonical file exists. Support/root files such as mtpindex.dat are separate
-from user logs and are not relocated.
+## Which configuration starts?
 
-New files keep the existing ID and index format: `/LOGS/01_OBD_1757338.TXT` for OBD,
-or `/LOGS/01_CAN_1757338.ASC` for passive CAN from `1.2.0-dev2-can-names`.
-Both names use the same numeric hardware ID. USB identity stays OBD_1757338;
-only the CAN recording filename prefix changes.
-Number allocation and 250 MB rotation check the LOGS directory, avoid existing names
-and create the next segment there. Old root-level logs remain available. The first
-new folder log can have the same basename as an old root file because paths differ;
-Windows downloaders must preserve paths or resolve destination name collisions.
-Existing CAN recordings with the earlier OBD_ prefix are not renamed or deleted.
+- Both named files present: OLED offers OBD/CAN, initially OBD. Short press pin 40
+  to change the selection; five seconds without pressing starts the highlighted
+  mode. Holding pauses the countdown. The selected file is then validated.
+- Only config_obd.json: validate and start OBD automatically.
+- Only config_can.json: validate and start CAN automatically.
+- Selected file invalid, oversized, a directory, or mode/filename mismatch:
+  CONFIG ERROR, no CAN start, expose mounted SD for correction. No automatic
+  substitution of the other file, no default PID polling.
+- Neither named file: retain legacy precedence CONFIG/config.json then root
+  config.json. A present invalid preferred legacy config blocks fallback.
+- Named-file precedence is based on presence, not successful parsing. For example,
+  two files with one invalid still show the selector; choosing the invalid one
+  shows CONFIG ERROR. This avoids silently selecting a different operating mode.
 
-If a regular file occupies CONFIG or LOGS, or the directory cannot be created/opened,
-recording cannot start; the firmware reports SD_DIRECTORY_ERROR on USB and retains
-the existing storage-failure shutdown path. It never overwrites the conflicting file.
-USB SD access is still exposed only after recording stops through the existing path.
+Examples in the active project root are named config_obd.json and config_can.json.
+Use a version-2 object with operating_mode matching the filename. A version-1 OBD
+file is still parseable, but new software should generate version 2.
 
-The software team's migration reader should list both LOGS and legacy root recordings
-without deleting either, but all new configuration writes should use CONFIG.
+## During a recording
 
-Validation: storage-path regression covers canonical precedence, legacy fallback,
-directory creation/reuse, file collisions and creation failure. Full Teensy build and
-physical-board checks are recorded separately; this layout does not change CAN polling.
+A short release requests the other mode if its named file exists. The logger stops
+scheduling, finishes the active exchange, halts CAN, drains queues and closes the
+old ASC file. Only successful integrity/closure checks permit loading the new
+config. The OLED shows SWITCHING during closure. A missing destination leaves the
+old run active; an invalid destination produces CONFIG ERROR after safe closure.
+
+The two-second OBD hold sends Mode 04 as before. A long hold does not also produce
+a short-release event. No Mode 04 is sent in CAN mode or on the selection screen.
+
+No USB SD exposure occurs between a successful mode switch's two runs. Explicit
+stop, duration/no-traffic stop, update preparation or faults expose mounted SD
+only after closure. Once exposed, the button does not take storage away from the
+host: finish transfers and restart to record again. This is necessary to avoid
+opening a file while Windows may still be modifying it.
+
+## Migration and ASC content
+
+Old LOGS/root recordings and legacy config files are retained. Software should
+read both new mode folders and old locations, without flattening colliding paths.
+No firmware code moves or deletes existing files.
+
+Both new logs are ASC text, not merely renamed TXT. Metadata and diagnostic
+explanations start with //; actual CAN frame rows contain elapsed seconds,
+channel, ID, direction, d/r, DLC and data. OBD includes outgoing request/Flow Control
+submissions and matching received frames; CAN is receive-only and passive. Each
+segment has Begin Triggerblock and End Triggerblock on clean closure. There is no
+invented calendar date. Diagnostic comments retain their stated power-on-ms time
+base; frame rows use run elapsed seconds. Tx is mailbox submission time, not
+proof of physical completion or a positive ECU answer.
+
+Restart after file transfers to discover added/removed configuration files.
+Changing an exposed config file does not begin capture automatically.

@@ -6,18 +6,23 @@ $ErrorActionPreference = 'Stop'
 Push-Location $PSScriptRoot
 try {
   New-Item -ItemType Directory -Force build | Out-Null
-  & g++ -std=c++11 -Wall -Wextra -Werror tests/test_update_preparation.cpp -o build/test_update_preparation.exe
+  # Neutral executable names avoid Windows' legacy installer-name heuristic.
+  & g++ -std=c++11 -Wall -Wextra -Werror tests/test_update_preparation.cpp -o build/qa_preparation.exe
   if ($LASTEXITCODE) { throw 'Update preparation compilation failed' }
-  & ./build/test_update_preparation.exe
+  & ./build/qa_preparation.exe
   if ($LASTEXITCODE) { throw 'Update preparation tests failed' }
-  & g++ -std=c++11 -Wall -Wextra -Werror "-I$ArduinoJson" tests/test_usb_update_protocol.cpp -o build/test_usb_update_protocol.exe
+  & g++ -std=c++11 -Wall -Wextra -Werror "-I$ArduinoJson" tests/test_usb_update_protocol.cpp -o build/qa_usb_protocol.exe
   if ($LASTEXITCODE) { throw 'USB protocol compilation failed' }
-  & ./build/test_usb_update_protocol.exe build/usb-update-replies.jsonl
+  & ./build/qa_usb_protocol.exe build/usb-update-replies.jsonl
   if ($LASTEXITCODE) { throw 'USB protocol tests failed' }
   & g++ -std=c++11 -Wall -Wextra -Werror tests/test_can_recording.cpp -o build/test_can_recording.exe
   if ($LASTEXITCODE) { throw 'CAN recording compilation failed' }
   & ./build/test_can_recording.exe build/can-mode-fixture.asc
   if ($LASTEXITCODE) { throw 'CAN recording tests failed' }
+  & g++ -std=c++11 -Wall -Wextra -Werror tests/test_obd_asc.cpp -o build/test_obd_asc.exe
+  if ($LASTEXITCODE) { throw 'OBD ASC compilation failed' }
+  & ./build/test_obd_asc.exe build/obd-mode-fixture.asc
+  if ($LASTEXITCODE) { throw 'OBD ASC tests failed' }
   & g++ -std=c++11 -Wall -Wextra -Werror tests/test_storage_paths.cpp -o build/test_storage_paths.exe
   if ($LASTEXITCODE) { throw 'Storage-path compilation failed' }
   & ./build/test_storage_paths.exe

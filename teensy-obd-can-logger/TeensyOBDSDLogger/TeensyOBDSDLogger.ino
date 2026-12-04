@@ -3,7 +3,6 @@
 #include <Wire.h>
 #include <Adafruit_SSD1306.h>
 #include "DiagnosticCore.h"
-#include "LogReport.h"
 #include "TraceFormat.h"
 #include "Config.h"
 #include "CaptureRing.h"
@@ -20,6 +19,8 @@
 #include "CanRecording.h"
 #include "UsbUpdateProtocol.h"
 #include "UpdatePreparation.h"
+#include "ModeSelection.h"
+#include "AscComments.h"
 constexpr char FIRMWARE_VERSION[]=SKIDRIVE_FIRMWARE_VERSION;
 automatic::CanStopGuard canStopGuard;
 bool firmwareUpdateRequested=false;
@@ -57,7 +58,12 @@ uint64_t storageTotal=0,storageUsed=0;
 extern "C" char loggerName[SKIDRIVE_DEVICE_ID_CAPACITY];
 unsigned nextLogIndex=1;
 uint32_t configFingerprint=2166136261u;
-automatic::Mode4Button mode4Button;
+automatic::UserButton userButton;
+automatic::ModeSelection modeSelection;
+bool namedConfigs=false,obdConfigPresent=false,canConfigPresent=false;
+bool switchRequested=false,switchToCan=false;
+bool storageDirectoriesGood=false;
+automatic::AscComments ascComments;
 bool mode4Requested=false;
 // MTP debug output must not block on an unattended serial console.
 class SilentStream:public Stream {
@@ -128,10 +134,13 @@ void obdWrite(const char *text){
   snprintf(logQueue[logHead].text,sizeof(logQueue[logHead].text),"%s",text);
   logHead=(logHead+1)%logCapacity;++logCount;if(logCount>logPeak)logPeak=logCount;
 }
-// Background capture remains processed but is no longer exported to disk or console.
-void exchangeWrite(const char *text){obdWrite(text);}
+// OBD explanations/payload fragments are complete ASC comment lines, so even
+// mid-payload rotation cannot create a fake/uncommented CAN event.
+void exchangeWrite(const char *text){
+  ascComments.write(text,obdWrite);
+}
 void obdStatus(const char *text,uint32_t id=0){
-  const char *prefix=canMode()?"// ":"";
+  const char *prefix="// ";
   char line[180];if(id)snprintf(line,sizeof line,"%s%7lu  %s %03lX\n",prefix,(unsigned long)millis(),text,(unsigned long)id);
   else snprintf(line,sizeof line,"%s%7lu  %s\n",prefix,(unsigned long)millis(),text);
   obdWrite(line);
@@ -156,7 +165,7 @@ void pumpConsole(){
 }
 void recordAt(uint32_t when,const char *kind,uint32_t id,const char *text){
   char line[320];
-  const char *prefix=canMode()?"// ":"";
+  const char *prefix="// ";
   if(id)snprintf(line,sizeof line,"%s%7lu  %s  %03lX  %s\n",prefix,(unsigned long)when,kind,(unsigned long)id,text?text:"");
   else snprintf(line,sizeof line,"%s%7lu  %s  %s\n",prefix,(unsigned long)when,kind,text?text:"");
   // Keep the readable trace free of periodic scheduler/debug records.
@@ -166,13 +175,16 @@ void recordAt(uint32_t when,const char *kind,uint32_t id,const char *text){
 }
 void note(const char *kind,const char *text){recordAt(millis(),kind,0,text);}
 void raw(const char *kind,const obd::Frame &f,uint32_t when){
-  (void)kind;
-  obd::traceCan(exchangeWrite,"TX",f.extended,f.id,when,f.data,f.len);
+  (void)kind;(void)when;
+  char line[128];
+  if(automatic::formatCanAsc(line,sizeof line,captureNowUs()-canRecordStartUs,
+      f.id,f.extended,false,f.len,f.data,true))obdWrite(line);
+  else {note("ASC_TX_FORMAT_ERROR","Invalid outgoing CAN frame");loggingFault=true;}
 }
 bool openLogSegment();
 bool writeHeaders();
 bool writeCanFooter(){
-  if(!canMode()||canFooterWritten)return true;
+  if(canFooterWritten)return true;
   const size_t written=obdfile.write((const uint8_t*)automatic::CAN_ASC_END,automatic::CAN_ASC_END_SIZE);
   storageUsed+=written;
   if(written!=automatic::CAN_ASC_END_SIZE){sdBytesUnwritten+=automatic::CAN_ASC_END_SIZE-written;return false;}
@@ -181,7 +193,7 @@ bool writeCanFooter(){
 // Rotate before a batch would cross the cap, including during a long exchange.
 // Capture interrupts remain enabled; queued data is written to the new segment.
 void prepareLogBatch(size_t pending){
-  const size_t reserve=canMode()?automatic::CAN_ASC_END_SIZE:0;
+  const size_t reserve=automatic::CAN_ASC_END_SIZE;
   if(!sdGood||!pending||!automatic::needsLogRotation(obdfile.size(),pending+reserve))return;
   if(!writeCanFooter()){
     ++sdFailures;sdGood=false;loggingFault=true;queueConsole("LOG_ROTATION_FOOTER_FAILED\n");return;
@@ -213,25 +225,19 @@ void flushFiles(){obdfile.flush();}
 void closeFiles(){obdfile.close();}
 bool writeHeaders(){
   char header[768];
-  if(canMode()){
-    if(!automatic::formatCanAscHeader(header,sizeof header,FIRMWARE_VERSION,loggerName,obdName,
-                                    config.bitrate,configFingerprint))return false;
-    const size_t n=strlen(header),written=obdfile.write((const uint8_t*)header,n);
-    storageUsed+=written;return written==n;
+  if(!automatic::formatCanAscHeader(header,sizeof header,FIRMWARE_VERSION,loggerName,obdName,
+                                  config.bitrate,configFingerprint,canMode()))return false;
+  size_t n=strlen(header),written=obdfile.write((const uint8_t*)header,n);
+  storageUsed+=written;if(written!=n)return false;
+  if(!canMode()){
+    snprintf(header,sizeof header,"// OBD: %u-bit TX %lX RX %lX; configured requests %u\n"
+      "// Tx time: mailbox submission; Rx time: software capture; comments use power-on milliseconds\n",
+      config.address.extended?29:11,(unsigned long)config.address.tx,
+      (unsigned long)config.address.rx,unsigned(config.count));
+    n=strlen(header);written=obdfile.write((const uint8_t*)header,n);storageUsed+=written;
+    if(written!=n)return false;
   }
-  snprintf(header,sizeof header,"%s\nFirmware: %s\nLogger: %s\nFile: %s\n",SKIDRIVE_PRODUCT_LABEL,FIRMWARE_VERSION,loggerName,obdName);
-  size_t used=strlen(header);
-  if(configGood){
-    snprintf(header+used,sizeof header-used,
-      "Config FNV1a: %08lX\nCAN: %lu bps, %u-bit, TX %lX, RX %lX (0 = functional response range)\nRequests: %u\n",
-      (unsigned long)configFingerprint,(unsigned long)config.bitrate,config.address.extended?29:11,
-      (unsigned long)config.address.tx,(unsigned long)config.address.rx,unsigned(config.count));
-  }else strcat(header,"Configuration unavailable or invalid\n");
-  strcat(header,"Trace time: elapsed milliseconds since power-on\n\n");
-  size_t n=strlen(header);
-  const size_t written=obdfile.write((const uint8_t*)header,n);
-  storageUsed+=written;
-  return written==n;
+  return true;
 }
 void pumpLog(){
   if(!logCount)return;
@@ -373,7 +379,7 @@ public:
       if(!strcmp(kind,"INVALID_LENGTH")||!strcmp(kind,"INVALID_VALUE"))obdStatus(kind,id);
       if(discovery.busy()){
         bool known=false;for(size_t i=0;i<discovery.count;++i)if(discovery.ecus[i].id==id)known=true;
-        if(!known){char line[100];snprintf(line,sizeof line,"%7lu  ECU %u detected, Identifier %03lX\n",(unsigned long)millis(),unsigned(discovery.count),(unsigned long)id);obdWrite(line);}
+        if(!known){char line[100];snprintf(line,sizeof line,"%7lu  ECU %u detected, Identifier %03lX\n",(unsigned long)millis(),unsigned(discovery.count),(unsigned long)id);exchangeWrite(line);}
       }
       traceExchangeRequest(millis());
       obd::tracePayload(exchangeWrite,"RX",id,millis(),p,n);
@@ -432,18 +438,36 @@ void updateStatus(){
   if(automatic::formatUsbUpdateReply(reply,sizeof reply,snapshot))queueConsole(reply);
   else queueConsole("UPDATE_REPLY_FORMAT_ERROR\n");
 }
-void pollStop(){
-  if(configGood&&!canMode()){
-  unsigned buttonEvents=mode4Button.update(digitalRead(MODE4_BUTTON_PIN)==LOW,millis());
-  if(buttonEvents&automatic::Mode4Button::Pressed)note("MODE04_PRESSED","Pin 40 LOW detected; hold for 2 seconds");
-  if(buttonEvents&automatic::Mode4Button::Released)note("MODE04_RELEASED","Pin 40 HIGH; button armed for next press");
-  if(buttonEvents&automatic::Mode4Button::Triggered){
-    if(configGood&&!finished&&!closing&&!stopRequested&&!mode4Requested&&!mode4Feedback.occupied()){
+void startSelectedMode(bool passiveCan);
+void pollUserButton(){
+  const uint32_t now=millis();
+  const unsigned events=userButton.update(digitalRead(MODE4_BUTTON_PIN)==LOW,now);
+  if(modeSelection.active){
+    if(userButton.holding()||(events&automatic::UserButton::Released))modeSelection.hold(now);
+    if(events&automatic::UserButton::ShortPress){
+      modeSelection.tap(now);
+      queueConsole(modeSelection.can?"SELECT_MODE CAN; starting after 5 seconds\n":"SELECT_MODE OBD; starting after 5 seconds\n");
+    }
+    return; // A selection hold can NEVER clear vehicle diagnostic data.
+  }
+  if(!configGood||finished||closing||firmwareUpdateRequested)return;
+  if(events&automatic::UserButton::ShortPress){
+    const bool targetCan=!canMode();
+    if(SD.exists(automatic::modeConfigPath(targetCan))){
+      switchToCan=targetCan;switchRequested=true;stopRequested=true;
+      note("MODE_SWITCH_REQUESTED",targetCan?"Save current log, then load CAN configuration":"Save current log, then load OBD configuration");
+    }else note("MODE_SWITCH_UNAVAILABLE","Other mode configuration is missing; current recording continues");
+  }
+  if(!canMode()&&(events&automatic::UserButton::Pressed))note("MODE04_PRESSED","Hold 2 seconds to clear; short release switches mode");
+  if(!canMode()&&(events&automatic::UserButton::LongPress)){
+    if(!stopRequested&&!mode4Requested&&!mode4Feedback.occupied()){
       mode4Requested=true;mode4Feedback.queued();
       note("MODE04_QUEUED",running?"Will send after current transaction":"Will send after startup/discovery completes");
-    }else note("MODE04_IGNORED","Stopping, configuration failure, or request/feedback already active");
+    }else note("MODE04_IGNORED","Stopping or request/feedback already active");
   }
-  }
+}
+void pollStop(){
+  pollUserButton();
   static char command[32];static unsigned length=0;static bool overflow=false;
   for(unsigned i=0;i<32&&Serial.available();++i){
     int c=Serial.read();
@@ -452,6 +476,8 @@ void pollStop(){
       if(!overflow&&(!strcmp(command,"stop")||!strcmp(command,"close")))stopRequested=true;
       if(!overflow && (!strcmp(command,"device_info") || !strcmp(command,"update_status")))updateStatus();
       if(!overflow && !strcmp(command,"prepare_update")){
+        if(modeSelection.active){modeSelection.active=false;startSelectedMode(modeSelection.can);}
+        switchRequested=false;
         firmwareUpdateRequested=true;
         stopRequested=true;
         if(!finished&&!closing)stopRun("Firmware update preparation");
@@ -461,32 +487,12 @@ void pollStop(){
     }else if(length<sizeof(command)-1)command[length++]=char(c);else overflow=true;
   }
 }
-void setup(){
-  captureTimerReady=captureTimer.begin();
-  Serial.begin(115200);
-  pinMode(MODE4_BUTTON_PIN,INPUT_PULLUP);
-  MTP.PrintStream(&mtpDebug);MTP.begin();
-  Wire.begin();
-  for(uint8_t address=0x3C;address<=0x3D;++address){
-    Wire.beginTransmission(address);
-    if(Wire.endTransmission()==0){
-      oledAddress=address;
-      oledReady=oled.begin(SSD1306_SWITCHCAPVCC,address,false,false);
-      Wire.setClock(400000);
-      break;
-    }
-  }
-  sdMounted=SD.begin(BUILTIN_SDCARD);
-  bool storageDirectoriesGood=false;
-  if(sdMounted){
-    storageTotal=SD.totalSize();storageUsed=SD.usedSize();
-    storageDirectoriesGood=automatic::ensureDirectory(SD,automatic::CONFIG_DIRECTORY)&&
-      automatic::ensureDirectory(SD,automatic::LOG_DIRECTORY);
-    if(!storageDirectoriesGood)queueConsole("SD_DIRECTORY_ERROR; cannot create/open CONFIG or LOGS\n");
-    const char *configPath=automatic::configPath(SD);
+void loadConfiguration(const char *configPath,bool enforceMode,bool passiveCan){
+    configGood=false;configFingerprint=2166136261u;
+    config=automatic::Config();
     File file=SD.open(configPath,FILE_READ);
     queueConsole("CONFIG_PATH ");queueConsole(configPath);queueConsole("\n");
-    const char *reason="Missing config.json";
+    const char *reason="Missing selected configuration";
     if(file&&!file.isDirectory()&&automatic::configSizeAllowed(file.size())){
       while(file.available()){int b=file.read();if(b<0)break;configFingerprint=(configFingerprint^uint8_t(b))*16777619u;}
       file.seek(0);
@@ -502,20 +508,53 @@ void setup(){
       }
     }else if(file)reason=file.isDirectory()?"config.json is a directory":"config.json exceeds 32768 bytes";
     if(file)file.close();
+    if(configGood&&enforceMode&&canMode()!=passiveCan){configGood=false;reason="Configuration mode does not match its filename";}
     modeKnown=configGood;
     if(!configGood){
       note("CONFIG_ERROR",reason);
       configurationRejected=true;loggingFault=true;
       lastStopReason="Configuration missing or invalid; no CAN activity";
     }
-  }
+}
+void resetRunState(){
+  // Called only before first capture, or after a clean halt/drain/close.
+  // Never reset the hardware timestamp source or the USB device identity.
+  noInterrupts();captureEnabled=false;interrupts();
+  configGood=modeKnown=configurationRejected=running=finished=closing=completedClean=false;
+  loggingFault=false;
+  ready=sdGood=canStarted=finalSummary=stopRequested=false;
+  firmwareUpdateRequested=false;switchRequested=false;
+  mode4Requested=false;mode4Feedback=automatic::Mode4Feedback();
+  discovery=automatic::Discovery();schedule=automatic::Schedule();
+  requestSpacing=automatic::RequestSpacing();canStopGuard=automatic::CanStopGuard();
+  discoveryStarted=connectionProbe=probeNeeded=obdReplySeen=responseSeen=transactionEnded=false;
+  missedProbes=0;lastContact=lastObdReplyAt=0;
+  traceRequestLength=0;traceExchangeShown=false;transaction=0;
+  stopDisplay="Stopped";lastStopReason="none";ascComments=automatic::AscComments();
+  canFrameSeen=false;lastCanFrameAt=0;canFooterWritten=false;
+  captureDrops=captureSeen=capturePeak=hardwareOverruns=stagingPeak=0;
+  canIsrMaxCycles=canIsrEntries=canIsrMaxUs=canIsrClockDisagreements=canIsrMaxPasses=0;
+  firstOverrunUs=firstOverrunFlags=firstOverrunEsr=0;
+  txCriticalMaxCycles=loopMaxGapUs=0;loopTimingStarted=false;
+  reportedCaptureDrops=captureDrained=0;
+  logHead=logTail=logCount=logPeak=0;logDrops=reportedLogDrops=consoleDrops=0;
+  obdBatchUsed=0;sdWrites=sdWriteMaxUs=sdFailures=sdBytesUnwritten=0;
+  nextLogIndex=1;obdName[0]=0;summaryAt=flushAt=millis();
+  if(captureMemory)capturePipeline.begin(stagingMemory,STAGING_CAPACITY,captureMemory,CAPTURE_CAPACITY);
+}
+void startSelectedMode(bool passiveCan){
+  if(fileTransferActive)return; // The host owns exposed storage until restart.
+  resetRunState();
+  const char *path=namedConfigs?automatic::modeConfigPath(passiveCan):automatic::configPath(SD);
+  if(sdMounted&&storageDirectoriesGood)loadConfiguration(path,namedConfigs,passiveCan);
+  else {loggingFault=true;lastStopReason="SD card or required folders unavailable";}
   if(configGood && sdMounted && storageDirectoriesGood && openLogSegment())sdGood=writeHeaders();
   if(!sdGood)queueConsole("SD_INIT_FAILED; requests disabled\n");
   if(configGood&&!captureTimerReady){
     note("CAPTURE_TIMER_ERROR","GPT2 unavailable or PERCLK unexpected; CAN disabled");
     configGood=false;loggingFault=true;lastStopReason="Capture timer unavailable";
   }
-  if(configGood){
+  if(configGood&&!captureMemory){
     captureMemory=static_cast<Captured*>(extmem_malloc(sizeof(Captured)*CAPTURE_CAPACITY));
     LogLine *largeLog=static_cast<LogLine*>(extmem_malloc(sizeof(LogLine)*4096));
     // extmem_malloc can fall back to internal RAM: verify actual external addresses.
@@ -535,9 +574,11 @@ void setup(){
       note("BUFFERS","DTCM ISR stage=2048 frames; PSRAM RX=65536 frames; log=4096 lines; timestamp=GPT2_1MHz");
     }
   }
+  if(configGood&&captureMemory)capturePipeline.begin(stagingMemory,STAGING_CAPACITY,captureMemory,CAPTURE_CAPACITY);
   if(configGood&&sdGood){
     addressing=config.address;configuredRate=config.bitrate;
     diagnostics.setResponseWindow(config.responseTimeout);
+    canRecordStartUs=captureNowUs();
     captureEnabled=!canMode();configureCan(config.bitrate,canMode());canStarted=true;
     note("CAPTURE_START",canMode()?"Listen-only; capture begins after startup delay; no diagnostic traffic":
       "ACK enabled; diagnostic requests delayed; no resets during polling");
@@ -552,6 +593,35 @@ void setup(){
   }
   setupAt=millis();
   if(!configGood||!sdGood){closing=true;canStopGuard.begin(canStarted,millis());}
+}
+void setup(){
+  captureTimerReady=captureTimer.begin();
+  Serial.begin(115200);pinMode(MODE4_BUTTON_PIN,INPUT_PULLUP);
+  MTP.PrintStream(&mtpDebug);MTP.begin();Wire.begin();
+  for(uint8_t address=0x3C;address<=0x3D;++address){
+    Wire.beginTransmission(address);
+    if(Wire.endTransmission()==0){
+      oledAddress=address;oledReady=oled.begin(SSD1306_SWITCHCAPVCC,address,false,false);
+      Wire.setClock(400000);break;
+    }
+  }
+  sdMounted=SD.begin(BUILTIN_SDCARD);
+  if(sdMounted){
+    storageTotal=SD.totalSize();storageUsed=SD.usedSize();
+    storageDirectoriesGood=automatic::ensureDirectory(SD,automatic::CONFIG_DIRECTORY)&&
+      automatic::ensureDirectory(SD,automatic::OBD_LOG_DIRECTORY)&&
+      automatic::ensureDirectory(SD,automatic::CAN_LOG_DIRECTORY);
+    if(!storageDirectoriesGood)queueConsole("SD_DIRECTORY_ERROR; CONFIG/OBD_LOG/CAN_LOG unavailable\n");
+    obdConfigPresent=SD.exists(automatic::OBD_CONFIG_PATH);
+    canConfigPresent=SD.exists(automatic::CAN_CONFIG_PATH);
+    namedConfigs=obdConfigPresent||canConfigPresent;
+  }
+  if(storageDirectoriesGood&&obdConfigPresent&&canConfigPresent){
+    modeSelection.begin(millis());
+    queueConsole("SELECT_MODE OBD; short press selects; start after 5 seconds idle\n");
+    return; // Do not allocate/start CAN or open a log before mode selection.
+  }
+  startSelectedMode(canConfigPresent);
 }
 void summary(){
   char b[160];
@@ -662,14 +732,14 @@ void updateDisplay(){
 
   const char *status=running?"RECORDING":"CONNECTING";
   if(!canMode()&&!closing && !finished){
-    if(mode4Button.holding())status="HOLD CLEAR";
+    if(userButton.holding()&&!modeSelection.active)status="HOLD CLEAR";
     if(mode4Feedback.phase==automatic::Mode4Feedback::Waiting)status="CLEAR WAIT";
     if(mode4Feedback.phase==automatic::Mode4Feedback::Success)status="CLEAR OK";
     if(mode4Feedback.phase==automatic::Mode4Feedback::Failure)status="CLEAR FAIL";
     if(lost)status="LINK LOST";
   }
   if(canMode()&&!closing&&!finished)status=running?(recentReply?"RECORDING":"NO TRAFFIC"):"STARTING";
-  if(closing)status="SAVING";
+  if(closing)status=switchRequested?"SWITCHING":"SAVING";
   if(finished)status=lost?"LINK LOST":fileTransferActive?"SD ACCESS":"STOPPED";
   if(firmwareUpdateRequested&&finished&&completedClean)status="UPDATE READY";
   if(fault)status=sdMounted?"LOG ERROR":"NO SD CARD";
@@ -692,7 +762,13 @@ void updateDisplay(){
   // Branding has no delay(): reception and logging continue during this screen.
   // Faults take precedence immediately instead of being hidden by the splash.
   const bool showSplash=!fault&&uint32_t(now-splashAt)<1500;
-  if(showSplash){
+  if(modeSelection.active){
+    char countdown[]="5s";countdown[0]=char('0'+modeSelection.seconds(now));
+    drawDisplayBadge(0,25,"SEL");
+    drawDisplayBadge(40,28,countdown);drawDisplayBadge(85,43,storage);
+    oled.setTextSize(2);oled.setCursor(10,12);
+    oled.print(modeSelection.can?"OBD >CAN":">OBD CAN");
+  }else if(showSplash){
     oled.setTextSize(2);oled.setCursor(16,1);oled.print(SKIDRIVE_PRODUCT);
     const char *numericId=skidriveNumericId(loggerName);
     if(!numericId)numericId="?";
@@ -750,6 +826,12 @@ void loop(){
   lastLoopUs=loopNow;loopTimingStarted=true;
   transferCapture();
   pollStop();
+  if(modeSelection.active){
+    if(!userButton.holding()&&digitalRead(MODE4_BUTTON_PIN)!=LOW&&modeSelection.due(millis())){
+      modeSelection.active=false;startSelectedMode(modeSelection.can);
+    }
+    updateDisplay();pumpConsole();MTP.loop();return;
+  }
   if(canStopGuard.waiting()){
     canStopGuard.poll(!canStarted||(FLEXCANb_MCR(CAN1)&FLEXCAN_MCR_FRZ_ACK),millis());
     if(canStopGuard.failed()){
@@ -767,15 +849,13 @@ void loop(){
     for(unsigned i=0;i<128&&logCount<logCapacity-512&&popCapture(c);++i){
       obd::Frame f={};f.id=c.frame.id;f.extended=c.frame.flags.extended;f.len=c.frame.len;
       memcpy(f.data,c.frame.buf,8);
-      if(canMode()){
+      if(canMode()||addressing.accepts(f)){
         char line[128];
         if(automatic::formatCanAsc(line,sizeof line,c.atUs-canRecordStartUs,f.id,f.extended,
                                    c.frame.flags.remote,f.len,f.data)){
           obdWrite(line);
         }else {note("CAN_FRAME_INVALID","Classical CAN ID/DLC cannot be represented");loggingFault=true;}
-      }else if(addressing.accepts(f))
-        // Preserve late/unmatched replies and records queued before stop as well.
-        obd::traceCan(obdWrite,"RX",f.extended,f.id,c.ms,f.data,f.len,c.frame.flags.remote);
+      } // OBD keeps matching raw frames, including late/unmatched/malformed ones.
       ++captureDrained;
       if(c.frame.flags.overrun){note("CAN_OVERRUN","Hardware receive overrun");loggingFault=true;}
       if(!canMode()&&!closing&&!c.frame.flags.remote)diagnostics.receive(f,c.ms);
@@ -806,7 +886,7 @@ void loop(){
                                        canFrameSeen,lastCanFrameAt);
         if(action==automatic::PassiveAction::StopIdle)captureEnabled=false;
       }
-      if(action==automatic::PassiveAction::StopUser)stopRun("User requested stop");
+      if(action==automatic::PassiveAction::StopUser)stopRun(switchRequested?"Mode switch requested":"User requested stop");
       else if(action==automatic::PassiveAction::Start){
         canRecordStartUs=captureNowUs();runStart=now;running=true;captureEnabled=true;
         note("RUN_START","Classical CAN listen-only; no requests, acknowledgements or error frames");
@@ -818,7 +898,7 @@ void loop(){
       if(running&&uint32_t(now-summaryAt)>=1000){summaryAt=now;summary();}
     }
     else {
-      if(stopRequested&&!running&&!diagnostics.busy())stopRun("User stopped during startup/discovery");
+      if(stopRequested&&!running&&!diagnostics.busy())stopRun(switchRequested?"Mode switch requested":"User stopped during startup/discovery");
       if(capturePending()==0)diagnostics.tick(millis());
       if(transactionEnded){
         transactionEnded=false;
@@ -874,7 +954,7 @@ void loop(){
           stopDisplay="ECU disconnected";stopRun(stopDisplay);
         }else if(stopRequested||automatic::durationReached(config.duration,runStart,now)){
           // Stop scheduling at the duration boundary; let the active exchange finish (up to 10 s).
-          if(!diagnostics.busy())stopRun(stopRequested?"User requested stop":"Configured duration finished");
+          if(!diagnostics.busy())stopRun(switchRequested?"Mode switch requested":stopRequested?"User requested stop":"Configured duration finished");
 
         }else if(!diagnostics.busy()&&capturePending()==0&&requestSpacing.ready(millis())){
           if(probeNeeded){
@@ -930,7 +1010,12 @@ void loop(){
       if(fileWriteError()){++sdFailures;loggingFault=true;ok=false;}
       closeFiles();
     }
-    completedClean=ok;sdGood=false;finished=true;exposeSD();
+    completedClean=ok;sdGood=false;finished=true;
     queueConsole(ok?"LOG_CLOSED; run complete\n":"RUN_FAILED; check SD/log and reset\n");pumpConsole();
+    if(switchRequested&&ok&&!firmwareUpdateRequested){
+      const bool target=switchToCan;switchRequested=false;
+      queueConsole(target?"MODE_SWITCH_START CAN\n":"MODE_SWITCH_START OBD\n");
+      startSelectedMode(target); // Old file closed and CAN frozen; no MTP exposure between runs.
+    }else {switchRequested=false;exposeSD();}
   }
 }

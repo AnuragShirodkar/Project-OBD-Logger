@@ -20,48 +20,89 @@ This is the separate OBD/CAN Arduino sketch. Open `TeensyOBDSDLogger/TeensyOBDSD
 
 ## Dual-mode firmware (current behaviour)
 
-Firmware `1.2.0-dev13` selects OBD polling or Classical CAN listen-only
-recording using one `/CONFIG/config.json`. See the [software handoff](docs/dual-mode-software-handoff.md)
-and `config.obd.example.json` / `config.can.example.json`. Version-1 configs remain
-OBD configs. New configs use version 2 and `operating_mode`. CAN recordings use
-`/LOGS/*.ASC`; OBD retains `/LOGS/*.TXT`. CAN FD is not included.
+Firmware `1.2.1-dev17` supports two stored configurations and one active mode:
 
-Missing or invalid config now shows CONFIG ERROR and exposes SD access without
-starting CAN. Automatic default PID polling is removed. Pin 40 is inactive in CAN
-mode. More than three seconds without valid CAN frames saves/closes the log,
-exposes SD access and shows SD ACCESS. The initial idle timer starts after the
-configured startup delay. Capture stays stopped until restart, even if traffic
-returns. This also applies to a quiet connected bus and a run_duration_ms of zero.
-Battery-backed unplug shutdown is pending.
-The OBD discovery, scheduling and Mode 04 details below apply only in OBD mode.
+- `/CONFIG/config_obd.json`: version 2, `operating_mode: "obd"`.
+- `/CONFIG/config_can.json`: version 2, `operating_mode: "can"`.
+- New OBD recordings: `/OBD_LOG/01_OBD_<serial>.ASC`.
+- New CAN recordings: `/CAN_LOG/01_CAN_<serial>.ASC`.
 
-## Upload and run continuously
+Copy `config_obd.json` and `config_can.json` from this folder as examples. Preserve
+vehicle-specific request settings when migrating an existing OBD file. Each JSON
+is limited to 32 KiB; OBD supports 1–256 unique configured request entries.
 
-1. Use Teensy board package **1.62.0**, ArduinoJson 7, and board **Teensy 4.1**. Select **Tools > USB Type > Serial + MTP Disk (Experimental)**. The build script selects this option automatically. No separate MTP library is required; the core responder is customized locally (see src/mtp/PROVENANCE.md).
-2. Copy the updated `config.json` to `/CONFIG/config.json`. New recordings are saved in `/LOGS/`. Firmware creates both folders; root-level `/config.json` remains a legacy fallback when the new file is absent. See [SD folder layout](docs/sd-folder-layout.md). **`run_duration_ms: 0` means continuous logging**; omitting it also defaults to continuous. An old JSON with 60000 still stops after 60 seconds. Keep all other settings unchanged for comparison.
-3. Upload this sketch with its complete folder. On the first setup, insert the configured card as usual. Subsequent file copies and configuration updates can use USB without removing it.
-4. Power the ECU first, then Teensy. Normal CAN reception/acknowledgement begins after valid configuration and PSRAM checks. Startup support discovery begins after the demo configuration's 500 ms startup delay; configured polling begins after discovery. Logging continues until requested to stop, an optional duration expires, or a fault occurs.
-5. Stop using one of the controls below. The logger stops scheduling new requests, lets the active exchange finish, stops capture, drains buffers, and closes the file. SD-card access becomes available only after this shutdown.
+When both named files exist, the OLED shows a mode selector with a five-second
+countdown. OBD is highlighted initially. A short press of the pin-40 button toggles
+OBD/CAN and restarts the countdown. After five seconds without pressing, the
+highlighted mode is loaded and validated, then its startup delay begins. Holding
+the button pauses the countdown and does not clear faults during selection.
 
-## OLED and Windows file access
+With one named file, its mode starts automatically after validation. The filename
+and internal mode must agree. Invalid/missing selected settings block CAN and show
+CONFIG ERROR; there is no automatic supported-PID fallback. A bad selected file is
+not silently replaced by the other mode's file. Named files take precedence over
+legacy `/CONFIG/config.json` and `/config.json`; legacy fallback applies only when
+neither named file exists. Existing configs and recordings are not deleted.
 
-Wire the SSD1306 128x32 I2C display to 3.3 V, GND, SDA 18 and SCL 19. Install Adafruit SSD1306 and its GFX and BusIO dependencies. Firmware probes 0x3C and 0x3D and can record without a display. Pin 40 is the only user button.
+## One button, OLED and safe mode switching
 
-The OLED dashboard shows the device ID, a LIVE/WAIT/LOST badge, a large operating status, and a moving pulse along the bottom. The pulse moves only while diagnostic replies have arrived within the last five seconds and recording/discovery is active. It freezes on reply silence or shutdown. With slow configured polling it can pause between replies; this is a response-activity indicator. After confirmed connection loss, LINK LOST remains visible while the USB badge indicates file access. SAVE, USB and ERR badges identify shutdown, file access and faults. CLEAR WAIT, CLEAR OK and CLEAR FAIL show Mode 04 feedback.
+Use the normally-open button between **pin 40 and GND** with INPUT_PULLUP:
 
-Display frames refresh at most ten times per second and transfer in 16-byte chunks between logger loop iterations. An I2C transfer error disables the display until restart and records OLED_IO_FAILED when a log remains active. Bench-test readability, unplugged OLED and held-low I2C lines under CAN traffic before accepting display-fault resilience.
+- **Selection screen:** short press chooses; five seconds idle starts that mode.
+- **During a run, including OBD discovery:** short press requests the other mode.
+  The current transaction is allowed to finish, new requests stop, CAN halts,
+  captured data drains, and the ASC file is finalized. Only a clean close permits
+  the other config to load. OLED shows SWITCHING during closure. The new run uses
+  a separate file, its own time origin and counters. SD is not exposed between runs.
+- **During OBD operation:** a two-second hold queues Mode 04. Release after the
+  hold does not switch modes. This clears emissions diagnostic information and
+  resets readiness as applicable; use it deliberately.
+- **CAN mode:** a long hold never sends Mode 04.
+- **Other config absent:** a short press leaves the current run active and reports
+  MODE_SWITCH_UNAVAILABLE. An invalid destination config stops with CONFIG ERROR
+  after the old recording has safely closed; it never starts the wrong mode.
+- **After SD has been exposed or an integrity fault:** the button cannot restart
+  capture or take storage away from Windows. Finish transfers and restart the unit.
 
-Windows identifies the portable device as OBD_<factory number>. During recording the device advertises no SD storage. Windows clients can enumerate devices independently and write config.json through MTP once the selected device exposes its SD storage. Restart after completing file transfers to load the new configuration.
+A button held at boot must first be released. The old dedicated SD-access button,
+external LED helpers and inactive generic date/header helpers have been removed
+from this active project. The old OBD-only project remains unchanged.
 
-Send stop or close followed by a newline over USB serial for a deliberate stop. After a polling timeout and at least five seconds without a diagnostic reply, firmware checks the connection using Mode 01 PID 00. Two unanswered probes end the run. A reply resets the check. CAN bus-off or a transmission fault can end the run sooner. A stopped logger drains its buffers and closes the log before making a mounted card available over USB. An unmounted card cannot be exposed. Removing all power interrupts the processor immediately and can lose unflushed data.
+Wire the SSD1306 128x32 OLED to 3.3 V, GND, SDA 18 and SCL 19. Recording survives a
+missing/failed OLED; the selector also reports its default/changes on USB serial.
+Without a working OLED, both-file startup still chooses OBD after the countdown
+unless the button selects CAN. Normal top badges show mode and activity, with the
+right badge alternating short firmware version / estimated used SD percentage
+every two seconds. The bottom connection line remains on operating screens.
 
-Bench check with separate USB power: record with the ECU connected, confirm Explorer cannot browse storage, disconnect CAN only, and wait for USB file access. Open the final file, check the stop reason, then replace config.json and reset the board. Repeat with the ECU absent at startup and with a single unsupported PID among responding requests.
+## ASC recordings and USB access
 
-## Manual Mode 04 button
+Both modes write actual Classical CAN frame rows in ASC text format. OBD records
+its accepted response IDs, requests and Flow Control Tx submissions; CAN records
+received standard/extended data and remote frames, with no application TX or ACK.
+Human-readable OBD exchanges, readiness and errors remain `//` comments, not fake
+CAN frames. Metadata includes firmware, ID, mode, bitrate and config fingerprint.
+No calendar date is invented. ASC seconds are elapsed within the run; diagnostic
+comments explicitly retain power-on milliseconds. A Tx row means mailbox submission,
+not a verified ECU reply. Software receive timestamps are not bus-edge timestamps.
 
-Connect a normally-open button between **pin 40 and GND** (INPUT_PULLUP). While logging is active, hold it for **two seconds** to queue one Mode 04 request. Release before another activation. A button held at boot must first be released. The request waits for the current transaction and uses the configured CAN addressing, then normal polling resumes. Button activation, transmission, response/negative response or timeout are logged. Stop/file-access takes priority and cancels any queued manual request. Mode 04 can be queued during startup/discovery and is unavailable during file access and remains prohibited in automatic JSON jobs.
+No traffic for more than three seconds in passive CAN still closes the run and
+exposes SD, including on a quiet connected bus. OBD retains connection probes and
+safe stop behavior. No automatic restart occurs after SD exposure. Send `stop` or
+`close` by serial/app to deliberately stop; `prepare_update` takes priority over a
+pending mode change. USB update framing and the hardware-derived SkiDrive ID stay
+unchanged. [Software handoff](docs/dual-mode-software-handoff.md) describes the changes.
 
-Mode 04 clears emissions-related diagnostic information, including stored codes and freeze-frame information, and resets readiness information. With the default functional address 7DF, the request is not limited to one ECU. Use the button deliberately.
+## Build and use
+
+Use Teensy 4.1, board package **1.62.0**, **Serial + MTP Disk (Experimental)**,
+ArduinoJson 7, Adafruit SSD1306/GFX/BusIO. Open this project's complete
+`TeensyOBDSDLogger` sketch folder. Run `test.ps1` for host tests and compilation.
+Windows receives the SD card over MTP only after closure, not as a drive letter.
+Stop and finish transfers before changing configuration; restart afterward.
+CAN1 remains TX22/RX23 with TLE9371VSJ STB grounded externally. No CAN FD or new
+backup-power hardware is added. Never interpret a version upload as proof of
+vehicle-load, power-loss or eight-ECU validation.
 
 ## Long runs
 
@@ -69,7 +110,7 @@ Mode 04 clears emissions-related diagnostic information, including stored codes 
 
 The header contains firmware version, hardware ID, filename, configuration fingerprint, bitrate, addressing and configured request count when the configuration is valid. Elapsed milliseconds remain on trace lines. The header omits calendar timestamps. Windows filesystem timestamps are separate.
 
-Each text log is capped at **250 MB (250,000,000 bytes, including the header)**. Before a buffered write would exceed the limit, the logger flushes/closes the current file and opens the next unused <sequence>_OBD_<factory number>.TXT file. A segment may therefore finish a few kilobytes below the limit. Capture interrupts continue and PSRAM buffers incoming frames during rotation. Counters continue across segments, and each new file gets the standard header. Rotation can occur during an exchange (or a long text payload), so read consecutive files in order for complete transactions. Files are never overwritten. A flush/open/header/write failure stops logging; existing files are retained. Exhausting storage or the sequence through 999999 also stops logging.
+Each text log is capped at **250 MB (250,000,000 bytes, including the header)**. Before a buffered write would exceed the limit, the logger flushes/closes the current file and opens the next unused <sequence>_OBD_<factory number>.ASC file. A segment may therefore finish a few kilobytes below the limit. Capture interrupts continue and PSRAM buffers incoming frames during rotation. Counters continue across segments, and each new file gets the standard header. Rotation can occur during an exchange (or a long text payload), so read consecutive files in order for complete transactions. Files are never overwritten. A flush/open/header/write failure stops logging; existing files are retained. Exhausting storage or the sequence through 999999 also stops logging.
 
 The old manual firmware and installed board libraries are not modified. The local MTP responder is tied to the 1.62.0 core API; revalidate when upgrading Teensy support.
 
@@ -184,7 +225,7 @@ The log contains no reference-tool branding. New output uses seven-column event 
 
 ## Single readable OBD file
 
-Each recording now creates only **<sequence>_OBD_<factory number>.TXT**, with the requested diagnostic exchange layout. AUTO files are no longer created; existing files on the SD card are left untouched. Full unrelated bus traffic is intentionally no longer saved. The logger still receives/processes it for controller operation and capture health, so captured-frame counters exceed the diagnostic RX lines exported to the file.
+Each recording now creates only **<sequence>_OBD_<factory number>.ASC**, with the requested diagnostic exchange layout. AUTO files are no longer created; existing files on the SD card are left untouched. Full unrelated bus traffic is intentionally no longer saved. The logger still receives/processes it for controller operation and capture health, so captured-frame counters exceed the diagnostic RX lines exported to the file.
 
 The sole log includes diagnostic requests, flow-control frames, response-address frames during active transactions, assembled responses, timeouts, negative-response explanations, button actions, faults and final health counters. Periodic scheduler/debug records go to Serial Monitor only. Stop flushes and closes the OBD file before USB access. Rotation creates a new unused OBD filename before a write would exceed 250 MB. No JSON change is required.
 

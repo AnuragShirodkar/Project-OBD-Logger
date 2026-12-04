@@ -6,17 +6,21 @@
 
 namespace automatic {
 constexpr const char *CONFIG_DIRECTORY = "/CONFIG";
-constexpr const char *LOG_DIRECTORY = "/LOGS";
+constexpr const char *CAN_LOG_DIRECTORY = "/CAN_LOG";
+constexpr const char *OBD_LOG_DIRECTORY = "/OBD_LOG";
+constexpr const char *OBD_CONFIG_PATH = "/CONFIG/config_obd.json";
+constexpr const char *CAN_CONFIG_PATH = "/CONFIG/config_can.json";
 constexpr const char *CONFIG_PATH = "/CONFIG/config.json";
 constexpr const char *LEGACY_CONFIG_PATH = "/config.json";
 
 inline bool formatLogPath(char *out,size_t capacity,unsigned index,const char *logger,bool passiveCan){
   const char *id=skidriveNumericId(logger);
   if(!id||index<1||index>=1000000)return false;
-  const int length=snprintf(out,capacity,"/LOGS/%02u_%s_%s.%s",index,
-    passiveCan?"CAN":"OBD",id,passiveCan?"ASC":"TXT");
+  const int length=snprintf(out,capacity,"/%s/%02u_%s_%s.ASC",
+    passiveCan?"CAN_LOG":"OBD_LOG",index,passiveCan?"CAN":"OBD",id);
   return length>=0&&size_t(length)<capacity;
 }
+inline const char *modeConfigPath(bool passiveCan){return passiveCan?CAN_CONFIG_PATH:OBD_CONFIG_PATH;}
 
 // An existing canonical config wins even if invalid: do not silently use stale settings.
 template<class Storage>

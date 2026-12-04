@@ -35,14 +35,6 @@ public:
   void update(uint32_t now){
     if((phase==Success&&uint32_t(now-at)>=3000)||(phase==Failure&&uint32_t(now-at)>=900))phase=Idle;
   }
-  bool yellow(uint32_t now,bool normal)const{
-    if(phase==Waiting)return (now/250)%2==0;
-    if(phase==Success)return uint32_t(now-at)%1000<500;
-    return normal;
-  }
-  bool red(uint32_t now,bool fault)const{
-    return fault||(phase==Failure&&uint32_t(now-at)%300<150);
-  }
   bool occupied()const{return phase!=Idle;}
 };
 }
