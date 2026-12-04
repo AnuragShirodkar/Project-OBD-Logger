@@ -19,6 +19,10 @@ try {
   if ($LASTEXITCODE) { throw 'CAN recording compilation failed' }
   & ./build/test_can_recording.exe build/can-mode-fixture.asc
   if ($LASTEXITCODE) { throw 'CAN recording tests failed' }
+  & g++ -std=c++11 -Wall -Wextra -Werror tests/test_log_timebase.cpp -o build/test_log_timebase.exe
+  if ($LASTEXITCODE) { throw 'Log timebase compilation failed' }
+  & ./build/test_log_timebase.exe
+  if ($LASTEXITCODE) { throw 'Log timebase tests failed' }
   & g++ -std=c++11 -Wall -Wextra -Werror tests/test_obd_asc.cpp -o build/test_obd_asc.exe
   if ($LASTEXITCODE) { throw 'OBD ASC compilation failed' }
   & ./build/test_obd_asc.exe build/obd-mode-fixture.asc

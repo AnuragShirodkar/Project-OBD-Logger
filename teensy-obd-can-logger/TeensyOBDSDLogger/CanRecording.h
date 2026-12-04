@@ -16,14 +16,14 @@ inline bool formatCanAscHeader(char *out,size_t capacity,const char *firmware,
     "// Firmware: %s\n// Logger: %s\n// File: %s\n"
     "// Operating mode: %s; bitrate: %lu; %s\n"
     "// Config FNV1a: %08lX\n"
-    "// Time: elapsed seconds since capture start; software receive time; calendar time unavailable\n"
+    "// Time: elapsed seconds since %s; software timestamps; calendar time unavailable\n"
     "// Remote frames retain DLC but contain no payload bytes\n"
     "base hex timestamps absolute\nno internal events logged\n"
     "// CAN channel: 1\nBegin Triggerblock\n"
     "// ;    time  can ident           attr dlc data ...\n",
     firmware,logger,file,passiveCan?"can":"obd",(unsigned long)bitrate,
     passiveCan?"listen-only; standard and extended IDs":"active OBD request/response",
-    (unsigned long)fingerprint);
+    (unsigned long)fingerprint,passiveCan?"first captured CAN frame":"first submitted OBD request");
   return n>=0&&size_t(n)<capacity;
 }
 constexpr uint32_t CAN_IDLE_TIMEOUT_MS=3000;

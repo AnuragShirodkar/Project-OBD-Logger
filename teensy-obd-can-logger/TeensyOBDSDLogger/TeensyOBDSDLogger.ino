@@ -21,6 +21,7 @@
 #include "UpdatePreparation.h"
 #include "ModeSelection.h"
 #include "AscComments.h"
+#include "LogTimebase.h"
 constexpr char FIRMWARE_VERSION[]=SKIDRIVE_FIRMWARE_VERSION;
 automatic::CanStopGuard canStopGuard;
 bool firmwareUpdateRequested=false;
@@ -88,13 +89,20 @@ bool popCapture(Captured &c); // Keep Arduino's generated prototypes after the t
 automatic::CaptureClock captureClock;
 automatic::CaptureTimer captureTimer;
 bool captureTimerReady=false;
-uint64_t canRecordStartUs=0;
+automatic::LogTimebase logTimebase;
 volatile bool canFrameSeen=false;
 volatile uint32_t lastCanFrameAt=0;
 uint64_t captureNowUs(){
   uint64_t value;
   ATOMIC_BLOCK(ATOMIC_RESTORESTATE){value=captureClock.sample(captureTimer.now());}
   return value;
+}
+bool logTimeReady(){bool ready;ATOMIC_BLOCK(ATOMIC_RESTORESTATE){ready=logTimebase.ready();}return ready;}
+uint32_t logMilliseconds(uint32_t when){
+  uint32_t result;ATOMIC_BLOCK(ATOMIC_RESTORESTATE){result=logTimebase.milliseconds(when);}return result;
+}
+bool logElapsed(uint64_t when,uint64_t &elapsed){
+  bool valid;ATOMIC_BLOCK(ATOMIC_RESTORESTATE){valid=logTimebase.elapsed(when,elapsed);}return valid;
 }
 constexpr uint32_t CAPTURE_CAPACITY=65536;
 constexpr uint32_t STAGING_CAPACITY=2048;
@@ -140,9 +148,9 @@ void exchangeWrite(const char *text){
   ascComments.write(text,obdWrite);
 }
 void obdStatus(const char *text,uint32_t id=0){
-  const char *prefix="// ";
-  char line[180];if(id)snprintf(line,sizeof line,"%s%7lu  %s %03lX\n",prefix,(unsigned long)millis(),text,(unsigned long)id);
-  else snprintf(line,sizeof line,"%s%7lu  %s\n",prefix,(unsigned long)millis(),text);
+  const char *prefix=logTimeReady()?"// ":"// PRE_START power_on_ms ";
+  char line[180];if(id)snprintf(line,sizeof line,"%s%7lu  %s %03lX\n",prefix,(unsigned long)logMilliseconds(millis()),text,(unsigned long)id);
+  else snprintf(line,sizeof line,"%s%7lu  %s\n",prefix,(unsigned long)logMilliseconds(millis()),text);
   obdWrite(line);
 }
 
@@ -165,7 +173,8 @@ void pumpConsole(){
 }
 void recordAt(uint32_t when,const char *kind,uint32_t id,const char *text){
   char line[320];
-  const char *prefix="// ";
+  const char *prefix=logTimeReady()?"// ":"// PRE_START power_on_ms ";
+  when=logMilliseconds(when);
   if(id)snprintf(line,sizeof line,"%s%7lu  %s  %03lX  %s\n",prefix,(unsigned long)when,kind,(unsigned long)id,text?text:"");
   else snprintf(line,sizeof line,"%s%7lu  %s  %s\n",prefix,(unsigned long)when,kind,text?text:"");
   // Keep the readable trace free of periodic scheduler/debug records.
@@ -175,9 +184,11 @@ void recordAt(uint32_t when,const char *kind,uint32_t id,const char *text){
 }
 void note(const char *kind,const char *text){recordAt(millis(),kind,0,text);}
 void raw(const char *kind,const obd::Frame &f,uint32_t when){
-  (void)kind;(void)when;
+  const uint64_t captured=captureNowUs();
+  if(!strcmp(kind,"TX_SUBMIT"))logTimebase.start(captured,when);
+  uint64_t elapsed=0;if(!logElapsed(captured,elapsed))return;
   char line[128];
-  if(automatic::formatCanAsc(line,sizeof line,captureNowUs()-canRecordStartUs,
+  if(automatic::formatCanAsc(line,sizeof line,elapsed,
       f.id,f.extended,false,f.len,f.data,true))obdWrite(line);
   else {note("ASC_TX_FORMAT_ERROR","Invalid outgoing CAN frame");loggingFault=true;}
 }
@@ -231,7 +242,8 @@ bool writeHeaders(){
   storageUsed+=written;if(written!=n)return false;
   if(!canMode()){
     snprintf(header,sizeof header,"// OBD: %u-bit TX %lX RX %lX; configured requests %u\n"
-      "// Tx time: mailbox submission; Rx time: software capture; comments use power-on milliseconds\n",
+      "// Tx time: mailbox submission; Rx time: software capture; comments use elapsed milliseconds\n"
+      "// PRE_START/PRE_REQUEST_RX_POWER_ON comments retain explicitly marked power-on time\n",
       config.address.extended?29:11,(unsigned long)config.address.tx,
       (unsigned long)config.address.rx,unsigned(config.count));
     n=strlen(header);written=obdfile.write((const uint8_t*)header,n);storageUsed+=written;
@@ -251,7 +263,7 @@ void pumpLog(){
 void onCan(const CAN_message_t &f){
   if(!captureEnabled)return;
   Captured c;c.frame=f;c.atUs=captureNowUs();c.ms=millis();c.sequence=++captureSeen;
-  if(canMode()){lastCanFrameAt=c.ms;canFrameSeen=true;}
+  if(canMode()){logTimebase.start(c.atUs,c.ms);lastCanFrameAt=c.ms;canFrameSeen=true;}
   if(f.flags.overrun)++hardwareOverruns;
   if(!capturePipeline.stage(c)){++captureDrops;return;}
   uint32_t used=capturePipeline.staged();if(used>stagingPeak)stagingPeak=used;
@@ -316,8 +328,8 @@ const char *nrcName(uint8_t code){
 }
 void traceExchangeRequest(uint32_t now){
   if(!traceRequestLength)return;
-  obd::traceRequest(exchangeWrite,now,traceRequestBytes,traceRequestLength);
-  obd::tracePayload(exchangeWrite,"TX",addressing.tx,traceRequestAt,traceRequestBytes,traceRequestLength);
+  obd::traceRequest(exchangeWrite,logMilliseconds(now),traceRequestBytes,traceRequestLength);
+  obd::tracePayload(exchangeWrite,"TX",addressing.tx,logMilliseconds(traceRequestAt),traceRequestBytes,traceRequestLength);
   traceExchangeShown=true;
 }
 class HardwareSink:public obd::Sink{
@@ -379,10 +391,10 @@ public:
       if(!strcmp(kind,"INVALID_LENGTH")||!strcmp(kind,"INVALID_VALUE"))obdStatus(kind,id);
       if(discovery.busy()){
         bool known=false;for(size_t i=0;i<discovery.count;++i)if(discovery.ecus[i].id==id)known=true;
-        if(!known){char line[100];snprintf(line,sizeof line,"%7lu  ECU %u detected, Identifier %03lX\n",(unsigned long)millis(),unsigned(discovery.count),(unsigned long)id);exchangeWrite(line);}
+        if(!known){char line[100];snprintf(line,sizeof line,"%7lu  ECU %u detected, Identifier %03lX\n",(unsigned long)logMilliseconds(millis()),unsigned(discovery.count),(unsigned long)id);exchangeWrite(line);}
       }
       traceExchangeRequest(millis());
-      obd::tracePayload(exchangeWrite,"RX",id,millis(),p,n);
+      obd::tracePayload(exchangeWrite,"RX",id,logMilliseconds(millis()),p,n);
       exchangeWrite("\n");
     }
     if(discovery.busy()&&n&&(!strcmp(kind,"POSITIVE")||!strcmp(kind,"NEGATIVE")||!strcmp(kind,"RESPONSE_PENDING")))
@@ -520,6 +532,7 @@ void resetRunState(){
   // Called only before first capture, or after a clean halt/drain/close.
   // Never reset the hardware timestamp source or the USB device identity.
   noInterrupts();captureEnabled=false;interrupts();
+  logTimebase.reset();
   configGood=modeKnown=configurationRejected=running=finished=closing=completedClean=false;
   loggingFault=false;
   ready=sdGood=canStarted=finalSummary=stopRequested=false;
@@ -578,7 +591,6 @@ void startSelectedMode(bool passiveCan){
   if(configGood&&sdGood){
     addressing=config.address;configuredRate=config.bitrate;
     diagnostics.setResponseWindow(config.responseTimeout);
-    canRecordStartUs=captureNowUs();
     captureEnabled=!canMode();configureCan(config.bitrate,canMode());canStarted=true;
     note("CAPTURE_START",canMode()?"Listen-only; capture begins after startup delay; no diagnostic traffic":
       "ACK enabled; diagnostic requests delayed; no resets during polling");
@@ -850,7 +862,12 @@ void loop(){
       memcpy(f.data,c.frame.buf,8);
       if(canMode()||addressing.accepts(f)){
         char line[128];
-        if(automatic::formatCanAsc(line,sizeof line,c.atUs-canRecordStartUs,f.id,f.extended,
+        uint64_t elapsed=0;
+        if(!logElapsed(c.atUs,elapsed)){
+          // Preserve pre-request matching traffic without inventing a zero or
+          // underflowed ASC time before the first OBD request establishes zero.
+          obd::traceCan(exchangeWrite,"PRE_REQUEST_RX_POWER_ON",f.extended,f.id,c.ms,f.data,f.len,c.frame.flags.remote);
+        }else if(automatic::formatCanAsc(line,sizeof line,elapsed,f.id,f.extended,
                                    c.frame.flags.remote,f.len,f.data)){
           obdWrite(line);
         }else {note("CAN_FRAME_INVALID","Classical CAN ID/DLC cannot be represented");loggingFault=true;}
@@ -887,7 +904,7 @@ void loop(){
       }
       if(action==automatic::PassiveAction::StopUser)stopRun(switchRequested?"Mode switch requested":"User requested stop");
       else if(action==automatic::PassiveAction::Start){
-        canRecordStartUs=captureNowUs();runStart=now;running=true;captureEnabled=true;
+        runStart=now;running=true;captureEnabled=true;
         note("RUN_START","Classical CAN listen-only; no requests, acknowledgements or error frames");
       }else if(action==automatic::PassiveAction::StopDuration){
         stopRun("Configured duration finished");
