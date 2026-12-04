@@ -443,12 +443,12 @@ void pollUserButton(){
   const uint32_t now=millis();
   const unsigned events=userButton.update(digitalRead(MODE4_BUTTON_PIN)==LOW,now);
   if(modeSelection.active){
-    if(userButton.holding()||(events&automatic::UserButton::Released))modeSelection.hold(now);
+    const bool confirmed=modeSelection.update(events);
     if(events&automatic::UserButton::ShortPress){
-      modeSelection.tap(now);
-      queueConsole(modeSelection.can?"SELECT_MODE CAN; starting after 5 seconds\n":"SELECT_MODE OBD; starting after 5 seconds\n");
+      queueConsole(modeSelection.can?"SELECT_MODE CAN; hold 2 seconds to start\n":"SELECT_MODE OBD; hold 2 seconds to start\n");
     }
-    return; // A selection hold can NEVER clear vehicle diagnostic data.
+    if(confirmed)startSelectedMode(modeSelection.can);
+    return; // Consume confirmation here: no Mode 04 or switch on this hold/release.
   }
   if(!configGood||finished||closing||firmwareUpdateRequested)return;
   if(events&automatic::UserButton::ShortPress){
@@ -617,8 +617,8 @@ void setup(){
     namedConfigs=obdConfigPresent||canConfigPresent;
   }
   if(storageDirectoriesGood&&obdConfigPresent&&canConfigPresent){
-    modeSelection.begin(millis());
-    queueConsole("SELECT_MODE OBD; short press selects; start after 5 seconds idle\n");
+    modeSelection.begin();
+    queueConsole("SELECT_MODE OBD; short press selects; hold 2 seconds to start\n");
     return; // Do not allocate/start CAN or open a log before mode selection.
   }
   startSelectedMode(canConfigPresent);
@@ -732,7 +732,7 @@ void updateDisplay(){
 
   const char *status=running?"RECORDING":"CONNECTING";
   if(!canMode()&&!closing && !finished){
-    if(userButton.holding()&&!modeSelection.active)status="HOLD CLEAR";
+    if(userButton.holdPending()&&!modeSelection.active)status="HOLD CLEAR";
     if(mode4Feedback.phase==automatic::Mode4Feedback::Waiting)status="CLEAR WAIT";
     if(mode4Feedback.phase==automatic::Mode4Feedback::Success)status="CLEAR OK";
     if(mode4Feedback.phase==automatic::Mode4Feedback::Failure)status="CLEAR FAIL";
@@ -763,9 +763,8 @@ void updateDisplay(){
   // Faults take precedence immediately instead of being hidden by the splash.
   const bool showSplash=!fault&&uint32_t(now-splashAt)<1500;
   if(modeSelection.active){
-    char countdown[]="5s";countdown[0]=char('0'+modeSelection.seconds(now));
     drawDisplayBadge(0,25,"SEL");
-    drawDisplayBadge(40,28,countdown);drawDisplayBadge(85,43,storage);
+    drawDisplayBadge(40,28,userButton.holding()?"HOLD":"2s");drawDisplayBadge(85,43,storage);
     // Fixed label positions; only the outline moves with the selected mode.
     // Leave a clear gap below the top badges and keep the frame inside 128x32.
     oled.drawRoundRect(modeSelection.can?73:5,11,50,20,3,SSD1306_WHITE);
@@ -830,9 +829,6 @@ void loop(){
   transferCapture();
   pollStop();
   if(modeSelection.active){
-    if(!userButton.holding()&&digitalRead(MODE4_BUTTON_PIN)!=LOW&&modeSelection.due(millis())){
-      modeSelection.active=false;startSelectedMode(modeSelection.can);
-    }
     updateDisplay();pumpConsole();MTP.loop();return;
   }
   if(canStopGuard.waiting()){

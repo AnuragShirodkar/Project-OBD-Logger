@@ -1,6 +1,6 @@
-# SkiDrive dev17 — two configurations and one-button mode selection
+# SkiDrive dev19 — two configurations and one-button mode selection
 
-Firmware candidate: 1.2.1-dev17. See the dated dev17 test report for actual upload
+Firmware candidate: 1.2.1-dev19. See the dated dev19 test report for actual upload
 and bench evidence. This is one CAN channel and one selected mode at a time.
 No flowcharts were generated or changed for this update.
 
@@ -15,7 +15,8 @@ No flowcharts were generated or changed for this update.
    CAN has no OBD request/address/response-time fields and no implemented JSON
    ID filters. Unknown keys remain errors, not silently ignored options.
 3. When both named files exist, tell the user to choose on the OLED with a short
-   pin-40 press; the highlighted mode starts after five seconds idle (default OBD).
+   pin-40 press, then hold two seconds to confirm (initial highlight OBD).
+   Idle time never starts a mode automatically when both files exist.
    With one valid named file, that mode starts without a selection screen.
 4. Enumerate new recordings from OBD_LOG/*.ASC and CAN_LOG/*.ASC. Continue reading
    old LOGS/root TXT/ASC files without moving or deleting them. Preserve directory
@@ -28,8 +29,9 @@ No flowcharts were generated or changed for this update.
 ## Button and OLED behavior
 
 Short press is recognized on debounced release, before the two-second hold
-threshold. During startup selection it toggles the highlighted mode and resets
-its countdown. During a run (including discovery), it requests the other named
+threshold. During startup selection it toggles the highlighted mode; a separate
+two-second hold confirms. That hold/release is consumed and cannot send Mode 04
+or switch modes after startup. During a run (including discovery), a tap requests the other named
 mode. Missing other config leaves the current run active. Existing but invalid
 other config stops at CONFIG ERROR after the current file safely closes.
 
@@ -43,13 +45,14 @@ Two-second hold triggers Mode 04 only in OBD operation; selection and CAN mode
 cannot clear faults. Long-hold release cannot also switch mode. The dedicated
 SD-access button and unused LED patterns are removed. Normal top mode/activity
 badges, alternating firmware/SD right badge, and bottom connection line remain.
-Selection shows SEL, a countdown and highlighted OBD/CAN. SWITCHING shows while
+Selection shows SEL, 2s/HOLD and framed OBD/CAN. SWITCHING shows while
 saving before a transition; CONFIG ERROR identifies invalid selected settings.
 
 After SD exposure, a button press cannot restart recording or withdraw the card
 from Windows. Finish transfers and reboot. Missing OLED does not stop recording;
-both-file startup still defaults to OBD after five seconds, with selection notices
-also sent to USB serial. Product UI should explain this if the display fails.
+both-file startup still waits for a two-second confirmation hold, with selection
+notices also sent to USB serial. One-file auto-start is unchanged. Product UI
+should explain this if the display fails.
 
 ## Log format
 
@@ -83,8 +86,10 @@ invalid JSON or filename/mode mismatch.
 The USB update contract is unchanged: see firmware-package/firmware-update-usb.md.
 The ID is SkiDrive_<hardware number>, hardware SKIDRIVE_T41_PROTO_A, product
 SkiDrive, legacy device_type OBD_LOGGER, flash_enabled false. operating_mode is
-unknown during preselection and becomes obd/can after a valid config loads. Allow
-the five-second selection/startup interval during device discovery. Eight OBD
+unknown during preselection and becomes obd/can after a valid config loads. Do
+not treat an unconfirmed selection as a disconnected device or assume a five-second
+startup deadline. USB queries continue; prepare_update can prepare the highlighted
+config without a manual recording confirmation. Eight OBD
 responders, Classical CAN only, PSRAM buffers, serialized requests and timing
 policies remain unchanged. Normal firmware signing and recovery rules still apply.
 
@@ -94,7 +99,7 @@ transmitter while SkiDrive is passive. Backup-power shutdown remains pending.
 
 ## Required physical validation
 
-Test both-file selection/countdown, either file alone, invalid selected config,
+Test both-file selection/hold confirmation, idle-without-auto-start, either file alone, invalid selected config,
 mode/filename mismatch, short taps versus long holds, no accidental clear during
 selection/CAN, repeated OBD-to-CAN-to-OBD transitions with traffic and bitrate
 changes, SD/stop failure blocking, file rotation, update cancellation of a switch,

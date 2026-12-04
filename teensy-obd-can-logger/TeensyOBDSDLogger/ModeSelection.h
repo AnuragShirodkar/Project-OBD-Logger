@@ -23,18 +23,18 @@ public:
     return events;
   }
   bool holding()const{return stable&&armed;}
+  bool holdPending()const{return holding()&&!fired;}
 };
 class ModeSelection {
-  uint32_t changedAt=0;
 public:
   bool active=false,can=false;
-  void begin(uint32_t now){active=true;can=false;changedAt=now;}
-  void tap(uint32_t now){can=!can;changedAt=now;}
-  void hold(uint32_t now){changedAt=now;}
-  bool due(uint32_t now)const{return active&&uint32_t(now-changedAt)>=5000;}
-  unsigned seconds(uint32_t now)const{
-    const uint32_t elapsed=uint32_t(now-changedAt);
-    return elapsed>=5000?0:unsigned((5000-elapsed+999)/1000);
+  void begin(){active=true;can=false;}
+  // Only an explicit long-press event confirms. Elapsed idle time cannot start.
+  bool update(unsigned events){
+    if(!active)return false;
+    if(events&UserButton::ShortPress)can=!can;
+    if(events&UserButton::LongPress){active=false;return true;}
+    return false;
   }
 };
 }

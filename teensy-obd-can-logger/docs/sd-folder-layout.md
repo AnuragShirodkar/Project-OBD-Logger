@@ -1,4 +1,4 @@
-# SkiDrive SD layout — dev17
+# SkiDrive SD layout — dev19
 
 Store configurations at these exact paths (Windows may hide `.json` extensions):
 
@@ -17,8 +17,9 @@ before exceeding 250,000,000 bytes including the header/footer.
 ## Which configuration starts?
 
 - Both named files present: OLED offers OBD/CAN, initially OBD. Short press pin 40
-  to change the selection; five seconds without pressing starts the highlighted
-  mode. Holding pauses the countdown. The selected file is then validated.
+  to move the frame; hold for two seconds to confirm. There is no idle timeout.
+  The selected file is then validated. The confirmation hold/release cannot also
+  clear faults or switch modes once operation begins.
 - Only config_obd.json: validate and start OBD automatically.
 - Only config_can.json: validate and start CAN automatically.
 - Selected file invalid, oversized, a directory, or mode/filename mismatch:

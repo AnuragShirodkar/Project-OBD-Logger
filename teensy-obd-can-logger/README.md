@@ -20,7 +20,7 @@ This is the separate OBD/CAN Arduino sketch. Open `TeensyOBDSDLogger/TeensyOBDSD
 
 ## Dual-mode firmware (current behaviour)
 
-Firmware `1.2.1-dev18` supports two stored configurations and one active mode:
+Firmware `1.2.1-dev19` supports two stored configurations and one active mode:
 
 - `/CONFIG/config_obd.json`: version 2, `operating_mode: "obd"`.
 - `/CONFIG/config_can.json`: version 2, `operating_mode: "can"`.
@@ -31,13 +31,13 @@ Copy `config_obd.json` and `config_can.json` from this folder as examples. Prese
 vehicle-specific request settings when migrating an existing OBD file. Each JSON
 is limited to 32 KiB; OBD supports 1–256 unique configured request entries.
 
-When both named files exist, the OLED shows a mode selector with a five-second
-countdown. OBD is highlighted initially. A short press of the pin-40 button toggles
-OBD/CAN and restarts the countdown. After five seconds without pressing, the
-highlighted mode is loaded and validated, then its startup delay begins. Holding
-the button pauses the countdown and does not clear faults during selection.
+When both named files exist, the OLED waits for an explicit selection. OBD is
+highlighted initially. A short press of pin 40 toggles OBD/CAN; hold for two seconds
+to confirm the highlighted mode. Its config is then validated and its configured
+startup delay begins. There is no idle countdown or automatic selection timeout.
+The confirmation hold is consumed and cannot clear faults or switch mode on release.
 From dev18, both mode labels stay fixed and a rounded outline frames the selected
-label, replacing the earlier arrow. The five-second selection behavior is unchanged.
+label, replacing the earlier arrow. The top centre shows 2s, then HOLD while pressed.
 
 With one named file, its mode starts automatically after validation. The filename
 and internal mode must agree. Invalid/missing selected settings block CAN and show
@@ -50,7 +50,7 @@ neither named file exists. Existing configs and recordings are not deleted.
 
 Use the normally-open button between **pin 40 and GND** with INPUT_PULLUP:
 
-- **Selection screen:** short press chooses; five seconds idle starts that mode.
+- **Selection screen:** short press chooses; two-second hold confirms and starts.
 - **During a run, including OBD discovery:** short press requests the other mode.
   The current transaction is allowed to finish, new requests stop, CAN halts,
   captured data drains, and the ASC file is finalized. Only a clean close permits
@@ -72,8 +72,9 @@ from this active project. The old OBD-only project remains unchanged.
 
 Wire the SSD1306 128x32 OLED to 3.3 V, GND, SDA 18 and SCL 19. Recording survives a
 missing/failed OLED; the selector also reports its default/changes on USB serial.
-Without a working OLED, both-file startup still chooses OBD after the countdown
-unless the button selects CAN. Normal top badges show mode and activity, with the
+Without a working OLED, both-file startup still waits for a confirmation hold;
+USB serial reports the highlighted mode. One-file automatic startup is unchanged.
+Normal top badges show mode and activity, with the
 right badge alternating short firmware version / estimated used SD percentage
 every two seconds. The bottom connection line remains on operating screens.
 

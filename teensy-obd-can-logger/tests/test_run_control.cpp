@@ -28,12 +28,27 @@ int main(){
   UserButton wrap;wrap.update(false,0xfffff000u);wrap.update(false,0xfffff020u);
   wrap.update(true,0xffffff00u);assert(wrap.update(true,0xffffff1eu)==UserButton::Pressed);
   assert(!wrap.update(true,1773));assert(wrap.update(true,1774)==UserButton::LongPress);
-  ModeSelection select;assert(!select.due(99999));
-  select.begin(100);assert(select.active&&!select.can&&select.seconds(100)==5);
-  assert(!select.due(5099)&&select.due(5100));
-  select.tap(5000);assert(select.can&&!select.due(9999)&&select.due(10000));
-  select.hold(9000);assert(!select.due(13999)&&select.due(14000));
-  select.tap(13000);assert(!select.can&&select.seconds(17001)==1);
-  select.begin(0xffffff00u);assert(!select.due(4743)&&select.due(4744));
-  puts("PASS: run timing, debounce, short/long exclusion, boot hold, five-second selection and clock wrap");
+  ModeSelection select;assert(!select.update(UserButton::LongPress));
+  select.begin();assert(select.active&&!select.can);
+  for(unsigned i=0;i<10000;++i)assert(!select.update(0)); // Idle never starts.
+  assert(select.active&&!select.can);
+  assert(!select.update(UserButton::ShortPress)&&select.can);
+  assert(!select.update(UserButton::ShortPress)&&!select.can);
+  assert(!select.update(UserButton::ShortPress)&&select.can);
+  assert(select.update(UserButton::LongPress)&&!select.active&&select.can);
+  assert(!select.update(UserButton::LongPress)); // No duplicate confirmation.
+  // A real confirmation hold is consumed by selection. Continuing the hold and
+  // releasing in operating mode must neither clear DTCs nor switch modes.
+  UserButton confirm;ModeSelection menu;menu.begin();
+  confirm.update(false,0);confirm.update(false,30);
+  confirm.update(true,100);assert(!menu.update(confirm.update(true,130)));
+  assert(confirm.holdPending());
+  assert(!menu.update(confirm.update(true,2129))&&menu.active);
+  assert(menu.update(confirm.update(true,2130))&&!menu.active);
+  assert(!confirm.holdPending()); // Do not show HOLD CLEAR for consumed confirmation.
+  assert(!confirm.update(true,8000));
+  confirm.update(false,8010);assert(confirm.update(false,8040)==UserButton::Released);
+  confirm.update(true,9000);confirm.update(true,9030);
+  assert(confirm.update(true,11030)==UserButton::LongPress); // A separate hold works.
+  puts("PASS: run timing, debounce, explicit hold confirmation, no idle start, no hold carryover and clock wrap");
 }
