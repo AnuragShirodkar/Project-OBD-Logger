@@ -27,6 +27,10 @@ try {
   if ($LASTEXITCODE) { throw 'OBD ASC compilation failed' }
   & ./build/test_obd_asc.exe build/obd-mode-fixture.asc
   if ($LASTEXITCODE) { throw 'OBD ASC tests failed' }
+  & g++ -std=c++11 -Wall -Wextra -Werror tests/test_obd_text.cpp -o build/test_obd_text.exe
+  if ($LASTEXITCODE) { throw 'OBD text compilation failed' }
+  & ./build/test_obd_text.exe build/obd-text-fixture.LOG
+  if ($LASTEXITCODE) { throw 'OBD text tests failed' }
   & g++ -std=c++11 -Wall -Wextra -Werror tests/test_storage_paths.cpp -o build/test_storage_paths.exe
   if ($LASTEXITCODE) { throw 'Storage-path compilation failed' }
   & ./build/test_storage_paths.exe

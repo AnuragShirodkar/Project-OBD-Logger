@@ -1,6 +1,6 @@
 # SkiDrive OBD/CAN Logger
 
-Current firmware: **1.2.1-dev24**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
+Current firmware: **1.2.1-dev25**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
 
 ## Startup and the single button
 
@@ -14,7 +14,7 @@ Outside the warning and selection menu, a 2-second hold in OBD operation queues 
 
 - `/CONFIG/config_obd.json`: version 2, `operating_mode: "obd"`.
 - `/CONFIG/config_can.json`: version 2, `operating_mode: "can"`.
-- `/OBD_LOG/01_OBD_<serial>.ASC`: OBD recordings.
+- `/OBD_LOG/01_OBD_<serial>.LOG`: OBD recordings.
 - `/CAN_LOG/01_CAN_<serial>.ASC`: passive CAN recordings.
 
 **Each configuration has its own 32 KiB (32768-byte) maximum**, including whitespace. This is not a shared allowance. OBD permits up to 256 unique explicit requests. An empty or omitted requests array in an otherwise valid OBD configuration selects automatic supported-identifier polling (Modes 01/02/06/09). Null or malformed requests remain errors. Copy the named examples from this folder, preserving vehicle-specific requests. Named files take precedence by presence. Only when neither exists is the legacy `/CONFIG/config.json`, then `/config.json`, considered. Invalid selected files show CONFIG ERROR and do not start CAN; they do not cause a silent mode substitution or default PID scan. Select SD to correct them, then restart.
@@ -39,7 +39,7 @@ Automatic supported polling: use `"requests": []` or omit requests to generate a
 
 CAN mode is listen-only: standard/extended data and remote frames are received without application transmission, acknowledgement or error signalling. A bench transmitter therefore needs another active receiver to acknowledge traffic.
 
-CAN ASC time starts at **0.000000 on the first captured frame**. OBD ASC time starts at **the first submitted request**, including support discovery. Rotation and communication recovery keep the same origin; a new recording resets it. Pre-request matching OBD traffic is retained as explicitly marked power-on-time comments, not fabricated negative ASC timestamps. See [timebase details](docs/first-event-timebase.md).
+CAN ASC time starts at **0.000000 on the first captured frame**. OBD text time starts at **the first submitted request**, including support discovery. Rotation and communication recovery keep the same origin; a new recording resets it. Pre-request matching OBD traffic is retained as explicitly marked power-on-time records, not fabricated negative timestamps. See [timebase details](docs/first-event-timebase.md).
 
 No CAN traffic shows NO TRAFFIC; confirmed OBD communication loss shows LINK LOST, with ERROR activity, while keeping the selected mode armed. From dev23, five seconds without a measurement reply alone is not a lost-link decision: two missed connection probes or an actual communication-recovery state are required. Recent activity can instead become WAIT briefly while a probe is outstanding. [Observed spare-ECU case and correction](docs/test-reports/2026-12-07-dev23-false-link-lost.md). **Silence never automatically exposes SD.** CAN resumes in the same file when traffic returns. OBD uses bounded connection probes and refreshes discovery after valid contact returns. A stuck transmission or bus-off can require a controller restart; software queues drain first, and `COMM_CAPTURE_GAP` explicitly warns that bus frames may have been missed during that restart. This is not a loss-free recovery claim.
 
@@ -53,9 +53,9 @@ Permanent identity remains `SkiDrive_<hardware number>` across flashes. Prototyp
 
 ## Capture and file format
 
-Both modes produce ASC frame rows plus `//` metadata/error/diagnostic comments. OBD includes submitted requests/Flow Control and received frames matching its OBD addressing filter, including late, unmatched and malformed responses. Tx means mailbox submission, not verified delivery. Timestamps are software capture/submission times, not exact bus-edge timestamps. No calendar date is invented.
+OBD now produces readable `.LOG` text: SkiDrive metadata, `TX-CAN` / `RX-CAN` frame rows, mode/PID descriptions, logical `TX:` / `RX:` payload blocks and status/error lines. This follows the supplied DiagRA reference layout without copying its branding or calendar dates. CAN remains genuine ASC with `//` comments. OBD includes submitted requests/Flow Control and received frames matching its OBD addressing filter, including late, unmatched and malformed responses. Tx means mailbox submission, not verified delivery. Timestamps are software capture/submission times, not exact bus-edge timestamps. See [format and example](docs/obd-readable-log-format.md).
 
-Receive buffering uses a 2048-frame internal-RAM staging queue, a 65536-frame PSRAM queue and a 4096-line PSRAM log queue. An 8192-byte output batch writes complete lines at a 4096-byte threshold; partial output is flushed periodically when diagnostics are idle, and on closure. Finite buffers cannot guarantee zero loss during arbitrary bus load or SD stalls. Peak queue usage, overruns, drops, write failures and restart gaps are reported separately. Power-loss backup hardware remains pending.
+Receive buffering uses a 2048-frame internal-RAM staging queue, a 65536-frame PSRAM queue and a 4096-line PSRAM log queue. An 8192-byte output batch writes at a 4096-byte threshold; long OBD payload lines stream through bounded fragments, reserving the complete line before rotation; partial output is flushed periodically when diagnostics are idle, and on closure. Finite buffers cannot guarantee zero loss during arbitrary bus load or SD stalls. Peak queue usage, overruns, drops, write failures and restart gaps are reported separately. Power-loss backup hardware remains pending.
 
 ## Build and validation
 

@@ -1,0 +1,28 @@
+SkiDrive OBD/CAN Logger
+Firmware:         1.2.1-dev25
+Device ID:        SkiDrive_1757338
+Hardware:         SKIDRIVE_T41_PROTO_A
+File:             /OBD_LOG/01_OBD_1757338.LOG
+Log format:       OBD request/response text
+Protocol:         OBD over CAN (ISO-TP)
+Bitrate:          500000 bit/s
+Address bits:     11
+Transmit ID:      7DF
+Receive ID:       0
+Config FNV1a:     0000007B
+Request selection:configured; entries 1; round delay 0 seconds
+Automatic entries are finalized after discovery; see AUTO_POLL_READY.
+Time: elapsed milliseconds from first submitted OBD request.
+PRE_START / PRE_REQUEST_RX_POWER_ON explicitly mark earlier power-on time.
+TX-CAN time means mailbox submission; RX-CAN time means software capture.
+TX/RX blocks contain request bytes and fully assembled response bytes.
+
+Example only: simulated frames; not a vehicle test recording.
+
+TX-CAN:  Std: 7DF   Time:      0   Len:  8   02 01 00 00 00 00 00 00
+RX-CAN:  Std: 7E8   Time:      2   Len:  8   06 41 00 98 3B 00 13 00
+      2  Mode 1, PID 00
+      0  TX:  7DF   Len:   2   01 00
+      2  RX:  7E8   Len:   6   41 00 98 3B 00 13
+
+    100  Connection closed

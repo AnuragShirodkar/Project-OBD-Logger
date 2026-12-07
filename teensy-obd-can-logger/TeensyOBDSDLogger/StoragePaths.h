@@ -16,9 +16,19 @@ constexpr const char *LEGACY_CONFIG_PATH = "/config.json";
 inline bool formatLogPath(char *out,size_t capacity,unsigned index,const char *logger,bool passiveCan){
   const char *id=skidriveNumericId(logger);
   if(!id||index<1||index>=1000000)return false;
-  const int length=snprintf(out,capacity,"/%s/%02u_%s_%s.ASC",
-    passiveCan?"CAN_LOG":"OBD_LOG",index,passiveCan?"CAN":"OBD",id);
+  const int length=snprintf(out,capacity,"/%s/%02u_%s_%s.%s",
+    passiveCan?"CAN_LOG":"OBD_LOG",index,passiveCan?"CAN":"OBD",id,passiveCan?"ASC":"LOG");
   return length>=0&&size_t(length)<capacity;
+}
+template<class Storage>
+bool logSequenceUsed(Storage &storage,const char *path,bool passiveCan){
+  if(storage.exists(path))return true;
+  if(passiveCan)return false;
+  char legacy[48];const size_t n=strlen(path);
+  if(n<4||n>=sizeof legacy)return true;
+  memcpy(legacy,path,n+1);
+  memcpy(legacy+n-3,"ASC",3);if(storage.exists(legacy))return true;
+  memcpy(legacy+n-3,"TXT",3);return storage.exists(legacy);
 }
 inline const char *modeConfigPath(bool passiveCan){return passiveCan?CAN_CONFIG_PATH:OBD_CONFIG_PATH;}
 

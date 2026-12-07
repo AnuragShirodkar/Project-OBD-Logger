@@ -32,13 +32,13 @@ int main() {
   assert(!skidriveNumericId("SkiDrive_../x"));
   char path[48];
   assert(automatic::formatLogPath(path,sizeof path,1,"SkiDrive_1757338",false));
-  assert(!strcmp(path,"/OBD_LOG/01_OBD_1757338.ASC"));
+  assert(!strcmp(path,"/OBD_LOG/01_OBD_1757338.LOG"));
   assert(automatic::formatLogPath(path,sizeof path,1,"SkiDrive_1757338",true));
   assert(!strcmp(path,"/CAN_LOG/01_CAN_1757338.ASC"));
   assert(automatic::formatLogPath(path,sizeof path,999999,"SkiDrive_16777215",true));
   assert(!strcmp(path,"/CAN_LOG/999999_CAN_16777215.ASC"));
   assert(automatic::formatLogPath(path,sizeof path,1,"OBD_1757338",false));
-  assert(!strcmp(path,"/OBD_LOG/01_OBD_1757338.ASC"));
+  assert(!strcmp(path,"/OBD_LOG/01_OBD_1757338.LOG"));
   assert(automatic::formatLogPath(path,sizeof path,1,"OBD_1757338",true));
   assert(!strcmp(path,"/CAN_LOG/01_CAN_1757338.ASC"));
   assert(automatic::formatLogPath(path,sizeof path,2,"OBD_1757338",true));

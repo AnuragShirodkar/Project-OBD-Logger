@@ -27,6 +27,7 @@
 #include "ExitConfirmation.h"
 #include "ObdLinkStatus.h"
 #include "AutomaticRequests.h"
+#include "ObdTextFormat.h"
 constexpr char FIRMWARE_VERSION[]=SKIDRIVE_FIRMWARE_VERSION;
 automatic::CanStopGuard canStopGuard;
 bool firmwareUpdateRequested=false;
@@ -142,7 +143,7 @@ void transferCapture(){
   if(used>capturePeak)capturePeak=used;
 }
 uint32_t reportedCaptureDrops=0, captureDrained=0;
-struct LogLine {char text[320];};
+struct LogLine {char text[320];uint32_t reserveBytes;};
 LogLine emergencyLog[64];
 LogLine *logQueue=emergencyLog;
 unsigned logCapacity=64,logHead=0,logTail=0,logCount=0,logPeak=0;
@@ -155,18 +156,25 @@ bool loggingFault=false;
 bool canFooterWritten=false;
 char obdName[48]={};
 void queueConsole(const char *s);
-void obdWrite(const char *text){
-  if(logCount==logCapacity){++logDrops;loggingFault=true;return;}
-  snprintf(logQueue[logHead].text,sizeof(logQueue[logHead].text),"%s",text);
-  logHead=(logHead+1)%logCapacity;++logCount;if(logCount>logPeak)logPeak=logCount;
+// First fragment reserves the entire logical line before file rotation.
+void obdWriteReserved(const char *text,size_t reserved){
+  size_t remaining=strlen(text);
+  do{
+    if(logCount==logCapacity){++logDrops;loggingFault=true;return;}
+    LogLine &line=logQueue[logHead];
+    const size_t n=remaining<sizeof(line.text)-1?remaining:sizeof(line.text)-1;
+    memcpy(line.text,text,n);line.text[n]=0;line.reserveBytes=reserved;reserved=0;
+    logHead=(logHead+1)%logCapacity;++logCount;if(logCount>logPeak)logPeak=logCount;
+    text+=n;remaining-=n;
+  }while(remaining);
 }
-// OBD explanations/payload fragments are complete ASC comment lines, so even
-// mid-payload rotation cannot create a fake/uncommented CAN event.
+void obdWrite(const char *text){obdWriteReserved(text,strlen(text));}
 void exchangeWrite(const char *text){
-  ascComments.write(text,obdWrite);
+  if(canMode())ascComments.write(text,obdWrite);
+  else obdWrite(text);
 }
 void obdStatus(const char *text,uint32_t id=0){
-  const char *prefix=logTimeReady()?"// ":"// PRE_START power_on_ms ";
+  const char *prefix=logTimeReady()?(canMode()?"// ":""):(canMode()?"// PRE_START power_on_ms ":"PRE_START power_on_ms ");
   char line[180];if(id)snprintf(line,sizeof line,"%s%7lu  %s %03lX\n",prefix,(unsigned long)logMilliseconds(millis()),text,(unsigned long)id);
   else snprintf(line,sizeof line,"%s%7lu  %s\n",prefix,(unsigned long)logMilliseconds(millis()),text);
   obdWrite(line);
@@ -191,7 +199,7 @@ void pumpConsole(){
 }
 void recordAt(uint32_t when,const char *kind,uint32_t id,const char *text){
   char line[320];
-  const char *prefix=logTimeReady()?"// ":"// PRE_START power_on_ms ";
+  const char *prefix=logTimeReady()?(canMode()?"// ":""):(canMode()?"// PRE_START power_on_ms ":"PRE_START power_on_ms ");
   when=logMilliseconds(when);
   if(id)snprintf(line,sizeof line,"%s%7lu  %s  %03lX  %s\n",prefix,(unsigned long)when,kind,(unsigned long)id,text?text:"");
   else snprintf(line,sizeof line,"%s%7lu  %s  %s\n",prefix,(unsigned long)when,kind,text?text:"");
@@ -203,28 +211,35 @@ void recordAt(uint32_t when,const char *kind,uint32_t id,const char *text){
 void note(const char *kind,const char *text){recordAt(millis(),kind,0,text);}
 void raw(const char *kind,const obd::Frame &f,uint32_t when){
   const uint64_t captured=captureNowUs();
-  if(!strcmp(kind,"TX_SUBMIT"))logTimebase.start(captured,when);
+  if(!strcmp(kind,"TX_SUBMIT")){logTimebase.start(captured,when);traceRequestAt=when;}
   uint64_t elapsed=0;if(!logElapsed(captured,elapsed))return;
   char line[128];
-  if(automatic::formatCanAsc(line,sizeof line,elapsed,
-      f.id,f.extended,false,f.len,f.data,true))obdWrite(line);
-  else {note("ASC_TX_FORMAT_ERROR","Invalid outgoing CAN frame");loggingFault=true;}
+  if(automatic::formatObdCan(line,sizeof line,"TX",f.extended,f.id,elapsed/1000,false,f.len,f.data))obdWrite(line);
+  else {note("OBD_TX_FORMAT_ERROR","Invalid outgoing CAN frame");loggingFault=true;}
 }
 bool openLogSegment();
 bool writeHeaders();
-bool writeCanFooter(){
+bool writeLogFooter(bool finalClosure){
   if(canFooterWritten)return true;
-  const size_t written=obdfile.write((const uint8_t*)automatic::CAN_ASC_END,automatic::CAN_ASC_END_SIZE);
+  char footer[automatic::OBD_TEXT_FOOTER_RESERVE+1];
+  const char *text=automatic::CAN_ASC_END;
+  size_t n=automatic::CAN_ASC_END_SIZE;
+  if(!canMode()){
+    uint64_t elapsed=0;const bool anchored=logElapsed(captureNowUs(),elapsed);
+    if(!automatic::formatObdTextFooter(footer,sizeof footer,anchored?elapsed/1000:millis(),finalClosure,!anchored))return false;
+    text=footer;n=strlen(text);
+  }
+  const size_t written=obdfile.write((const uint8_t*)text,n);
   storageUsed+=written;
-  if(written!=automatic::CAN_ASC_END_SIZE){sdBytesUnwritten+=automatic::CAN_ASC_END_SIZE-written;return false;}
+  if(written!=n){sdBytesUnwritten+=n-written;return false;}
   canFooterWritten=true;return true;
 }
 // Rotate before a batch would cross the cap, including during a long exchange.
 // Capture interrupts remain enabled; queued data is written to the new segment.
 void prepareLogBatch(size_t pending){
-  const size_t reserve=automatic::CAN_ASC_END_SIZE;
+  const size_t reserve=canMode()?automatic::CAN_ASC_END_SIZE:automatic::OBD_TEXT_FOOTER_RESERVE;
   if(!sdGood||!pending||!automatic::needsLogRotation(obdfile.size(),pending+reserve))return;
-  if(!writeCanFooter()){
+  if(!writeLogFooter(false)){
     ++sdFailures;sdGood=false;loggingFault=true;queueConsole("LOG_ROTATION_FOOTER_FAILED\n");return;
   }
   obdfile.flush();
@@ -253,26 +268,26 @@ bool fileWriteError(){return obdfile.getWriteError();}
 void flushFiles(){obdfile.flush();}
 void closeFiles(){obdfile.close();}
 bool writeHeaders(){
-  char header[768];
-  if(!automatic::formatCanAscHeader(header,sizeof header,FIRMWARE_VERSION,loggerName,obdName,
-                                  config.bitrate,configFingerprint,canMode()))return false;
+  char header[1200];
+  const bool valid=canMode()?
+    automatic::formatCanAscHeader(header,sizeof header,FIRMWARE_VERSION,loggerName,obdName,
+                                  config.bitrate,configFingerprint,true):
+    automatic::formatObdTextHeader(header,sizeof header,FIRMWARE_VERSION,loggerName,obdName,
+      config.bitrate,configFingerprint,config.address.extended,config.address.tx,config.address.rx,
+      config.automaticRequests,config.count,config.roundDelaySec);
+  if(!valid)return false;
   size_t n=strlen(header),written=obdfile.write((const uint8_t*)header,n);
   storageUsed+=written;if(written!=n)return false;
-  if(!canMode()){
-    snprintf(header,sizeof header,"// OBD: %u-bit TX %lX RX %lX; request entries %u; selection %s; round delay %lu seconds\n"
-      "// Automatic entries are finalized after discovery; see AUTO_POLL_READY\n"
-      "// Tx time: mailbox submission; Rx time: software capture; comments use elapsed milliseconds\n"
-      "// PRE_START/PRE_REQUEST_RX_POWER_ON comments retain explicitly marked power-on time\n",
-      config.address.extended?29:11,(unsigned long)config.address.tx,
-      (unsigned long)config.address.rx,unsigned(config.count),config.automaticRequests?"automatic":"configured",(unsigned long)config.roundDelaySec);
-    n=strlen(header);written=obdfile.write((const uint8_t*)header,n);storageUsed+=written;
-    if(written!=n)return false;
-  }
   return true;
 }
 void pumpLog(){
   if(!logCount)return;
-  const char *line=logQueue[logTail].text;size_t n=strlen(line);
+  const LogLine &entry=logQueue[logTail];
+  const char *line=entry.text;size_t n=strlen(line);
+  if(!canMode()&&entry.reserveBytes&&
+     automatic::needsObdGroupRotation(obdfile.size(),obdBatchUsed,entry.reserveBytes)){
+    writeBatch();prepareLogBatch(entry.reserveBytes);
+  }
   if(obdBatchUsed+n>sizeof(obdBatch))writeBatch();
   memcpy(obdBatch+obdBatchUsed,line,n);obdBatchUsed+=n;
   queueConsole(line);
@@ -354,7 +369,7 @@ void markCommunicationLost(const char *reason){
 void traceExchangeRequest(uint32_t now){
   if(!traceRequestLength)return;
   obd::traceRequest(exchangeWrite,logMilliseconds(now),traceRequestBytes,traceRequestLength);
-  obd::tracePayload(exchangeWrite,"TX",addressing.tx,logMilliseconds(traceRequestAt),traceRequestBytes,traceRequestLength);
+  automatic::traceObdPayload(obdWriteReserved,"TX",addressing.tx,logMilliseconds(traceRequestAt),traceRequestBytes,traceRequestLength);
   traceExchangeShown=true;
 }
 class HardwareSink:public obd::Sink{
@@ -417,13 +432,13 @@ public:
       }
     }
     if(n){
-      if(!strcmp(kind,"INVALID_LENGTH")||!strcmp(kind,"INVALID_VALUE"))obdStatus(kind,id);
+      if(strcmp(kind,"POSITIVE")&&strcmp(kind,"NEGATIVE")&&strcmp(kind,"RESPONSE_PENDING"))obdStatus(kind,id);
       if(discovery.busy()){
         bool known=false;for(size_t i=0;i<discovery.count;++i)if(discovery.ecus[i].id==id)known=true;
         if(!known){char line[100];snprintf(line,sizeof line,"%7lu  ECU %u detected, Identifier %03lX\n",(unsigned long)logMilliseconds(millis()),unsigned(discovery.count),(unsigned long)id);exchangeWrite(line);}
       }
       traceExchangeRequest(millis());
-      obd::tracePayload(exchangeWrite,"RX",id,logMilliseconds(millis()),p,n);
+      automatic::traceObdPayload(obdWriteReserved,"RX",id,logMilliseconds(millis()),p,n);
       exchangeWrite("\n");
     }
     if(discovery.busy()&&n&&(!strcmp(kind,"POSITIVE")||!strcmp(kind,"NEGATIVE")||!strcmp(kind,"RESPONSE_PENDING")))
@@ -488,7 +503,7 @@ void exposeSD(){
 bool openLogSegment(){
   for(;nextLogIndex<1000000;++nextLogIndex){
     if(!automatic::formatLogPath(obdName,sizeof obdName,nextLogIndex,loggerName,canMode()))return false;
-    if(!SD.exists(obdName)){
+    if(!automatic::logSequenceUsed(SD,obdName,canMode())){
       obdfile=SD.open(obdName,FILE_WRITE);++nextLogIndex;
       if(obdfile){canFooterWritten=false;return true;}
       closeFiles();return false;
@@ -1014,8 +1029,9 @@ void loop(){
           // Preserve pre-request matching traffic without inventing a zero or
           // underflowed ASC time before the first OBD request establishes zero.
           obd::traceCan(exchangeWrite,"PRE_REQUEST_RX_POWER_ON",f.extended,f.id,c.ms,f.data,f.len,c.frame.flags.remote);
-        }else if(automatic::formatCanAsc(line,sizeof line,elapsed,f.id,f.extended,
-                                   c.frame.flags.remote,f.len,f.data)){
+        }else if(canMode()?
+          automatic::formatCanAsc(line,sizeof line,elapsed,f.id,f.extended,c.frame.flags.remote,f.len,f.data):
+          automatic::formatObdCan(line,sizeof line,"RX",f.extended,f.id,elapsed/1000,c.frame.flags.remote,f.len,f.data)){
           obdWrite(line);
         }else {note("CAN_FRAME_INVALID","Classical CAN ID/DLC cannot be represented");loggingFault=true;}
       } // OBD keeps matching raw frames, including late/unmatched/malformed ones.
@@ -1234,7 +1250,7 @@ void loop(){
     bool ok=automatic::updateClosureSafe(configGood,sdGood,loggingFault,canStopGuard.safe(),
       sdFailures,logDrops,captureDrops,hardwareOverruns,sdBytesUnwritten);
     if(obdfile){
-      if(sdGood&&!writeCanFooter()){++sdFailures;sdGood=false;loggingFault=true;ok=false;}
+      if(sdGood&&!writeLogFooter(true)){++sdFailures;sdGood=false;loggingFault=true;ok=false;}
       flushFiles();
       if(fileWriteError()){++sdFailures;loggingFault=true;ok=false;}
       closeFiles();
