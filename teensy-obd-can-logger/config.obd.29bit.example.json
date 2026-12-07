@@ -1,0 +1,13 @@
+{
+  "version": 2,
+  "operating_mode": "obd",
+  "bitrate": 500000,
+  "address_bits": 29,
+  "tx_id": "18DB33F1",
+  "rx_id": "0",
+  "startup_delay_ms": 500,
+  "run_duration_ms": 0,
+  "response_timeout_ms": 70,
+  "round_delay_sec": 0,
+  "requests": []
+}

@@ -13,3 +13,5 @@ Validation: all 28 host executables completed successfully and the Teensy 4.1 se
 Final build: FLASH code 179368, data 50220, headers 9000; RAM1 variables 239040, code 176392, padding 20216, local free 88640; RAM2 variables 28800, heap free 495488 bytes. HEX SHA-256: 10b993e1e4a613bb3b2d9a392835df59e1b65c4e7542a2ae3bdc45759888ea33.
 
 Not flashed in this task. Last verified device firmware remains dev26. Required physical checks: mixed-format ECU simulator plus simultaneous Kvaser capture, one-format-only networks, eight responders per format/overflow, late replies and pending/multi-frame transfers, Mode 04 absence in combined mode, CONFIG ERROR to SD navigation, active upload preventing SD exit, finished-copy confirmation and USB reconnection back to the selector. Host tests and compilation cannot demonstrate perfect operation or zero loss on real hardware.
+
+Superseded by user decision in dev29: combined addressing was removed before deployment. This report describes the historical unflashed experiment, not current supported behavior.

@@ -15,20 +15,19 @@ inline const char *decimalMilliseconds(char (&storage)[21],uint64_t ms){
 inline bool formatObdTextHeader(char *out,size_t capacity,const char *firmware,const char *logger,
                                 const char *file,uint32_t bitrate,uint32_t fingerprint,
                                 bool extended,uint32_t tx,uint32_t rx,bool automaticRequests,
-                                size_t entries,uint32_t roundDelay,bool dual=false){
-  char txText[32];snprintf(txText,sizeof txText,"%lX",(unsigned long)tx);
+                                size_t entries,uint32_t roundDelay){
   const int n=snprintf(out,capacity,
     SKIDRIVE_PRODUCT_LABEL "\nFirmware:         %s\nDevice ID:        %s\n"
     "Hardware:         " SKIDRIVE_HARDWARE_REVISION "\nFile:             %s\n"
     "Log format:       OBD request/response text\nProtocol:         OBD over CAN (ISO-TP)\n"
-    "Bitrate:          %lu bit/s\nAddress bits:     %s\nTransmit ID:      %s\nReceive ID:       %lX\n"
+    "Bitrate:          %lu bit/s\nAddress bits:     %u\nTransmit ID:      %lX\nReceive ID:       %lX\n"
     "Config FNV1a:     %08lX\nRequest selection:%s; entries %u; round delay %lu seconds\n"
     "Automatic entries are finalized after discovery; see AUTO_POLL_READY.\n"
     "Time: elapsed milliseconds from first submitted OBD request.\n"
     "PRE_START / PRE_REQUEST_RX_POWER_ON explicitly mark earlier power-on time.\n"
     "TX-CAN time means mailbox submission; RX-CAN time means software capture.\n"
     "TX/RX blocks contain request bytes and fully assembled response bytes.\n\n",
-    firmware,logger,file,(unsigned long)bitrate,dual?"11 and 29":extended?"29":"11",dual?"7DF / 18DB33F1":txText,(unsigned long)rx,
+    firmware,logger,file,(unsigned long)bitrate,extended?29:11,(unsigned long)tx,(unsigned long)rx,
     (unsigned long)fingerprint,automaticRequests?"automatic":"configured",unsigned(entries),(unsigned long)roundDelay);
   return n>=0&&size_t(n)<capacity;
 }

@@ -51,10 +51,10 @@ try {
   if ($LASTEXITCODE) { throw 'Config test compilation failed' }
   & ./build/test_config.exe
   if ($LASTEXITCODE) { throw 'Config tests failed' }
-  & g++ -std=c++11 -Wall -Wextra -Werror "-I$ArduinoJson" tests/test_dual_address.cpp -o build/test_dual_address.exe
-  if ($LASTEXITCODE) { throw 'Dual addressing compilation failed' }
-  & ./build/test_dual_address.exe
-  if ($LASTEXITCODE) { throw 'Dual addressing tests failed' }
+  & g++ -std=c++11 -Wall -Wextra -Werror "-I$ArduinoJson" tests/test_address_selection.cpp -o build/test_address_selection.exe
+  if ($LASTEXITCODE) { throw 'Address selection compilation failed' }
+  & ./build/test_address_selection.exe
+  if ($LASTEXITCODE) { throw 'Address selection tests failed' }
   & g++ -std=c++11 -Wall -Wextra -Werror "-I$ArduinoJson" tests/test_auto_requests.cpp -o build/test_auto_requests.exe
   if ($LASTEXITCODE) { throw 'Automatic requests compilation failed' }
   & ./build/test_auto_requests.exe
