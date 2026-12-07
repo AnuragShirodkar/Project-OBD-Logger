@@ -10,4 +10,10 @@ Validation: ./test.ps1 completed all 28 host executables including the layout re
 
 Memory: FLASH code 176552, data 41004, headers 8744; RAM1 variables 230944, code 173576, padding 23032, local free 96736; RAM2 variables 28800, heap free 495488 bytes. HEX SHA-256: 4fd9a5616183c4d870d17aff085e92f366417e2c68162e73707328bc23884ff8.
 
-Not flashed in this task; last verified physical unit remains dev26. No SD files/configuration were changed. Physical single-format 11/29-bit ECU tests, Mode 04 button/confirmation checks and dev27 fault/SD-exit file-transfer tests remain required. Compilation and host tests alone do not demonstrate those hardware behaviors.
+At completion of source validation, dev29 was not yet flashed and the last verified device firmware was dev26. No SD files/configuration were changed. Physical single-format 11/29-bit ECU tests, Mode 04 button/confirmation checks and dev27 fault/SD-exit file-transfer tests remain required. Compilation and host tests alone do not demonstrate those hardware behaviors.
+
+## Requested installation and USB verification
+
+Subsequently installed dev29 on SkiDrive_1757338 after identity/profile checks and prepare_update returned ready with no logging fault and zero SD failures/log drops/capture drops. The previous dev26 recording was already closed (stop reason User confirmed exit to menu). One USB application target was present. Verified the HEX SHA-256 above and used the standalone loader hidden; programming and booting completed with exit zero.
+
+After restart, device_info confirmed the same permanent ID SkiDrive_1757338, firmware 1.2.1-dev29, profile SKIDRIVE_T41_PROTO_A, operating_mode unknown at the startup selector, SD mounted and OLED ready. logging_fault was false; sd_failures/log_drops/capture_drops/can_esr1 were zero. No configuration was rewritten and no recording was started by this verification. USB replies and loader output remain locally under ignored build/dev29-bench/. Physical button/SD transfer/11-bit and 29-bit ECU checks remain separate from this USB installation verification.
