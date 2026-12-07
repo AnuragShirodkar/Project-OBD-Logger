@@ -6,12 +6,16 @@ namespace automatic {
 enum class OperatingMode { Obd, Can };
 inline const char *modeName(OperatingMode mode){return mode==OperatingMode::Can?"can":"obd";}
 constexpr unsigned MAX_CONFIG_REQUESTS=256;
+// Four one-byte identifier spaces, excluding 00/20/.../E0 support queries.
+// Explicit JSON still has its separate 256-entry limit.
+constexpr unsigned MAX_AUTO_REQUESTS=4*248;
 constexpr size_t MAX_CONFIG_BYTES=32768;
 inline bool configSizeAllowed(size_t bytes){return bytes<=MAX_CONFIG_BYTES;}
 struct Config {
   OperatingMode mode=OperatingMode::Obd;
   uint32_t bitrate=500000,startup=5000,duration=0,responseTimeout=70,roundDelaySec=0;
-  obd::Address address; Job jobs[MAX_CONFIG_REQUESTS];size_t count=0;
+  bool automaticRequests=false;
+  obd::Address address; Job jobs[MAX_AUTO_REQUESTS];size_t count=0;
 };
 inline bool hexId(const char *s,uint32_t &id){
   if(!s||!*s)return false;
@@ -68,9 +72,11 @@ inline bool parseConfig(JsonVariantConst input,Config &c,const char *&error){
   if(c.address.tx>limit||c.address.rx>limit||(!c.address.rx&&c.address.tx!=functional)||(c.address.rx&&c.address.tx==functional)||c.address.rx==c.address.tx){error="Invalid functional/physical address pair";return false;}
   if(!readUInt(o,"startup_delay_ms",c.startup,0,600000)||!readUInt(o,"run_duration_ms",c.duration,0,86400000)||!readUInt(o,"response_timeout_ms",c.responseTimeout,70,70)){error="Timing outside allowed range; OBD initial response timeout is fixed at 70 ms";return false;}
   if(c.duration&&c.duration<1000){error="Nonzero run duration must be at least 1000 ms";return false;}
-  if(!o["requests"].is<JsonArrayConst>()){error="requests must be an array";return false;}
+  if(o["requests"].isUnbound()){c.automaticRequests=true;error=nullptr;return true;}
+  if(!o["requests"].is<JsonArrayConst>()){error="requests must be an array or omitted for automatic polling";return false;}
   JsonArrayConst a=o["requests"].as<JsonArrayConst>();
-  if(a.size()<1||a.size()>MAX_CONFIG_REQUESTS){error="Use 1 to 256 requests";return false;}
+  if(a.size()>MAX_CONFIG_REQUESTS){error="Use 1 to 256 requests";return false;}
+  if(!a.size()){c.automaticRequests=true;error=nullptr;return true;}
   for(JsonVariantConst v:a){
     if(!v.is<JsonObjectConst>())return false;
     JsonObjectConst item=v.as<JsonObjectConst>();

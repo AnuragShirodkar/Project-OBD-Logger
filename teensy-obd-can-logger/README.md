@@ -1,6 +1,6 @@
 # SkiDrive OBD/CAN Logger
 
-Current firmware: **1.2.1-dev23**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
+Current firmware: **1.2.1-dev24**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
 
 ## Startup and the single button
 
@@ -17,7 +17,7 @@ Outside the warning and selection menu, a 2-second hold in OBD operation queues 
 - `/OBD_LOG/01_OBD_<serial>.ASC`: OBD recordings.
 - `/CAN_LOG/01_CAN_<serial>.ASC`: passive CAN recordings.
 
-**Each configuration has its own 32 KiB (32768-byte) maximum**, including whitespace. This is not a shared allowance. OBD permits 1–256 unique configured requests. Copy the named examples from this folder, preserving vehicle-specific requests. Named files take precedence by presence. Only when neither exists is the legacy `/CONFIG/config.json`, then `/config.json`, considered. Invalid selected files show CONFIG ERROR and do not start CAN; they do not cause a silent mode substitution or default PID scan. Select SD to correct them, then restart.
+**Each configuration has its own 32 KiB (32768-byte) maximum**, including whitespace. This is not a shared allowance. OBD permits up to 256 unique explicit requests. An empty or omitted requests array in an otherwise valid OBD configuration selects automatic supported-identifier polling (Modes 01/02/06/09). Null or malformed requests remain errors. Copy the named examples from this folder, preserving vehicle-specific requests. Named files take precedence by presence. Only when neither exists is the legacy `/CONFIG/config.json`, then `/config.json`, considered. Invalid selected files show CONFIG ERROR and do not start CAN; they do not cause a silent mode substitution or default PID scan. Select SD to correct them, then restart.
 
 Existing configurations and logs are never deleted or moved. The next unused mode-specific sequence is used. Files rotate before exceeding 250,000,000 bytes including metadata/footer. Rotation preserves the recording's timestamp origin and counters.
 
@@ -32,6 +32,8 @@ ISO-TP assembly and NRC 78 pending replies retain their longer limits: 1-second 
 Generate request objects with `request` only, such as `{"request":"02 03 00"}`. Old valid `interval_ms` values are accepted for migration but ignored. `response_timeout_ms` may be omitted or set to 70; another value is rejected. Modes 04/05/08 are not configurable polling jobs. Mode 04 remains deliberate button operation.
 
 Optional `round_delay_sec` (0–86400 whole seconds, OBD only) waits after a complete enabled-request round is saved before repeating. Omitted or 0 retains continuous polling. During a deliberate wait, scheduled requests/probes pause and OLED shows a countdown without a false link-loss error. See [round delay](docs/obd-round-delay.md) and the 15-request `config.obd.round-delay.example.json` (100 seconds). CAN configuration/capture is unchanged.
+
+Automatic supported polling: use `"requests": []` or omit requests to generate a unique list from confirmed support maps for Modes 01, 02 (frame 00), 06 and 09. The runtime array accommodates up to 992 generated entries; the explicit JSON limit remains 256. Missing/invalid JSON is not a trigger. If no identifiers are confirmed, show NO PIDS and retry discovery after five seconds. Modes 03/07/0A are not automatically added, and Mode 04 stays button-only. See [automatic polling](docs/automatic-supported-polling.md) and `config.obd.auto.example.json`. This does not change CAN mode.
 
 ## CAN capture, time and communication loss
 

@@ -4,7 +4,7 @@
 #include <iostream>
 bool parse(const char *text){JsonDocument d;assert(!deserializeJson(d,text));automatic::Config c;const char *error;return automatic::parseConfig(d.as<JsonVariantConst>(),c,error);}
 int main(){
-  for(const char *example:{"config.obd.example.json","config.can.example.json","config.template.json","config.obd.round-delay.example.json"}){
+  for(const char *example:{"config.obd.example.json","config.can.example.json","config.template.json","config.obd.round-delay.example.json","config.obd.auto.example.json"}){
     std::ifstream input(example);assert(input);JsonDocument exampleDocument;
     assert(!deserializeJson(exampleDocument,input));automatic::Config exampleConfig;const char *why;
     assert(automatic::parseConfig(exampleDocument.as<JsonVariantConst>(),exampleConfig,why));
@@ -68,10 +68,18 @@ int main(){
   entries.remove(256);capacity["requests"][255]["request"]="01 00";
   assert(!automatic::parseConfig(capacity.as<JsonVariantConst>(),large,error));
   assert(!strcmp(error,"Duplicate request"));
-  entries.clear();assert(!automatic::parseConfig(capacity.as<JsonVariantConst>(),large,error));
+  entries.clear();assert(automatic::parseConfig(capacity.as<JsonVariantConst>(),large,error));
+  assert(large.automaticRequests&&large.count==0);
+  capacity.remove("requests");assert(automatic::parseConfig(capacity.as<JsonVariantConst>(),large,error));
+  assert(large.automaticRequests&&large.count==0);
+  for(const char *bad:{"null","true","1","\"auto\"","{}"}){
+    std::string text=std::string("{\"version\":2,\"operating_mode\":\"obd\",\"requests\":")+bad+"}";
+    assert(!parse(text.c_str()));
+  }
   // Keep scheduler timing tests independent of the shipped request list.
   JsonDocument fixture;assert(!deserializeJson(fixture,R"({"version":1,"requests":[{"request":"01 0C","interval_ms":10},{"request":"02 0C 00","interval_ms":10},{"request":"03","interval_ms":10},{"request":"07","interval_ms":10},{"request":"0A","interval_ms":10},{"request":"09 02","interval_ms":1000}]})"));
   assert(automatic::parseConfig(fixture.as<JsonVariantConst>(),c,error));
+  assert(!c.automaticRequests);
   assert(parse(R"({"version":1,"requests":[{"request":"03","interval_ms":10}]})"));
   assert(!parse(R"({"version":1,"requests":[{"request":"04","interval_ms":10}]})"));
   assert(!parse(R"({"version":1,"requests":[{"request":"02 0C","interval_ms":10}]})"));

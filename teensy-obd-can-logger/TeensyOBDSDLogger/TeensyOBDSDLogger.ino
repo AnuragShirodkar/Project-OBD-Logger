@@ -26,6 +26,7 @@
 #include "RoundDelay.h"
 #include "ExitConfirmation.h"
 #include "ObdLinkStatus.h"
+#include "AutomaticRequests.h"
 constexpr char FIRMWARE_VERSION[]=SKIDRIVE_FIRMWARE_VERSION;
 automatic::CanStopGuard canStopGuard;
 bool firmwareUpdateRequested=false;
@@ -42,6 +43,8 @@ const char *stopDisplay="Stopped";
 const char *lastStopReason="none";
 automatic::Discovery discovery;
 bool discoveryStarted=false;
+bool automaticScanWaiting=false;
+uint32_t nextAutomaticScan=0;
 uint8_t traceRequestBytes[7]={};size_t traceRequestLength=0;
 uint32_t traceRequestAt=0;
 bool traceExchangeShown=false;
@@ -194,7 +197,7 @@ void recordAt(uint32_t when,const char *kind,uint32_t id,const char *text){
   else snprintf(line,sizeof line,"%s%7lu  %s  %s\n",prefix,(unsigned long)when,kind,text?text:"");
   // Keep the readable trace free of periodic scheduler/debug records.
   // Preserve faults, button actions, and final health counters in the sole log.
-  if(closing||strstr(kind,"ERROR")||strstr(kind,"FAILED")||strstr(kind,"OVERFLOW")||strstr(kind,"OVERRUN")||!strcmp(kind,"BUS_OFF")||!strncmp(kind,"COMM_",5)||!strncmp(kind,"EXIT_",5)||!strncmp(kind,"ROUND_",6)||!strncmp(kind,"MODE04_",7)||!strncmp(kind,"PID_FILTER",10))obdWrite(line);
+  if(closing||strstr(kind,"ERROR")||strstr(kind,"FAILED")||strstr(kind,"OVERFLOW")||strstr(kind,"OVERRUN")||!strcmp(kind,"BUS_OFF")||!strncmp(kind,"AUTO_",5)||!strncmp(kind,"COMM_",5)||!strncmp(kind,"EXIT_",5)||!strncmp(kind,"ROUND_",6)||!strncmp(kind,"MODE04_",7)||!strncmp(kind,"PID_FILTER",10))obdWrite(line);
   else queueConsole(line);
 }
 void note(const char *kind,const char *text){recordAt(millis(),kind,0,text);}
@@ -256,11 +259,12 @@ bool writeHeaders(){
   size_t n=strlen(header),written=obdfile.write((const uint8_t*)header,n);
   storageUsed+=written;if(written!=n)return false;
   if(!canMode()){
-    snprintf(header,sizeof header,"// OBD: %u-bit TX %lX RX %lX; configured requests %u; round delay %lu seconds\n"
+    snprintf(header,sizeof header,"// OBD: %u-bit TX %lX RX %lX; request entries %u; selection %s; round delay %lu seconds\n"
+      "// Automatic entries are finalized after discovery; see AUTO_POLL_READY\n"
       "// Tx time: mailbox submission; Rx time: software capture; comments use elapsed milliseconds\n"
       "// PRE_START/PRE_REQUEST_RX_POWER_ON comments retain explicitly marked power-on time\n",
       config.address.extended?29:11,(unsigned long)config.address.tx,
-      (unsigned long)config.address.rx,unsigned(config.count),(unsigned long)config.roundDelaySec);
+      (unsigned long)config.address.rx,unsigned(config.count),config.automaticRequests?"automatic":"configured",(unsigned long)config.roundDelaySec);
     n=strlen(header);written=obdfile.write((const uint8_t*)header,n);storageUsed+=written;
     if(written!=n)return false;
   }
@@ -652,6 +656,7 @@ void resetRunState(){
   discovery=automatic::Discovery();schedule=automatic::Schedule();
   canStopGuard=automatic::CanStopGuard();
   discoveryStarted=connectionProbe=probeNeeded=obdReplySeen=responseSeen=transactionEnded=false;
+  automaticScanWaiting=false;nextAutomaticScan=0;
   missedProbes=0;lastContact=lastObdReplyAt=0;
   traceRequestLength=0;traceExchangeShown=false;transaction=0;
   stopDisplay="Stopped";lastStopReason="none";ascComments=automatic::AscComments();
@@ -857,13 +862,14 @@ void updateDisplay(){
   const bool lost=!canMode()&&automatic::obdLinkLost(missedProbes,communicationLost,communicationRecovery.active());
   const bool fault=loggingFault || (closing&&!configGood) ||
     (finished&&!completedClean);
-  const bool flowing=recentReply && !intentionalWait && !closing && !finished && !fault;
+  const bool flowing=recentReply && !intentionalWait && !automaticScanWaiting && !closing && !finished && !fault;
 
   const bool linkError=configGood&&!closing&&!finished&&
     (communicationLost||communicationRecovery.active()||(canMode()&&running&&!recentReply)||lost);
   const char *badge=(fault||linkError)?"ERROR":sdMode?"USB":flowing?"LIVE":"WAIT";
 
   const char *status=running?"RECORDING":"CONNECTING";
+  if(config.automaticRequests&&automaticScanWaiting)status="NO PIDS";
   char roundStatus[24];
   if(intentionalWait){
     if(roundDelay.needsSave())status="SAVING";
@@ -1079,13 +1085,17 @@ void loop(){
         }
         if(rediscoveryRequested&&!communicationRecovery.active()&&!closing){
           rediscoveryRequested=false;running=false;discoveryStarted=false;discovery=automatic::Discovery();
+          automaticScanWaiting=false;nextAutomaticScan=0;
+          if(config.automaticRequests)config.count=0;
           setupAt=millis()-config.startup;
           for(size_t i=0;i<config.count;++i)config.jobs[i].enabled=true;
         }
       }
       uint32_t now=millis();
-      if(!closing&&!running&&!stopRequested&&!communicationLost&&!communicationRecovery.active()&&uint32_t(now-setupAt)>=config.startup){
+      if(!closing&&!running&&!stopRequested&&!communicationLost&&!communicationRecovery.active()&&uint32_t(now-setupAt)>=config.startup&&
+         (!automaticScanWaiting||int32_t(now-nextAutomaticScan)>=0)){
         if(!discoveryStarted){
+          automaticScanWaiting=false;
           discoveryStarted=true;discovery.begin(false);obdStatus("Connecting...");
           note("DISCOVERY_START","Modes 01/02(frame 00)/06/09; at most two attempts per range; collecting expected-responder maps");
         }
@@ -1099,27 +1109,49 @@ void loop(){
         }else {
           char b[140];snprintf(b,sizeof b,"ECUs=%u overflow=%u; maps used for early completion and conservative PID filtering",unsigned(discovery.count),unsigned(discovery.overflow));note("DISCOVERY_DONE",b);
           if(!discovery.count)note("DISCOVERY_UNKNOWN","No valid support maps; absence is not proof of unsupported data");
-          for(size_t e=0;e<discovery.count;++e)for(size_t j=0;j<config.count;++j){
-            const auto &job=config.jobs[j];auto support=discovery.support(e,job.bytes[0],job.length>1?job.bytes[1]:0,job.length>2?job.bytes[2]:0);
-            snprintf(b,sizeof b,"job=%u mode=%02X identifier=%02X frame=%02X status=%s",unsigned(j+1),job.bytes[0],job.length>1?job.bytes[1]:0,job.length>2?job.bytes[2]:0,automatic::Discovery::name(support));
-            recordAt(millis(),"DISCOVERY_SUPPORT",discovery.ecus[e].id,b);
+          bool automaticReady=true;
+          if(config.automaticRequests){
+            const auto result=automatic::buildAutomaticRequests(discovery,config.jobs,automatic::MAX_AUTO_REQUESTS,config.count);
+            automaticReady=result==automatic::AutoRequestResult::Ready;
+            if(result==automatic::AutoRequestResult::CapacityExceeded||result==automatic::AutoRequestResult::ScanActive){
+              loggingFault=true;note("AUTO_POLL_FAILED","Generated request list could not be built completely; no truncation permitted");
+              stopRun("Automatic request generation failed");
+            }else if(!automaticReady){
+              automaticScanWaiting=true;nextAutomaticScan=millis()+5000;discoveryStarted=false;
+              note("AUTO_POLL_EMPTY","No confirmed supported identifiers; no guessed PID requests; retry discovery in 5 seconds");
+            }else {
+              snprintf(b,sizeof b,"generated=%u capacity=%u; modes 01/02(frame 00)/06/09; one job per advertised identifier; inventory_overflow=%u",
+                unsigned(config.count),unsigned(automatic::MAX_AUTO_REQUESTS),unsigned(discovery.overflow));
+              note("AUTO_POLL_READY",b);
+              if(discovery.overflow)note("AUTO_DISCOVERY_INCOMPLETE","More than 8 responders; polling known positive evidence only; list is not a complete vehicle inventory");
+            }
           }
-          size_t enabledCount=0;
-          for(size_t j=0;j<config.count;++j){
-            auto &job=config.jobs[j];auto support=discovery.requestSupport(job.bytes,job.length);
-            job.enabled=support!=automatic::Discovery::Unsupported;
-            if(job.enabled)++enabledCount;
-            snprintf(b,sizeof b,"job=%u mode=%02X identifier=%02X frame=%02X action=%s reason=%s",
-              unsigned(j+1),job.bytes[0],job.length>1?job.bytes[1]:0,job.length>2?job.bytes[2]:0,
-              job.enabled?"KEEP":"SKIP",support==automatic::Discovery::Unsupported?"ALL_DISCOVERED_ECUS_UNSUPPORTED":automatic::Discovery::name(support));
-            note("PID_FILTER",b);
+          if(automaticReady&&!closing){
+            // Automatic entries already have positive evidence. Avoid emitting an
+            // ECU-by-job debug matrix for a potentially 992-entry generated list.
+            if(!config.automaticRequests)for(size_t e=0;e<discovery.count;++e)for(size_t j=0;j<config.count;++j){
+              const auto &job=config.jobs[j];auto support=discovery.support(e,job.bytes[0],job.length>1?job.bytes[1]:0,job.length>2?job.bytes[2]:0);
+              snprintf(b,sizeof b,"job=%u mode=%02X identifier=%02X frame=%02X status=%s",unsigned(j+1),job.bytes[0],job.length>1?job.bytes[1]:0,job.length>2?job.bytes[2]:0,automatic::Discovery::name(support));
+              recordAt(millis(),"DISCOVERY_SUPPORT",discovery.ecus[e].id,b);
+            }
+            size_t enabledCount=0;
+            for(size_t j=0;j<config.count;++j){
+              auto &job=config.jobs[j];auto support=discovery.requestSupport(job.bytes,job.length);
+              job.enabled=support!=automatic::Discovery::Unsupported;
+              if(job.enabled)++enabledCount;
+              snprintf(b,sizeof b,"job=%u mode=%02X identifier=%02X frame=%02X action=%s reason=%s",
+                unsigned(j+1),job.bytes[0],job.length>1?job.bytes[1]:0,job.length>2?job.bytes[2]:0,
+                job.enabled?"KEEP":"SKIP",config.automaticRequests?"AUTO_CONFIRMED_MAP":support==automatic::Discovery::Unsupported?"ALL_DISCOVERED_ECUS_UNSUPPORTED":automatic::Discovery::name(support));
+              note("PID_FILTER",b);
+            }
+            snprintf(b,sizeof b,"%s=%u enabled=%u skipped=%u; %s",
+              config.automaticRequests?"generated":"configured",unsigned(config.count),unsigned(enabledCount),unsigned(config.count-enabledCount),
+              config.automaticRequests?"positive bitmap evidence only":"unknown support retained");note("PID_FILTER_SUMMARY",b);
+            obdStatus(discovery.count?"Discovery complete":"Discovery complete: no ECU detected");
+            if(!enabledCount){stopDisplay="No enabled requests";stopRun(stopDisplay);return;}
+            runStart=millis();lastContact=runStart;running=true;
+            schedule.begin();note("RUN_START","Sequential polling; one transaction at a time; no interval or extra request gap");
           }
-          snprintf(b,sizeof b,"configured=%u enabled=%u skipped=%u; unknown support retained",
-            unsigned(config.count),unsigned(enabledCount),unsigned(config.count-enabledCount));note("PID_FILTER_SUMMARY",b);
-          obdStatus(discovery.count?"Discovery complete":"Discovery complete: no ECU detected");
-          if(!enabledCount){stopDisplay="No enabled requests";stopRun(stopDisplay);return;}
-          runStart=millis();lastContact=runStart;running=true;
-          schedule.begin();note("RUN_START","Sequential polling; one transaction at a time; no interval or extra request gap");
         }
       }
       now=millis();

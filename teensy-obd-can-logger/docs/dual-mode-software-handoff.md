@@ -1,8 +1,8 @@
-# SkiDrive dev22 — Windows software handoff
+# SkiDrive dev24 — Windows software handoff
 
 The firmware has one CAN channel and one selected operating mode. The existing USB protocol remains version 1 and has 18 reply fields. No new flowcharts were generated.
 
-1. Save configurations separately to `/CONFIG/config_obd.json` and `/CONFIG/config_can.json`, using version 2 and matching `operating_mode` obd/can. Preserve the other file and vehicle-specific settings. Each file independently permits at most 32768 UTF-8 bytes; OBD permits up to 256 unique request entries.
+1. Save configurations separately to `/CONFIG/config_obd.json` and `/CONFIG/config_can.json`, using version 2 and matching `operating_mode` obd/can. Preserve the other file and vehicle-specific settings. Each file independently permits at most 32768 UTF-8 bytes; OBD permits up to 256 unique explicit request entries.
 2. OBD request objects need `request` only. Do not generate per-job intervals. Legacy valid `interval_ms` values parse but are ignored. Omit `response_timeout_ms` or use 70; other values are rejected. No change to CAN configuration fields or implemented filters is introduced here.
 3. Every boot shows CAN/OBD/SD with SD initially framed. Tap cycles available choices; hold 2 seconds confirms. This applies even with one configuration. Missing configurations disable their logging choices. SD needs no configuration or CAN traffic. Do not assume the device is disconnected because it is awaiting selection.
 4. During OBD/CAN operation, a tap opens Exit logging? with NO selected. Tap toggles YES/NO; hold two seconds confirms. Recording and OBD round timing continue until YES is confirmed. NO or ten seconds without input dismisses the warning. YES saves/closes first, then opens CAN/OBD/SD selection only after clean closure. This does not expose SD; SD must be deliberately selected. A direct OBD long hold outside the warning/menu remains Mode 04; warning/menu holds cannot trigger it. CLEAR OK lasts two seconds; CLEAR FAIL remains 900 ms. No USB reply fields or JSON settings are added by this UI change.
@@ -18,3 +18,11 @@ Full USB contract: firmware-package/firmware-update-usb.md. Implementation notes
 ## dev21: optional OBD round delay
 
 Generate top-level `round_delay_sec` only for OBD (whole seconds 0–86400). Missing/0 keeps continuous polling. After one complete enabled-request round is saved, the logger waits this many seconds before repeating. Do not add this key to CAN configs. Suggested UI: **Wait between OBD rounds (seconds)**. The delay is independent of the fixed 70 ms initial-response deadline. See [details and UI help](obd-round-delay.md).
+
+## dev24: automatic supported requests
+
+When the user selects automatic OBD polling, generate `requests: []` or omit requests. Keep the rest of the OBD configuration valid. Do not send null, a string or a new unimplemented flag. A nonempty array continues to select explicit-list polling and the 256-entry validation limit; an empty array is no longer a validation error. CAN remains unchanged and must omit requests.
+
+Suggested UI label: **Automatically request supported identifiers (Modes 01, 02, 06, 09)**. Explain that Mode 02 uses freeze frame 00, other services include monitor/static information, and not every advertised identifier yields a usable value. No automatic 03/07/0A jobs or Mode 04 are added.
+
+The logger generates its list in RAM, up to the 992-entry structural bound, without rewriting the SD config. round_delay_sec still applies after each saved round. A no-evidence scan shows NO PIDS and retries after five seconds. USB protocol/field count and hardware identity do not change. See automatic-supported-polling.md for partial-map/inventory limits and validation boundaries. This configuration requires dev24 or later.

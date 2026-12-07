@@ -47,6 +47,10 @@ try {
   if ($LASTEXITCODE) { throw 'Config test compilation failed' }
   & ./build/test_config.exe
   if ($LASTEXITCODE) { throw 'Config tests failed' }
+  & g++ -std=c++11 -Wall -Wextra -Werror "-I$ArduinoJson" tests/test_auto_requests.cpp -o build/test_auto_requests.exe
+  if ($LASTEXITCODE) { throw 'Automatic requests compilation failed' }
+  & ./build/test_auto_requests.exe
+  if ($LASTEXITCODE) { throw 'Automatic requests tests failed' }
   & g++ -std=c++11 -Wall -Wextra -Werror tests/test_sequential_polling.cpp -o build/test_sequential_polling.exe
   if ($LASTEXITCODE) { throw 'Sequential polling compilation failed' }
   & ./build/test_sequential_polling.exe

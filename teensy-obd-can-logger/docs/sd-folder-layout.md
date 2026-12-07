@@ -1,4 +1,4 @@
-# SkiDrive SD layout — dev22
+# SkiDrive SD layout — dev24
 
 Exact paths:
 
@@ -9,7 +9,7 @@ Exact paths:
 /CAN_LOG/01_CAN_<serial>.ASC
 ```
 
-Each config independently has a 32768-byte limit, not half of a shared limit. New software should generate version 2 with matching operating_mode. OBD accepts up to 256 unique requests; interval_ms is no longer needed, and old valid values are ignored. The initial response timeout is fixed at 70 ms.
+Each config independently has a 32768-byte limit, not half of a shared limit. New software should generate version 2 with matching operating_mode. OBD accepts up to 256 unique explicit requests. Empty/omitted requests in an otherwise valid OBD file selects automatic supported polling (01/02 frame 00/06/09), with a separate runtime capacity of 992 entries; interval_ms is no longer needed, and old valid values are ignored. The initial response timeout is fixed at 70 ms.
 
 Firmware creates CONFIG, OBD_LOG and CAN_LOG. A file blocking a required directory is an error and is never overwritten. Recordings use the next unused sequence for their mode and rotate before 250000000 bytes including header/footer. Old LOGS/root recordings and legacy configurations remain untouched.
 
