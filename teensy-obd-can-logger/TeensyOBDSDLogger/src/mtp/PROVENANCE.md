@@ -7,3 +7,5 @@ Changes: normalize trailing whitespace; include Arduino.h to use the core MTP de
 The USB product descriptor is independently overridden in usb_identity.c. Global board-package files and the old manual sketch are untouched.
 
 Local enumeration change: GetNumObjects and both GetObjectHandles passes use VisibleObjects.h to omit System Volume Information, mtpindex.dat, and their descendants. Core storage/index handling is retained.
+
+Dev27: project-local SD exit guard waits for a user-confirmed return, two seconds of command inactivity, no queued inbound packet and no outstanding SendObjectInfo upload. The synchronous responder closes cached file/index handles and resets the device after stopping USB. CloseSession closes a pending file. A failed/abandoned upload is not force-expired. Command inactivity is not proof that Windows finished every queued copy; the user must confirm copies are done. No installed core/library files were modified.

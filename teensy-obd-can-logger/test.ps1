@@ -111,6 +111,10 @@ try {
   if ($LASTEXITCODE) { throw 'MTP visibility compilation failed' }
   & ./build/test_mtp_visibility.exe
   if ($LASTEXITCODE) { throw 'MTP visibility tests failed' }
+  & g++ -std=c++11 -Wall -Wextra -Werror tests/test_sd_exit.cpp -o build/test_sd_exit.exe
+  if ($LASTEXITCODE) { throw 'SD exit compilation failed' }
+  & ./build/test_sd_exit.exe
+  if ($LASTEXITCODE) { throw 'SD exit tests failed' }
   & $ArduinoCli compile --fqbn teensy:avr:teensy41:usb=serialmtp --build-path build/teensy41 TeensyOBDSDLogger
   if ($LASTEXITCODE) { throw 'Teensy compilation failed' }
 } finally { Pop-Location }

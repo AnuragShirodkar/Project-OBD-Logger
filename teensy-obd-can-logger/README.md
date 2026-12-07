@@ -1,6 +1,6 @@
 # SkiDrive OBD/CAN Logger
 
-Current firmware: **1.2.1-dev26**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
+Current firmware: **1.2.1-dev27**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
 
 ## Startup and the single button
 
@@ -17,7 +17,7 @@ Outside the warning and selection menu, a 2-second hold in OBD operation queues 
 - `/OBD_LOG/01_OBD_<serial>.LOG`: OBD recordings.
 - `/CAN_LOG/01_CAN_<serial>.ASC`: passive CAN recordings.
 
-**Each configuration has its own 32 KiB (32768-byte) maximum**, including whitespace. This is not a shared allowance. OBD permits up to 256 unique explicit requests. An empty or omitted requests array in an otherwise valid OBD configuration selects automatic supported-identifier polling (Modes 01/02/06/09). Null or malformed requests remain errors. Copy the named examples from this folder, preserving vehicle-specific requests. Named files take precedence by presence. Only when neither exists is the legacy `/CONFIG/config.json`, then `/config.json`, considered. Invalid selected files show CONFIG ERROR and do not start CAN; they do not cause a silent mode substitution or default PID scan. Select SD to correct them, then restart.
+**Each configuration has its own 32 KiB (32768-byte) maximum**, including whitespace. This is not a shared allowance. OBD permits up to 256 unique explicit requests. An empty or omitted requests array in an otherwise valid OBD configuration selects automatic supported-identifier polling (Modes 01/02/06/09). Null or malformed requests remain errors. Copy the named examples from this folder, preserving vehicle-specific requests. Named files take precedence by presence. Only when neither exists is the legacy `/CONFIG/config.json`, then `/config.json`, considered. Invalid selected files show CONFIG ERROR and do not start CAN; they do not cause a silent mode substitution or default PID scan. Select SD to correct them, then return through the SD exit confirmation or restart.
 
 Existing configurations and logs are never deleted or moved. The next unused mode-specific sequence is used. Files rotate before exceeding 250,000,000 bytes including metadata/footer. Rotation preserves the recording's timestamp origin and counters.
 
@@ -43,7 +43,7 @@ CAN ASC time starts at **0.000000 on the first captured frame**. OBD text time s
 
 No CAN traffic shows NO TRAFFIC; confirmed OBD communication loss shows LINK LOST, with ERROR activity, while keeping the selected mode armed. From dev23, five seconds without a measurement reply alone is not a lost-link decision: two missed connection probes or an actual communication-recovery state are required. Recent activity can instead become WAIT briefly while a probe is outstanding. [Observed spare-ECU case and correction](docs/test-reports/2026-12-07-dev23-false-link-lost.md). **Silence never automatically exposes SD.** CAN resumes in the same file when traffic returns. OBD uses bounded connection probes and refreshes discovery after valid contact returns. A stuck transmission or bus-off can require a controller restart; software queues drain first, and `COMM_CAPTURE_GAP` explicitly warns that bus frames may have been missed during that restart. This is not a loss-free recovery claim.
 
-Actual queue drops, receive overruns, SD failures or failure to halt safely are integrity faults. They stop recording and remain visible; they are not hidden by an automatic restart. Select SD deliberately to retrieve files. Once SD is exposed over USB MTP, complete transfers and restart before recording again. Serial `stop`/`close` and `prepare_update` also deliberately request safe storage access. A duration limit alone does not grant host storage access.
+Actual queue drops, receive overruns, SD failures or failure to halt safely are integrity faults. They stop recording and remain visible; they are not hidden by an automatic restart. Select SD deliberately to retrieve files. From dev27, a short press in SD ACCESS opens **Copies done?**, with NO selected. Finish all host copies, tap YES and hold two seconds. The logger waits for an idle MTP command boundary and no pending upload, closes MTP file/index handles and reboots to the selector with storage hidden. USB briefly reconnects. Tap during USB BUSY cancels the pending exit; no forced idle timeout aborts an upload. A completed CONFIG ERROR/fault also permits tapping back to the SD-only menu. Hardware/storage integrity faults still block another recording until reset. Serial `stop`/`close` and `prepare_update` also deliberately request safe storage access. A duration limit alone does not grant host storage access.
 
 ## OLED, USB and firmware updates
 

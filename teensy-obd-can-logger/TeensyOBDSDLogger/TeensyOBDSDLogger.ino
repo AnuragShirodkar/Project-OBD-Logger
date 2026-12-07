@@ -28,6 +28,7 @@
 #include "ObdLinkStatus.h"
 #include "AutomaticRequests.h"
 #include "ObdTextFormat.h"
+#include "src/mtp/SdExitGuard.h"
 constexpr char FIRMWARE_VERSION[]=SKIDRIVE_FIRMWARE_VERSION;
 automatic::CanStopGuard canStopGuard;
 bool firmwareUpdateRequested=false;
@@ -76,6 +77,7 @@ bool menuAfterClose=false;
 bool namedConfigs=false,obdConfigPresent=false,canConfigPresent=false;
 bool switchRequested=false,switchToCan=false;
 bool sdMode=false,sdAccessRequested=false;
+bool sdExitPending=false;
 bool legacyConfigAvailable=false,legacyConfigCan=false;
 bool communicationLost=false,rediscoveryRequested=false;
 uint32_t nextConnectionProbe=0;
@@ -548,6 +550,23 @@ void openModeMenu(){
 void pollUserButton(){
   const uint32_t now=millis();
   const unsigned events=userButton.update(digitalRead(MODE4_BUTTON_PIN)==LOW,now);
+  if(fileTransferActive&&sdMode&&!firmwareUpdateRequested){
+    if(sdExitPending){
+      if(events&automatic::UserButton::ShortPress){sdExitPending=false;cancelMtpReturnToMenu();}
+      return;
+    }
+    if(exitConfirmation.active){
+      const auto result=exitConfirmation.update(events,userButton.holding(),now);
+      if(result==automatic::ExitConfirmation::ConfirmExit){
+        sdExitPending=true;requestMtpReturnToMenu();
+        queueConsole("SD_EXIT_WAIT; finish file copies; returning to selection after USB is idle\n");
+      }
+    }else if(events&automatic::UserButton::ShortPress){
+      exitConfirmation.begin(now);
+      queueConsole("EXIT_SD; finish file copies; NO default, tap changes, hold 2 seconds confirms\n");
+    }
+    return;
+  }
   if(exitConfirmation.active){
     if(closing||finished||stopRequested||firmwareUpdateRequested||loggingFault||!sdGood){
       exitConfirmation.dismiss();return; // A real fault/stop overrides the overlay.
@@ -584,7 +603,7 @@ void pollUserButton(){
     }
     return; // Consume confirmation here: no Mode 04 or switch on this hold/release.
   }
-  if(closing||stopRequested||firmwareUpdateRequested||fileTransferActive)return;
+  if((closing&&!finished)||(stopRequested&&!finished)||firmwareUpdateRequested||fileTransferActive)return;
   if(events&automatic::UserButton::ShortPress){
     if(configGood&&!finished&&!stopRequested&&!loggingFault){
       exitConfirmation.begin(now);
@@ -611,6 +630,7 @@ void pollStop(){
       if(!overflow&&(!strcmp(command,"stop")||!strcmp(command,"close"))){enterSdMode();}
       if(!overflow && (!strcmp(command,"device_info") || !strcmp(command,"update_status")))updateStatus();
       if(!overflow && !strcmp(command,"prepare_update")){
+        sdExitPending=false;cancelMtpReturnToMenu();
         exitConfirmation.dismiss();menuAfterClose=false;
         modeSelection.active=false;
         switchRequested=false;
@@ -663,6 +683,7 @@ void resetRunState(){
   loggingFault=false;
   ready=sdGood=canStarted=finalSummary=stopRequested=false;
   firmwareUpdateRequested=false;switchRequested=false;sdMode=sdAccessRequested=false;
+  sdExitPending=false;
   exitConfirmation.dismiss();menuAfterClose=false;
   communicationLost=rediscoveryRequested=canQuiet=false;nextConnectionProbe=communicationGaps=0;
   communicationRecovery=automatic::CommunicationRecovery();
@@ -905,6 +926,7 @@ void updateDisplay(){
   if(fault)status=sdMounted?"LOG ERROR":"NO SD CARD";
   if(configurationRejected)status="CONFIG ERROR";
   if(sdMode)status=fileTransferActive?"SD ACCESS":"NO SD CARD";
+  if(sdExitPending)status="USB BUSY";
 
   oled.clearDisplay();
   oled.setTextWrap(false);
@@ -923,10 +945,10 @@ void updateDisplay(){
   // Branding has no delay(): reception and logging continue during this screen.
   // Faults take precedence immediately instead of being hidden by the splash.
   const bool showSplash=!fault&&uint32_t(now-splashAt)<1500;
-  if(exitConfirmation.active&&!fault){
-    drawDisplayBadge(0,25,canMode()?"CAN":"OBD");
+  if(exitConfirmation.active&&(!fault||sdMode)){
+    drawDisplayBadge(0,25,sdMode?"SD":canMode()?"CAN":"OBD");
     drawDisplayBadge(39,32,userButton.holding()?"HOLD":"EXIT");drawDisplayBadge(85,43,storage);
-    oled.setCursor(25,11);oled.print("Exit logging?");
+    oled.setCursor(25,11);oled.print(sdMode?"Copies done?":"Exit logging?");
     oled.drawRoundRect(exitConfirmation.yes?65:12,20,45,12,2,SSD1306_WHITE);
     oled.setCursor(29,22);oled.print("NO");oled.setCursor(79,22);oled.print("YES");
   }else if(modeSelection.active){

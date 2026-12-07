@@ -31,6 +31,10 @@
 
 #include "Arduino.h"
 #include "VisibleObjects.h"
+#include "SdExitGuard.h"
+static obd_mtp::SdExitGuard sdExitGuard;
+void requestMtpReturnToMenu(){sdExitGuard.request(millis());}
+void cancelMtpReturnToMenu(){sdExitGuard.cancel();}
 // Use the 1.62 core class definitions and storage engine; customize identity and visible-object enumeration.
 #undef MTP_MANUF
 #undef MTP_MODEL
@@ -115,7 +119,17 @@ void MTP_class::loop(void) {
     g_intervaltimer.end();      // try maybe 20 times per second...
     printf("*** end Interval Timer ***\n");
   }
+  if(sdExitGuard.ready(millis(),usb_mtp_available()>0)){
+    // Main-loop commands/SD transfers are synchronous. Stop USB before closing
+    // MTP's cached file/index handles, then reboot to a hidden-storage selector.
+    NVIC_DISABLE_IRQ(IRQ_USB1);
+    USB1_USBCMD &= ~USB_USBCMD_RS;
+    storage_.close();storage_.CloseIndex();
+    asm volatile("dsb" ::: "memory");SCB_AIRCR=0x05FA0004;
+    while(true){} // Reset must complete before any new SD/USB activity.
+  }
   if (receive_bulk(0)) {
+    sdExitGuard.commandFinished(millis());
     if (receive_buffer.len >= 12 && receive_buffer.len <= 32) {
       // This container holds the operation code received from host
       // Commands which transmit a 12 byte header as the first part
@@ -154,6 +168,7 @@ void MTP_class::loop(void) {
         case 0x1003: // CloseSession
           printf("MTP_class::CloseSession\n");
           sessionID_ = 0; //
+          storage_.close();sdExitGuard.awaitingUpload(false);
           break;
         case 0x1004: // GetStorageIDs
           return_code = GetStorageIDs(container);
@@ -187,6 +202,7 @@ void MTP_class::loop(void) {
           break;
         case 0x100D: // SendObject
           return_code = SendObject(container);
+          if((return_code&0xFFFF)==MTP_RESPONSE_OK)sdExitGuard.awaitingUpload(false);
           break;
         case 0x100F: // FormatStore
           return_code = formatStore(container);
@@ -276,6 +292,7 @@ void MTP_class::loop(void) {
       //    (refer to Clause 7.2)."
       // What are we supposed to do is too much data arrives?  Or other invalid cmds?
     }
+    sdExitGuard.commandFinished(millis());
   }
 
   // check here to mske sure the USB status is reset
@@ -452,6 +469,7 @@ uint32_t MTP_class::SendObjectInfo(struct MTPContainer &cmd) { // MTP 1.1 spec, 
     storage_.close();
   }
   cmd.params[2] = object_id_;
+  sdExitGuard.awaitingUpload(!dir);
   return MTP_RESPONSE_OK | (3<<28); // response with 3 params
 }
 
