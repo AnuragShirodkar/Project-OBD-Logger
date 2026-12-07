@@ -1,0 +1,4 @@
+{"probe":"late_consecutive_frame","gap_ms":1500,"positive_accepted":true,"isotp_timeout_reported":false}
+{"probe":"elapsed_milliseconds","input_ms":2147483648,"result_ms":0}
+{"probe":"duplicate_config_property","accepted":true,"effective_bits":29}
+{"probe":"failed_upload_guard_model","can_exit_after_60s_without_CloseSession":false}
