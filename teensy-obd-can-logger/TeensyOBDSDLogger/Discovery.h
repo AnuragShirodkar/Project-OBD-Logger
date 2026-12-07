@@ -8,8 +8,9 @@ class Discovery {
 public:
   enum Support { Unknown, Unsupported, Supported, NotApplicable };
   struct Ecu { uint32_t id=0;uint32_t maps[4][8]={};uint8_t known[4]={}; };
-  Ecu ecus[8];size_t count=0;bool overflow=false;
+  Ecu ecus[16];size_t count=0;bool overflow=false;
 private:
+  size_t capacity=8; // A scan still allows eight responders per addressing format.
   unsigned modeIndex=0,range=0,attempt=0;bool active=false,liveOnly=false;
   static uint8_t modeAt(unsigned i){const uint8_t modes[]={1,2,6,9};return modes[i];}
   bool continuation()const{
@@ -30,7 +31,7 @@ public:
   size_t request(uint8_t *p)const{p[0]=modeAt(modeIndex);p[1]=uint8_t(range*32);p[2]=0;return p[0]==2?3:2;}
   bool observe(uint32_t id){
     for(size_t i=0;i<count;++i)if(ecus[i].id==id)return true;
-    if(count==8){overflow=true;return false;}
+    if(count==capacity){overflow=true;return false;}
     ecus[count++].id=id;return true;
   }
   // Only feed validated, fully assembled positive responses from the active exchange.
@@ -81,8 +82,33 @@ public:
   }
   // Early completion only when every discovered ECU has a known support answer.
   // Unknown support / no bitmap / overflow keeps the full collection window.
-  size_t expected(const uint8_t *p,size_t n,uint32_t *ids,bool includeUncertain=false)const {
+  bool hasFormat(bool extended)const{
+    for(size_t i=0;i<count;++i)if((ecus[i].id>0x7FF)==extended)return true;
+    return false;
+  }
+  bool mergeCompleted(const Discovery &other){
+    if(active||other.active||count>8||other.count>8)return false;
+    for(size_t i=0;i<other.count;++i)
+      for(size_t j=0;j<count;++j)if(ecus[j].id==other.ecus[i].id)return false;
+    capacity=16;overflow=overflow||other.overflow;
+    for(size_t i=0;i<other.count;++i)ecus[count++]=other.ecus[i];
+    return true;
+  }
+  Support requestSupportForFormat(const uint8_t *p,size_t n,bool extended)const{
+    if(active||overflow||!p||!n||!hasFormat(extended))return Unknown;
+    if(p[0]==3||p[0]==7||p[0]==10)return NotApplicable;
+    bool uncertain=false;
+    for(size_t i=0;i<count;++i){
+      if((ecus[i].id>0x7FF)!=extended)continue;
+      const auto result=support(i,p[0],n>1?p[1]:0,n>2?p[2]:0);
+      if(result==Supported)return Supported;
+      if(result!=Unsupported)uncertain=true;
+    }
+    return uncertain?Unknown:Unsupported;
+  }
+  size_t expected(const uint8_t *p,size_t n,uint32_t *ids,bool includeUncertain=false,int format=-1)const {
     if(overflow||!count||!p||!n)return 0;
+    if(format<0&&count>8)return 0; // Never overflow an eight-slot transport target array.
     if(active){
       // Each service's two base-map attempts retain full collection windows:
       // a service may expose responders absent from other services.
@@ -90,6 +116,7 @@ public:
          p[1]!=range*32||(n==3&&p[2]!=0))return 0;
       size_t used=0;
       for(size_t i=0;i<count;++i){
+        if(format>=0&&int(ecus[i].id>0x7FF)!=format)continue;
         // The preceding bitmap advertises whether this ECU supports the
         // next map. Missing evidence must not permit early completion.
         const auto status=support(i,p[0],p[1],n==3?p[2]:0);
@@ -100,11 +127,13 @@ public:
     }
     if(n<2){
       if(!includeUncertain)return 0;
-      for(size_t i=0;i<count;++i)ids[i]=ecus[i].id;
-      return count;
+      size_t used=0;
+      for(size_t i=0;i<count;++i)if(format<0||int(ecus[i].id>0x7FF)==format)ids[used++]=ecus[i].id;
+      return used;
     }
     size_t used=0;
     for(size_t i=0;i<count;++i){auto status=support(i,p[0],p[1],n>2?p[2]:0);
+      if(format>=0&&int(ecus[i].id>0x7FF)!=format)continue;
       if((status==Unknown||status==NotApplicable)&&!includeUncertain)return 0;
       if(status!=Unsupported)ids[used++]=ecus[i].id;
     }return used;

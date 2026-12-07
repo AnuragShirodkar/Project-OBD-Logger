@@ -29,6 +29,7 @@
 #include "AutomaticRequests.h"
 #include "ObdTextFormat.h"
 #include "src/mtp/SdExitGuard.h"
+#include "DualAddress.h"
 constexpr char FIRMWARE_VERSION[]=SKIDRIVE_FIRMWARE_VERSION;
 automatic::CanStopGuard canStopGuard;
 bool firmwareUpdateRequested=false;
@@ -44,6 +45,10 @@ uint32_t lastContact=0;
 const char *stopDisplay="Stopped";
 const char *lastStopReason="none";
 automatic::Discovery discovery;
+automatic::Discovery firstAddressDiscovery;
+automatic::DualSchedule dualSchedule;
+bool secondAddressScan=false,dualDiscoveryMerged=false,nextProbeExtended=false;
+uint32_t clearDisabledUntil=0;
 bool discoveryStarted=false;
 bool automaticScanWaiting=false;
 uint32_t nextAutomaticScan=0;
@@ -276,7 +281,7 @@ bool writeHeaders(){
                                   config.bitrate,configFingerprint,true):
     automatic::formatObdTextHeader(header,sizeof header,FIRMWARE_VERSION,loggerName,obdName,
       config.bitrate,configFingerprint,config.address.extended,config.address.tx,config.address.rx,
-      config.automaticRequests,config.count,config.roundDelaySec);
+      config.automaticRequests,config.count,config.roundDelaySec,config.dualAddress);
   if(!valid)return false;
   size_t n=strlen(header),written=obdfile.write((const uint8_t*)header,n);
   storageUsed+=written;if(written!=n)return false;
@@ -489,7 +494,7 @@ void pollCommunicationRecovery(){
 bool startRequest(const uint8_t *p,size_t n){
   if(canMode()||!configGood)return false;
   uint32_t now=millis();
-  uint32_t expected[8];size_t count=discovery.expected(p,n,expected,true);
+  uint32_t expected[8];size_t count=discovery.expected(p,n,expected,true,config.dualAddress?int(addressing.extended):-1);
   char detail[100];snprintf(detail,sizeof detail,"min_gap_ms=0 initial_timeout_ms=70 expected_ecus=%u early_completion=%u",unsigned(count),unsigned(count>0||addressing.rx!=0));
   note("REQUEST_TIMING",detail);
   memcpy(traceRequestBytes,p,n);traceRequestLength=n;traceRequestAt=now;traceExchangeShown=false;
@@ -612,8 +617,11 @@ void pollUserButton(){
     return;
   }
   if(!configGood||finished)return;
-  if(!canMode()&&(events&automatic::UserButton::Pressed))note("MODE04_PRESSED","Hold 2 seconds to clear; short release asks whether to exit logging");
+  if(!canMode()&&(events&automatic::UserButton::Pressed))note("MODE04_PRESSED",config.dualAddress?"Clear disabled in combined mode; short release asks whether to exit logging":"Hold 2 seconds to clear; short release asks whether to exit logging");
   if(!canMode()&&(events&automatic::UserButton::LongPress)){
+    if(config.dualAddress){
+      clearDisabledUntil=now+2000;note("MODE04_DISABLED","Clear is disabled in combined 11/29-bit mode");return;
+    }
     if(!stopRequested&&!communicationLost&&!communicationRecovery.active()&&!mode4Requested&&!mode4Feedback.occupied()){
       mode4Requested=true;mode4Feedback.queued();
       note("MODE04_QUEUED",running?"Will send after current transaction":"Will send after startup/discovery completes");
@@ -690,6 +698,8 @@ void resetRunState(){
   roundDelay.reset();scheduledRequest=scheduledLast=false;completedRounds=0;
   mode4Requested=false;mode4Feedback=automatic::Mode4Feedback();
   discovery=automatic::Discovery();schedule=automatic::Schedule();
+  firstAddressDiscovery=automatic::Discovery();dualSchedule.begin();
+  secondAddressScan=dualDiscoveryMerged=nextProbeExtended=false;clearDisabledUntil=0;
   canStopGuard=automatic::CanStopGuard();
   discoveryStarted=connectionProbe=probeNeeded=obdReplySeen=responseSeen=transactionEnded=false;
   automaticScanWaiting=false;nextAutomaticScan=0;
@@ -912,7 +922,7 @@ void updateDisplay(){
     else {snprintf(roundStatus,sizeof roundStatus,"WAIT %lus",(unsigned long)roundDelay.remainingSeconds(now));status=roundStatus;}
   }
   if(!canMode()&&!closing && !finished){
-    if(userButton.holdPending()&&!modeSelection.active&&!exitConfirmation.active)status="HOLD CLEAR";
+    if(userButton.holdPending()&&!modeSelection.active&&!exitConfirmation.active)status=config.dualAddress?"CLEAR OFF":"HOLD CLEAR";
     if(mode4Feedback.phase==automatic::Mode4Feedback::Waiting)status="CLEAR WAIT";
     if(mode4Feedback.phase==automatic::Mode4Feedback::Success)status="CLEAR OK";
     if(mode4Feedback.phase==automatic::Mode4Feedback::Failure)status="CLEAR FAIL";
@@ -927,6 +937,7 @@ void updateDisplay(){
   if(configurationRejected)status="CONFIG ERROR";
   if(sdMode)status=fileTransferActive?"SD ACCESS":"NO SD CARD";
   if(sdExitPending)status="USB BUSY";
+  if(config.dualAddress&&!sdMode&&!closing&&!finished&&int32_t(clearDisabledUntil-now)>0)status="CLEAR OFF";
 
   oled.clearDisplay();
   oled.setTextWrap(false);
@@ -1044,7 +1055,7 @@ void loop(){
     for(unsigned i=0;i<128&&logCount<logCapacity-512&&popCapture(c);++i){
       obd::Frame f={};f.id=c.frame.id;f.extended=c.frame.flags.extended;f.len=c.frame.len;
       memcpy(f.data,c.frame.buf,8);
-      if(canMode()||addressing.accepts(f)){
+      if(canMode()||(config.dualAddress?automatic::acceptsBothObd(f):addressing.accepts(f))){
         char line[128];
         uint64_t elapsed=0;
         if(!logElapsed(c.atUs,elapsed)){
@@ -1123,6 +1134,8 @@ void loop(){
         }
         if(rediscoveryRequested&&!communicationRecovery.active()&&!closing){
           rediscoveryRequested=false;running=false;discoveryStarted=false;discovery=automatic::Discovery();
+          firstAddressDiscovery=automatic::Discovery();secondAddressScan=dualDiscoveryMerged=false;
+          dualSchedule.begin();if(config.dualAddress)addressing=automatic::functionalAddress(false);
           automaticScanWaiting=false;nextAutomaticScan=0;
           if(config.automaticRequests)config.count=0;
           setupAt=millis()-config.startup;
@@ -1135,7 +1148,12 @@ void loop(){
         if(!discoveryStarted){
           automaticScanWaiting=false;
           discoveryStarted=true;discovery.begin(false);obdStatus("Connecting...");
+          if(config.dualAddress){addressing=automatic::functionalAddress(false);secondAddressScan=dualDiscoveryMerged=false;}
           note("DISCOVERY_START","Modes 01/02(frame 00)/06/09; at most two attempts per range; collecting expected-responder maps");
+        }
+        if(config.dualAddress&&!discovery.busy()&&!secondAddressScan){
+          firstAddressDiscovery=discovery;discovery.begin(false);secondAddressScan=true;
+          addressing=automatic::functionalAddress(true);note("ADDRESS_SCAN","11-bit discovery complete; collecting 29-bit responders");
         }
         if(discovery.busy()){
           if(!diagnostics.busy()&&capturePending()==0){
@@ -1145,6 +1163,12 @@ void loop(){
             if(!startRequest(request,length))beginCommunicationRecovery("Discovery transmission failed");
           }
         }else {
+          if(config.dualAddress&&!dualDiscoveryMerged){
+            if(!discovery.mergeCompleted(firstAddressDiscovery)){
+              loggingFault=true;note("DISCOVERY_MERGE_ERROR","Address inventories could not be combined");stopRun("Discovery merge failed");return;
+            }
+            dualDiscoveryMerged=true;
+          }
           char b[140];snprintf(b,sizeof b,"ECUs=%u overflow=%u; maps used for early completion and conservative PID filtering",unsigned(discovery.count),unsigned(discovery.overflow));note("DISCOVERY_DONE",b);
           if(!discovery.count)note("DISCOVERY_UNKNOWN","No valid support maps; absence is not proof of unsupported data");
           bool automaticReady=true;
@@ -1175,7 +1199,8 @@ void loop(){
             size_t enabledCount=0;
             for(size_t j=0;j<config.count;++j){
               auto &job=config.jobs[j];auto support=discovery.requestSupport(job.bytes,job.length);
-              job.enabled=support!=automatic::Discovery::Unsupported;
+              job.addressMask=config.dualAddress?automatic::requestAddressMask(discovery,job,config.automaticRequests):1;
+              job.enabled=config.dualAddress?job.addressMask!=0:support!=automatic::Discovery::Unsupported;
               if(job.enabled)++enabledCount;
               snprintf(b,sizeof b,"job=%u mode=%02X identifier=%02X frame=%02X action=%s reason=%s",
                 unsigned(j+1),job.bytes[0],job.length>1?job.bytes[1]:0,job.length>2?job.bytes[2]:0,
@@ -1188,7 +1213,7 @@ void loop(){
             obdStatus(discovery.count?"Discovery complete":"Discovery complete: no ECU detected");
             if(!enabledCount){stopDisplay="No enabled requests";stopRun(stopDisplay);return;}
             runStart=millis();lastContact=runStart;running=true;
-            schedule.begin();note("RUN_START","Sequential polling; one transaction at a time; no interval or extra request gap");
+            schedule.begin();dualSchedule.begin();note("RUN_START","Sequential polling; one transaction at a time; no interval or extra request gap");
           }
         }
       }
@@ -1212,11 +1237,13 @@ void loop(){
             if(int32_t(now-nextConnectionProbe)>=0){
               nextConnectionProbe=now+1000;
               const uint8_t probe[]={0x01,0x00};connectionProbe=true;probeNeeded=false;++transaction;
+              if(config.dualAddress){addressing=automatic::functionalAddress(nextProbeExtended);nextProbeExtended=!nextProbeExtended;}
               if(!startRequest(probe,sizeof probe))beginCommunicationRecovery("Recovery probe TX failed");
             }
           }else if(probeNeeded&&!roundDelay.paused()){
             const uint8_t probe[]={0x01,0x00};
             connectionProbe=true;probeNeeded=false;++transaction;
+            if(config.dualAddress){addressing=automatic::functionalAddress(nextProbeExtended);nextProbeExtended=!nextProbeExtended;}
             if(!startRequest(probe,sizeof probe))beginCommunicationRecovery("Connection probe TX failed");
           }else if(mode4Requested){
             mode4Requested=false;++transaction;
@@ -1233,13 +1260,18 @@ void loop(){
               beginCommunicationRecovery("Manual Mode 04 transmission failed");
             }
           }else if(!roundDelay.paused()){
-            int index=schedule.select(config.jobs,config.count);
+            automatic::DualSchedule::Selection selected={-1,false,false};
+            int index;
+            if(config.dualAddress){
+              selected=dualSchedule.select(config.jobs,config.count);index=selected.index;
+              if(index>=0)addressing=automatic::functionalAddress(selected.extended);
+            }else index=schedule.select(config.jobs,config.count);
             if(index>=0){auto &j=config.jobs[index];++transaction;
               char b[110];snprintf(b,sizeof b,"job=%u sequential=1 submitted=%lu",
                 unsigned(index+1),(unsigned long)j.sent);
               note("SCHEDULE_SEND",b);
               if(startRequest(j.bytes,j.length)){
-                ++j.sent;scheduledRequest=true;scheduledLast=schedule.lastInRound(config.jobs,config.count,size_t(index));
+                ++j.sent;scheduledRequest=true;scheduledLast=config.dualAddress?selected.last:schedule.lastInRound(config.jobs,config.count,size_t(index));
               }
               else beginCommunicationRecovery("Request transmission failed");
             }

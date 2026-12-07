@@ -4,6 +4,7 @@
 namespace automatic {
 struct Job {
   bool enabled=true;
+  uint8_t addressMask=1; // Combined OBD: bit 0 = 11-bit, bit 1 = 29-bit.
   uint8_t bytes[3]={}; size_t length=0;
   uint32_t sent=0;
 };

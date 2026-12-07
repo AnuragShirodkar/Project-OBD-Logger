@@ -15,6 +15,7 @@ struct Config {
   OperatingMode mode=OperatingMode::Obd;
   uint32_t bitrate=500000,startup=5000,duration=0,responseTimeout=70,roundDelaySec=0;
   bool automaticRequests=false;
+  bool dualAddress=false;
   obd::Address address; Job jobs[MAX_AUTO_REQUESTS];size_t count=0;
 };
 inline bool hexId(const char *s,uint32_t &id){
@@ -64,7 +65,13 @@ inline bool parseConfig(JsonVariantConst input,Config &c,const char *&error){
     error="round_delay_sec must be a whole number from 0 to 86400";return false;
   }
   uint32_t bits=11;
-  if(!readUInt(o,"address_bits",bits,11,29)||(bits!=11&&bits!=29)){error="address_bits must be 11 or 29";return false;}
+  c.dualAddress=o["address_bits"].is<const char*>()&&!strcmp(o["address_bits"].as<const char*>(),"both");
+  if(c.dualAddress){
+    if(!modern||!o["tx_id"].isUnbound()||(!o["rx_id"].isUnbound()&&
+       (!o["rx_id"].is<const char*>()||strcmp(o["rx_id"].as<const char*>(),"0")))){
+      error="Both addressing requires version 2, omitted tx_id and omitted rx_id or string 0";return false;
+    }
+  }else if(!readUInt(o,"address_bits",bits,11,29)||(bits!=11&&bits!=29)){error="address_bits must be 11, 29 or string both";return false;}
   c.address.extended=bits==29;c.address.tx=bits==29?0x18DB33F1:0x7DF;
   if(!o["tx_id"].isUnbound()&&(!o["tx_id"].is<const char*>()||!hexId(o["tx_id"],c.address.tx)))return false;
   if(!o["rx_id"].isUnbound()&&(!o["rx_id"].is<const char*>()||!hexId(o["rx_id"],c.address.rx)))return false;

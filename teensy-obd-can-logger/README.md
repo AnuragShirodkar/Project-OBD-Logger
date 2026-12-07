@@ -1,6 +1,6 @@
 # SkiDrive OBD/CAN Logger
 
-Current firmware: **1.2.1-dev27**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
+Current firmware: **1.2.1-dev28**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
 
 ## Startup and the single button
 
@@ -8,7 +8,7 @@ Every boot shows **CAN / OBD / SD**, with a rounded frame initially around **SD*
 
 During OBD or CAN operation, a short press first shows **Exit logging? YES / NO**, with **NO selected**. Tap toggles the answer; a separate **2-second hold confirms**. Recording, receive capture and any OBD round timer continue while this warning is open. Confirming NO or leaving it without input for **10 seconds** dismisses it without restarting the recording or resetting the round timer. Confirming YES stops new requests, finishes the active exchange, halts CAN, drains queues and saves/closes the log before opening CAN/OBD/SD selection. Only clean closure permits selecting a new recording; selecting the same mode starts a new file and time origin. SD remains hidden until deliberately selected. See [exit protection](docs/exit-confirmation.md).
 
-Outside the warning and selection menu, a 2-second hold in OBD operation queues **Mode 04**, which clears emissions diagnostic information. Warning and selection confirmation holds are consumed and cannot also clear faults. CLEAR OK now lasts two seconds, without pausing recording; CLEAR FAIL remains 900 ms. CAN and SD never send Mode 04. A button held at boot must first be released. Button: normally open, pin 40 to GND, INPUT_PULLUP. No separate SD button or external LEDs are used.
+Outside the warning and selection menu, a 2-second hold in single-format OBD operation queues **Mode 04**, which clears emissions diagnostic information. Warning and selection confirmation holds are consumed and cannot also clear faults. CLEAR OK now lasts two seconds, without pausing recording; CLEAR FAIL remains 900 ms. CAN, SD and combined 11/29-bit OBD never send Mode 04. Combined mode displays CLEAR OFF for this hold. A button held at boot must first be released. Button: normally open, pin 40 to GND, INPUT_PULLUP. No separate SD button or external LEDs are used.
 
 ## Configuration and storage
 
@@ -23,7 +23,7 @@ Existing configurations and logs are never deleted or moved. The next unused mod
 
 ## OBD polling
 
-The firmware first discovers per-ECU support maps for Modes 01, 02 (freeze frame 00), 06 and 09. It follows advertised ranges through E0, with bounded retries and up to eight observed responders. From dev26, each service's two base-map attempts keep full 70 ms collection windows. Later advertised support-map requests can finish as soon as all expected responders complete; unknown evidence or inventory overflow keeps the full window. This discovers responding ECUs, not every ECU physically installed in a vehicle. Configured requests are skipped only when the relevant evidence confirms unsupported. Missing maps, silence and inventory overflow remain uncertain, rather than unsupported.
+The firmware first discovers per-ECU support maps for Modes 01, 02 (freeze frame 00), 06 and 09. It follows advertised ranges through E0, with bounded retries and up to eight observed responders per addressing format. From dev26, each service's two base-map attempts keep full 70 ms collection windows. Later advertised support-map requests can finish as soon as all expected responders complete; unknown evidence or inventory overflow keeps the full window. This discovers responding ECUs, not every ECU physically installed in a vehicle. Configured requests are skipped only when the relevant evidence confirms unsupported. Missing maps, silence and inventory overflow remain uncertain, rather than unsupported.
 
 Enabled requests then run continuously in round-robin order, **one transaction at a time**, without a per-job interval or extra 10 ms request gap. The initial-response deadline is **70 ms from submission**, not reloaded by each initial reply. When every expected ECU has completed a terminal reply, the next request can begin immediately after processing/queue checks. An unknown/incomplete responder set retains the full collection window. One quick ECU reply does not justify ignoring another expected ECU.
 
@@ -62,3 +62,13 @@ Receive buffering uses a 2048-frame internal-RAM staging queue, a 65536-frame PS
 Use Teensy 4.1 board package 1.62.0, USB Serial + MTP Disk (Experimental), ArduinoJson 7, Adafruit SSD1306/GFX/BusIO. Open the complete `TeensyOBDSDLogger` sketch in this folder. CAN1 TX22/RX23 and TLE9371VSJ STB grounded externally are unchanged. No CAN FD is added.
 
 Run `./test.ps1` for host regression tests and compilation; it does not flash hardware. See the dated test reports for actual installation evidence. Host tests cannot establish physical button operation, live multi-ECU recovery, high-load loss rates, real SD-full behavior or backup shutdown. Compare parked-vehicle/simulator captures with Kvaser before making those claims. Selected J1979 layout validation is not full J1979-DA compliance or certification; see [review limits](docs/J1979_DA_OCT2011_Review.md).
+
+## Combined 11-bit and 29-bit OBD — dev28
+
+Set `"address_bits": "both"` in a version-2 OBD configuration and **omit tx_id**. Omit rx_id or set it to the string `"0"`. Copy `config.obd.dual.example.json` to `/CONFIG/config_obd.json` to enable this deliberately; existing single-format files are not silently changed. Both formats share one configured bitrate and one physical channel. This is Classical CAN, not CAN FD.
+
+The logger scans all supported-map services on 11-bit (7DF), then 29-bit (18DB33F1), retaining separate map evidence before combining the inventories. Up to eight responders per format are tracked, sixteen total. A configured/generated identifier has an 11-bit/29-bit target mask. Requests run sequentially: eligible 11-bit request, eligible 29-bit request, next identifier. A PID advertised only on one format is polled only there. Explicit requests with uncertain support are retained for observed formats; with no responders at all both formats remain eligible for connection attempts. Automatic polling still uses confirmed positive support only and the 992-identifier union limit; one identifier can generate two transactions. Configured entries remain limited to 256 and each JSON file to 32768 bytes.
+
+One diagnostic transaction is active at a time. Expected responders and ISO-TP Flow Control use that transaction's addressing format; a reply from the other format remains in the raw capture but cannot complete it. Both response ranges are recorded throughout the run, including late/unmatched traffic. The 70 ms initial-response window, pending/multi-frame limits and recording time origin remain unchanged. A round completes after every eligible address for every enabled identifier has been attempted. Connection probes alternate addressing formats; overall link health is not a separate online/offline badge for each format.
+
+Mode 04 is deliberately disabled in combined mode pending a future confirmation design. Single-format operation retains the existing deliberate clear button. Do not promise every ECU supports both formats or that the inventory contains all vehicle modules. A live mixed-format ECU simulator/Kvaser comparison is still required before claiming validated mixed-network operation.
