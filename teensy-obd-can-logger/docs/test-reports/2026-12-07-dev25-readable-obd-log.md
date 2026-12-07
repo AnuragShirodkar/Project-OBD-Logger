@@ -1,4 +1,4 @@
-# dev25 readable OBD log format — 2026-12-07
+# dev25 readable OBD log format ï¿½ 2026-12-07
 
 Scope: replace active dual-mode firmware OBD ASC export with the readable TX-CAN/RX-CAN and Mode/PID + TX/RX text layout from the supplied DiagRA reference. Preserve SkiDrive metadata and omit vendor/driver/calendar-date details. CAN stays ASC. The archived OBD-only firmware and historical flowcharts are untouched.
 
@@ -12,4 +12,10 @@ Build memory: FLASH code 175464, data 41004, headers 8808; RAM1 variables 230912
 
 HEX SHA-256: 96c14a24a06859d3d28a064c0c07fc6ff2095bce7dc27e07f00f4e6ae8f34e4e
 
-Not flashed during this task. Previously verified physical firmware remains dev24. No SD files/configuration changed. Real SD output, power interruption, high traffic and rotation during long responses still require a physical capture comparison; host tests and compilation do not establish loss-free hardware operation or proprietary DiagRA import compatibility.
+At completion of the format-development task, dev25 was not yet flashed and the last verified device version was dev24. No SD files/configuration changed. Real SD output, power interruption, high traffic and rotation during long responses still require a physical capture comparison; host tests and compilation do not establish loss-free hardware operation or proprietary DiagRA import compatibility.
+
+## Requested installation and USB verification
+
+Installed on SkiDrive_1757338 after its existing dev24 firmware reported SD mode, ready, no logging fault, and zero SD failures/log/capture drops. Only one USB Teensy application target was present. prepare_update confirmed ready before bootloader entry. Used the standalone CLI hidden, with the verified HEX hash above; loader reported programming and booting and exited successfully.
+
+After restart, device_info confirmed the same ID SkiDrive_1757338, firmware 1.2.1-dev25, hardware SKIDRIVE_T41_PROTO_A, operating_mode unknown (startup selection), SD mounted, OLED ready, no logging fault, zero SD failures/log/capture drops and can_esr1 0. No automatic recording was started and no configurations were rewritten. USB verification does not demonstrate the physical OLED image or a real ECU recording in the new format. Raw replies and loader output are retained locally under ignored build/dev25-bench/.
