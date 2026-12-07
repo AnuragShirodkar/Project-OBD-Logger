@@ -33,7 +33,7 @@ public:
     active=false;phase=ok?Success:Failure;at=now;return ok;
   }
   void update(uint32_t now){
-    if((phase==Success&&uint32_t(now-at)>=3000)||(phase==Failure&&uint32_t(now-at)>=900))phase=Idle;
+    if((phase==Success&&uint32_t(now-at)>=2000)||(phase==Failure&&uint32_t(now-at)>=900))phase=Idle;
   }
   bool occupied()const{return phase!=Idle;}
 };
