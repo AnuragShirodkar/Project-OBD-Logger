@@ -18,6 +18,24 @@ obd::Frame frame(uint32_t id,std::initializer_list<uint8_t> p,bool ext=false){
   for(auto b:p) { f.data[i++]=b; } return f;
 }
 int main(){
+  // Replay queued frames using capture time. Start near timer wrap and defer tick.
+  for (uint32_t gap : {999u, 1000u, 1500u}) {
+    Fake sink;
+    obd::DiagnosticCore core(sink);
+    core.setFixedInitialWindow(true);
+    core.setResponseWindow(70);
+    const uint8_t request[] = {9, 4};
+    const uint32_t ecu = 0x7e8, start = 0xfffffff0u;
+    assert(core.start(request, 2, obd::Address(), start, &ecu, 1));
+    core.receive(frame(ecu, {0x10,10,0x49,4,1,65,66,67}), start + 5);
+    auto finalFrame = frame(ecu, {0x21,68,69,70,71});
+    core.receive(finalFrame, start + 5 + gap);
+    core.tick(start + 2000);
+    assert(!core.busy());
+    assert(sink.saw("POSITIVE") == (gap < 1000));
+    assert(sink.saw("ISOTP_TIMEOUT") == (gap >= 1000));
+    assert(sink.saw("EXPECTED_RESPONSE_MISSING") == (gap >= 1000));
+  }
   // Manual clear request: exact wire payload, serialized operation, positive/negative/timeout.
   {
     static Fake clearSink;static obd::DiagnosticCore clearCore(clearSink);obd::Address address;

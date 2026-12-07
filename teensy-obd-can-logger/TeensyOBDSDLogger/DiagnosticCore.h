@@ -81,6 +81,12 @@ class DiagnosticCore {
     active=false;emit("REQUEST_END");
   }
   void emit(const char *kind, uint32_t id=0) { sink.event(kind,id,nullptr,0); }
+  bool expireAssembly(Rx &s, uint32_t now) {
+    if (!s.receiving || uint32_t(now - s.last) < 1000) return false;
+    s.receiving = false;
+    emit("ISOTP_TIMEOUT", s.id);
+    return true;
+  }
   Rx *state(uint32_t id, uint32_t now) {
     for (auto &s:states) if(s.used && s.id==id) return &s;
     for (auto &s:states) if(!s.used) {s.used=true;s.id=id;s.last=now;return &s;}
@@ -167,7 +173,8 @@ public:
     } else if(pci==2) {
       Rx *s=nullptr;
       for(auto &x:states)if(x.used && x.id==f.id && x.receiving){s=&x;break;}
-      if(!s)return;
+      // 'now' is the frame capture time, even when queue processing is delayed.
+      if(!s || expireAssembly(*s, now))return;
       if((f.data[0]&15)!=s->next){s->receiving=false;emit("ISOTP_SEQUENCE_ERROR",f.id);return;}
       size_t left=s->length-s->have,take=left<7?left:7;
       if(f.len<take+1){s->receiving=false;emit("SHORT_CONSECUTIVE_FRAME",f.id);return;}
@@ -181,7 +188,7 @@ public:
     if(!active)return;
     bool waiting=false;
     for(auto &s:states)if(s.used){
-      if(s.receiving && uint32_t(now-s.last)>=1000){s.receiving=false;emit("ISOTP_TIMEOUT",s.id);}
+      expireAssembly(s, now);
       waiting|=s.receiving || s.pending;
     }
     if(allExpectedComplete()&&!waiting){
