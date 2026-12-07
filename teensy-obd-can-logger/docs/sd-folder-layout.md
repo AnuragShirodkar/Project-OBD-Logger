@@ -1,4 +1,4 @@
-# SkiDrive SD layout — dev20
+# SkiDrive SD layout — dev22
 
 Exact paths:
 
@@ -15,7 +15,7 @@ Firmware creates CONFIG, OBD_LOG and CAN_LOG. A file blocking a required directo
 
 Every boot shows CAN/OBD/SD with SD framed first. Tap cycles available modes, hold 2 seconds confirms. Missing logging files disable their choices; SD always remains selectable. A single logging file does not bypass selection. Named files take precedence by presence; with neither, legacy CONFIG/config.json then root config.json is considered. An invalid selected file shows CONFIG ERROR without CAN start or a silent fallback. Tap to reopen the menu, select SD to correct settings, then restart.
 
-During recording, a tap opens the menu while capture continues. Confirming another logging mode completes the current exchange, halts CAN, drains queues, saves and closes the current file, then loads the new config only after clean closure. Each new recording resets its time origin. Confirming SD closes safely then exposes storage. A direct long OBD hold outside the menu queues Mode 04; a confirmation hold cannot clear faults.
+During recording, a tap shows Exit logging? with NO selected. Tap toggles YES/NO; hold two seconds confirms. NO or ten seconds without input dismisses the warning while recording and round timing continue. YES finishes the active exchange, halts CAN, drains queues and saves/closes before opening the mode menu. SD is not exposed at this boundary. Select another recording after clean closure, or select SD deliberately. A new recording resets its time origin. A direct long OBD hold outside the warning/menu queues Mode 04; confirmation holds cannot clear faults.
 
 Traffic silence never exposes storage. CAN stays listening; OBD attempts communication recovery. Actual logging-integrity faults stop capture and require deliberate SD selection or restart. Explicit serial stop/close or update preparation also requests storage access. After USB MTP exposure, complete transfers and restart before recording; storage is not withdrawn from the host by button presses.
 

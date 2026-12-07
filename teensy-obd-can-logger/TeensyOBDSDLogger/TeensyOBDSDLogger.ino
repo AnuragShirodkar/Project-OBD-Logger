@@ -24,6 +24,7 @@
 #include "LogTimebase.h"
 #include "CommunicationRecovery.h"
 #include "RoundDelay.h"
+#include "ExitConfirmation.h"
 constexpr char FIRMWARE_VERSION[]=SKIDRIVE_FIRMWARE_VERSION;
 automatic::CanStopGuard canStopGuard;
 bool firmwareUpdateRequested=false;
@@ -65,6 +66,8 @@ unsigned nextLogIndex=1;
 uint32_t configFingerprint=2166136261u;
 automatic::UserButton userButton;
 automatic::ModeSelection modeSelection;
+automatic::ExitConfirmation exitConfirmation;
+bool menuAfterClose=false;
 bool namedConfigs=false,obdConfigPresent=false,canConfigPresent=false;
 bool switchRequested=false,switchToCan=false;
 bool sdMode=false,sdAccessRequested=false;
@@ -190,7 +193,7 @@ void recordAt(uint32_t when,const char *kind,uint32_t id,const char *text){
   else snprintf(line,sizeof line,"%s%7lu  %s  %s\n",prefix,(unsigned long)when,kind,text?text:"");
   // Keep the readable trace free of periodic scheduler/debug records.
   // Preserve faults, button actions, and final health counters in the sole log.
-  if(closing||strstr(kind,"ERROR")||strstr(kind,"FAILED")||strstr(kind,"OVERFLOW")||strstr(kind,"OVERRUN")||!strcmp(kind,"BUS_OFF")||!strncmp(kind,"COMM_",5)||!strncmp(kind,"ROUND_",6)||!strncmp(kind,"MODE04_",7)||!strncmp(kind,"PID_FILTER",10))obdWrite(line);
+  if(closing||strstr(kind,"ERROR")||strstr(kind,"FAILED")||strstr(kind,"OVERFLOW")||strstr(kind,"OVERRUN")||!strcmp(kind,"BUS_OFF")||!strncmp(kind,"COMM_",5)||!strncmp(kind,"EXIT_",5)||!strncmp(kind,"ROUND_",6)||!strncmp(kind,"MODE04_",7)||!strncmp(kind,"PID_FILTER",10))obdWrite(line);
   else queueConsole(line);
 }
 void note(const char *kind,const char *text){recordAt(millis(),kind,0,text);}
@@ -500,6 +503,7 @@ void updateStatus(){
 }
 void startSelectedMode(bool passiveCan);
 void enterSdMode(){
+  exitConfirmation.dismiss();menuAfterClose=false;
   modeSelection.active=false;sdAccessRequested=true;switchRequested=false;
   if(!finished){
     if(!automatic::idleMediaSafe(canStarted,bool(obdfile),capturePending(),logCount,obdBatchUsed)){
@@ -512,6 +516,7 @@ void enterSdMode(){
   sdMode=true;exposeSD();
 }
 void openModeMenu(){
+  exitConfirmation.dismiss();
   const bool healthy=!loggingFault&&(!finished||completedClean)&&!fileTransferActive;
   const bool allowCan=healthy&&sdMounted&&storageDirectoriesGood&&
     (canConfigPresent||(!namedConfigs&&legacyConfigAvailable&&legacyConfigCan));
@@ -523,6 +528,22 @@ void openModeMenu(){
 void pollUserButton(){
   const uint32_t now=millis();
   const unsigned events=userButton.update(digitalRead(MODE4_BUTTON_PIN)==LOW,now);
+  if(exitConfirmation.active){
+    if(closing||finished||stopRequested||firmwareUpdateRequested||loggingFault||!sdGood){
+      exitConfirmation.dismiss();return; // A real fault/stop overrides the overlay.
+    }
+    const auto result=exitConfirmation.update(events,userButton.holding(),now);
+    if(events&automatic::UserButton::ShortPress)
+      note("EXIT_CHOICE",exitConfirmation.yes?"YES selected; hold 2 seconds to confirm":"NO selected; hold 2 seconds to keep recording");
+    if(result==automatic::ExitConfirmation::ConfirmExit){
+      menuAfterClose=true;switchRequested=false;sdAccessRequested=false;stopRequested=true;
+      note("EXIT_CONFIRMED","Saving and closing before returning to CAN/OBD/SD selection");
+    }else if(result==automatic::ExitConfirmation::Cancel||result==automatic::ExitConfirmation::Timeout){
+      note(result==automatic::ExitConfirmation::Timeout?"EXIT_TIMEOUT":"EXIT_CANCELLED",
+        "Warning dismissed; existing recording and round timing continue");
+    }
+    return; // Never also dispatch a consumed hold as Mode 04 or a menu choice.
+  }
   if(modeSelection.active){
     const bool confirmed=modeSelection.update(events);
     if(events&automatic::UserButton::ShortPress){
@@ -543,12 +564,16 @@ void pollUserButton(){
     }
     return; // Consume confirmation here: no Mode 04 or switch on this hold/release.
   }
-  if(closing||firmwareUpdateRequested||fileTransferActive)return;
+  if(closing||stopRequested||firmwareUpdateRequested||fileTransferActive)return;
   if(events&automatic::UserButton::ShortPress){
-    openModeMenu();return;
+    if(configGood&&!finished&&!stopRequested&&!loggingFault){
+      exitConfirmation.begin(now);
+      note("EXIT_WARNING","Exit logging? NO selected; tap toggles; hold 2 seconds confirms; idle 10 seconds cancels");
+    }else openModeMenu();
+    return;
   }
   if(!configGood||finished)return;
-  if(!canMode()&&(events&automatic::UserButton::Pressed))note("MODE04_PRESSED","Hold 2 seconds to clear; short release opens the mode menu");
+  if(!canMode()&&(events&automatic::UserButton::Pressed))note("MODE04_PRESSED","Hold 2 seconds to clear; short release asks whether to exit logging");
   if(!canMode()&&(events&automatic::UserButton::LongPress)){
     if(!stopRequested&&!communicationLost&&!communicationRecovery.active()&&!mode4Requested&&!mode4Feedback.occupied()){
       mode4Requested=true;mode4Feedback.queued();
@@ -566,6 +591,7 @@ void pollStop(){
       if(!overflow&&(!strcmp(command,"stop")||!strcmp(command,"close"))){enterSdMode();}
       if(!overflow && (!strcmp(command,"device_info") || !strcmp(command,"update_status")))updateStatus();
       if(!overflow && !strcmp(command,"prepare_update")){
+        exitConfirmation.dismiss();menuAfterClose=false;
         modeSelection.active=false;
         switchRequested=false;
         firmwareUpdateRequested=true;
@@ -617,6 +643,7 @@ void resetRunState(){
   loggingFault=false;
   ready=sdGood=canStarted=finalSummary=stopRequested=false;
   firmwareUpdateRequested=false;switchRequested=false;sdMode=sdAccessRequested=false;
+  exitConfirmation.dismiss();menuAfterClose=false;
   communicationLost=rediscoveryRequested=canQuiet=false;nextConnectionProbe=communicationGaps=0;
   communicationRecovery=automatic::CommunicationRecovery();
   roundDelay.reset();scheduledRequest=scheduledLast=false;completedRounds=0;
@@ -762,6 +789,7 @@ void summary(){
 }
 void stopRun(const char *reason){
   if(closing||finished)return;
+  exitConfirmation.dismiss();
   lastStopReason=reason;
   roundDelay.reset();scheduledRequest=scheduledLast=false;
   if(mode4Requested){note("MODE04_CANCELLED","Queued manual request cancelled by stop/fault");mode4Requested=false;mode4Feedback.finish(millis());}
@@ -840,7 +868,7 @@ void updateDisplay(){
     else {snprintf(roundStatus,sizeof roundStatus,"WAIT %lus",(unsigned long)roundDelay.remainingSeconds(now));status=roundStatus;}
   }
   if(!canMode()&&!closing && !finished){
-    if(userButton.holdPending()&&!modeSelection.active)status="HOLD CLEAR";
+    if(userButton.holdPending()&&!modeSelection.active&&!exitConfirmation.active)status="HOLD CLEAR";
     if(mode4Feedback.phase==automatic::Mode4Feedback::Waiting)status="CLEAR WAIT";
     if(mode4Feedback.phase==automatic::Mode4Feedback::Success)status="CLEAR OK";
     if(mode4Feedback.phase==automatic::Mode4Feedback::Failure)status="CLEAR FAIL";
@@ -848,6 +876,7 @@ void updateDisplay(){
   }
   if(canMode()&&!closing&&!finished)status=running?(recentReply?"RECORDING":"NO TRAFFIC"):"STARTING";
   if(closing)status=switchRequested?"SWITCHING":"SAVING";
+  if(menuAfterClose&&stopRequested&&!finished)status="SAVING";
   if(finished)status=lost?"LINK LOST":fileTransferActive?"SD ACCESS":"STOPPED";
   if(firmwareUpdateRequested&&finished&&completedClean)status="UPDATE READY";
   if(fault)status=sdMounted?"LOG ERROR":"NO SD CARD";
@@ -871,7 +900,13 @@ void updateDisplay(){
   // Branding has no delay(): reception and logging continue during this screen.
   // Faults take precedence immediately instead of being hidden by the splash.
   const bool showSplash=!fault&&uint32_t(now-splashAt)<1500;
-  if(modeSelection.active){
+  if(exitConfirmation.active&&!fault){
+    drawDisplayBadge(0,25,canMode()?"CAN":"OBD");
+    drawDisplayBadge(39,32,userButton.holding()?"HOLD":"EXIT");drawDisplayBadge(85,43,storage);
+    oled.setCursor(25,11);oled.print("Exit logging?");
+    oled.drawRoundRect(exitConfirmation.yes?65:12,20,45,12,2,SSD1306_WHITE);
+    oled.setCursor(29,22);oled.print("NO");oled.setCursor(79,22);oled.print("YES");
+  }else if(modeSelection.active){
     drawDisplayBadge(0,25,"SEL");
     drawDisplayBadge(40,28,userButton.holding()?"HOLD":"2s");drawDisplayBadge(85,43,storage);
     // Fixed label positions; only the outline moves with the selected mode.
@@ -942,7 +977,7 @@ void loop(){
   transferCapture();
   pollStop();
   if(stopRequested&&!closing&&!finished&&!diagnostics.busy())
-    stopRun(sdAccessRequested?"SD access selected":switchRequested?"Mode switch requested":"User requested stop");
+    stopRun(sdAccessRequested?"SD access selected":menuAfterClose?"User confirmed exit to menu":switchRequested?"Mode switch requested":"User requested stop");
   pollCommunicationRecovery();
   if(modeSelection.active&&!configGood&&!closing){
     updateDisplay();pumpConsole();MTP.loop();return;
@@ -1005,7 +1040,7 @@ void loop(){
         action=automatic::passiveAction(running,stopRequested,setupAt,runStart,now,config.startup,config.duration,
                                        canFrameSeen,lastCanFrameAt);
       }
-      if(action==automatic::PassiveAction::StopUser)stopRun(switchRequested?"Mode switch requested":"User requested stop");
+      if(action==automatic::PassiveAction::StopUser)stopRun(menuAfterClose?"User confirmed exit to menu":switchRequested?"Mode switch requested":"User requested stop");
       else if(action==automatic::PassiveAction::Start){
         runStart=now;running=true;captureEnabled=true;
         note("RUN_START","Classical CAN listen-only; no requests, acknowledgements or error frames");
@@ -1020,7 +1055,7 @@ void loop(){
       if(running&&uint32_t(now-summaryAt)>=1000){summaryAt=now;summary();}
     }
     else {
-      if(stopRequested&&!running&&!diagnostics.busy())stopRun(switchRequested?"Mode switch requested":"User stopped during startup/discovery");
+      if(stopRequested&&!running&&!diagnostics.busy())stopRun(menuAfterClose?"User confirmed exit to menu":switchRequested?"Mode switch requested":"User stopped during startup/discovery");
       if(capturePending()==0)diagnostics.tick(millis());
       if(transactionEnded){
         transactionEnded=false;
@@ -1098,7 +1133,7 @@ void loop(){
         }
         if(stopRequested||(running&&automatic::durationReached(config.duration,runStart,now))){
           // Stop scheduling at the duration boundary; let the active exchange finish (up to 10 s).
-          if(!diagnostics.busy())stopRun(switchRequested?"Mode switch requested":stopRequested?"User requested stop":"Configured duration finished");
+          if(!diagnostics.busy())stopRun(menuAfterClose?"User confirmed exit to menu":switchRequested?"Mode switch requested":stopRequested?"User requested stop":"Configured duration finished");
 
         }else if(!diagnostics.busy()&&capturePending()==0&&!communicationRecovery.active()){
           if(communicationLost){
@@ -1172,7 +1207,11 @@ void loop(){
     }
     completedClean=ok;sdGood=false;finished=true;
     queueConsole(ok?"LOG_CLOSED; run complete\n":"RUN_FAILED; check SD/log and reset\n");pumpConsole();
-    if(switchRequested&&ok&&!firmwareUpdateRequested){
+    if(menuAfterClose&&!firmwareUpdateRequested){
+      menuAfterClose=false;switchRequested=false;
+      if(ok)openModeMenu(); // File closed and CAN halted; SD still belongs to logger.
+      else queueConsole("EXIT_FAILED; log did not close cleanly; recording cannot restart\n");
+    }else if(switchRequested&&ok&&!firmwareUpdateRequested){
       const bool target=switchToCan;switchRequested=false;
       queueConsole(target?"MODE_SWITCH_START CAN\n":"MODE_SWITCH_START OBD\n");
       startSelectedMode(target); // Old file closed and CAN frozen; no MTP exposure between runs.

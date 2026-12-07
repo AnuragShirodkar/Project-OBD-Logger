@@ -67,6 +67,10 @@ try {
   if ($LASTEXITCODE) { throw 'Run-control test compilation failed' }
   & ./build/test_run_control.exe
   if ($LASTEXITCODE) { throw 'Run-control tests failed' }
+  & g++ -std=c++11 -Wall -Wextra -Werror tests/test_exit_confirmation.cpp -o build/test_exit_confirmation.exe
+  if ($LASTEXITCODE) { throw 'Exit confirmation compilation failed' }
+  & ./build/test_exit_confirmation.exe
+  if ($LASTEXITCODE) { throw 'Exit confirmation tests failed' }
   & g++ -std=c++11 -Wall -Wextra -Werror tests/test_communication_recovery.cpp -o build/test_communication_recovery.exe
   if ($LASTEXITCODE) { throw 'Communication recovery compilation failed' }
   & ./build/test_communication_recovery.exe

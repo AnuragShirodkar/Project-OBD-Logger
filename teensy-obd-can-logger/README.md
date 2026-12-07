@@ -1,14 +1,14 @@
 # SkiDrive OBD/CAN Logger
 
-Current firmware: **1.2.1-dev21**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
+Current firmware: **1.2.1-dev22**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
 
 ## Startup and the single button
 
 Every boot shows **CAN / OBD / SD**, with a rounded frame initially around **SD**. There is no automatic countdown, even with one configuration file. A short press cycles available choices; a separate **2-second hold confirms**. Missing logging configurations are crossed out/skipped. SD access does not need a configuration or CAN connection.
 
-During a recording, a short press opens the same selection menu while recording continues. Confirming another logging mode stops new requests, completes the current exchange, halts CAN, drains captured frames, saves and closes the current file, then loads the other configuration. Only a clean close permits switching. Confirming the current mode simply dismisses the menu. Confirming SD safely closes the run before exposing storage.
+During OBD or CAN operation, a short press first shows **Exit logging? YES / NO**, with **NO selected**. Tap toggles the answer; a separate **2-second hold confirms**. Recording, receive capture and any OBD round timer continue while this warning is open. Confirming NO or leaving it without input for **10 seconds** dismisses it without restarting the recording or resetting the round timer. Confirming YES stops new requests, finishes the active exchange, halts CAN, drains queues and saves/closes the log before opening CAN/OBD/SD selection. Only clean closure permits selecting a new recording; selecting the same mode starts a new file and time origin. SD remains hidden until deliberately selected. See [exit protection](docs/exit-confirmation.md).
 
-Outside the selection menu, a 2-second hold in OBD operation queues **Mode 04**, which clears emissions diagnostic information. A selection-confirmation hold is consumed and cannot also clear faults. CAN and SD never send Mode 04. A button held at boot must first be released. Button: normally open, pin 40 to GND, INPUT_PULLUP. No separate SD button or external LEDs are used.
+Outside the warning and selection menu, a 2-second hold in OBD operation queues **Mode 04**, which clears emissions diagnostic information. Warning and selection confirmation holds are consumed and cannot also clear faults. CLEAR OK now lasts two seconds, without pausing recording; CLEAR FAIL remains 900 ms. CAN and SD never send Mode 04. A button held at boot must first be released. Button: normally open, pin 40 to GND, INPUT_PULLUP. No separate SD button or external LEDs are used.
 
 ## Configuration and storage
 
