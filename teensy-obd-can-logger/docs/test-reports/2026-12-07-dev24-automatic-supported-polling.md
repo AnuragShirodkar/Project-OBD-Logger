@@ -32,6 +32,32 @@ The installed FlexCAN_T4 strncpy warning remains; no board libraries were edited
 
 ## Deployment and physical validation
 
-This task compiled source but did not stop/reset/flash the connected logger, modify its SD configuration or record a new live automatic-polling run. The last verified installed firmware remains dev22. The earlier spare-ECU recording was not interrupted by this implementation work.
+The implementation task compiled source without interrupting the spare-ECU run or changing its SD configuration. A subsequent user-requested dev24 installation is recorded below; no live automatic-polling run was performed by the implementation checks.
 
 After a separately requested safe installation, test the empty-list example against actual spare-ECU maps and compare the generated list/results with a simultaneous CAN capture. Verify explicit-list compatibility, no-map/negative/malformed cases, no ECU, repeated NO PIDS scans, recovery to a different supported list, eight-ECU overflow, 29-bit use, round delay, exit/update while discovery is active, rotation and sustained bus/SD load. A full simulated namespace test is not evidence that a real vehicle supports all identifiers or that capture is loss-free under maximum load. Physical OLED/5-second retry behaviour and real measurement availability remain bench checks.
+
+## Subsequent USB installation — 2026-12-07
+
+The user requested flashing and confirmed USB-only power, CAN wiring disconnected and SD transfers finished. Initial USB status identified SkiDrive_1757338 / SKIDRIVE_T41_PROTO_A on COM8 running dev22. The dev24 HEX matched the SHA-256 above.
+
+Fresh preparation replies reported state ready, no logging fault, zero SD failures/log drops/capture drops and CAN ESR1 0. The prior recording had closed with reason User confirmed exit to menu. The 134-baud trigger entered HalfKay and exactly one recovery target was found. The hidden command-line loader successfully programmed 224256 bytes (2.8% usage) and rebooted, without opening a graphical loader.
+
+Post-restart device_info/update_status confirmed:
+
+```
+id: SkiDrive_1757338
+firmware: 1.2.1-dev24
+hardware: SKIDRIVE_T41_PROTO_A
+operating_mode: unknown
+state: not_prepared
+sd_mounted: true
+oled_ready: true
+logging_fault: false
+sd_failures: 0
+log_drops: 0
+capture_drops: 0
+can_esr1: 0
+stop_reason: none
+```
+
+The logger was left at the startup mode selector without starting CAN. No SD configurations were changed and no existing recordings were deleted/overwritten by the installation procedure. Automatic selection still requires a valid OBD file with empty or omitted requests; a nonempty existing list remains explicit. This installation also brings in the previously uninstalled dev23 false-LINK-LOST correction. Live automatic discovery/polling, real PID values and physical display behaviour remain bench checks. Raw preparation/post-restart replies and loader output remain under ignored build/dev24-bench.
