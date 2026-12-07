@@ -31,6 +31,32 @@ The known FlexCAN_T4 strncpy warning remains in the installed library; no librar
 
 ## Deployment and remaining physical tests
 
-This task did not flash a logger, edit its SD configuration, create a signed update package or contact the software team. The last verified installed version in this chat remains dev21. The new compile is ready for a separately requested installation.
+The implementation task built dev22 without flashing. The subsequent user-requested installation is recorded below. No SD configuration was edited, signed package created or software-team message sent by these tasks.
 
 Bench checks still required: screen readability/rounded selection on the 128x32 OLED; continued CAN/OBD recording while warning is open; NO and timeout preserving the same file; YES waiting for active ISO-TP completion and closing before menu; SD not exposed until selected; direct Mode 04 versus warning-confirmation holds; OBD round wait not restarting; fault/update/serial-stop priority; and closure failure blocking restart. Host button/timer tests do not establish these live hardware results or loss-free capture under traffic.
+
+## Subsequent USB installation — 2026-12-07
+
+The user requested flashing and confirmed USB-only power, disconnected CAN wiring and completed SD transfers. COM8 identified SkiDrive_1757338 / SKIDRIVE_T41_PROTO_A. Fresh dev21 preparation/status replies reported operating_mode sd, state ready, CAN ESR1 0, SD mounted, OLED ready and zero logging faults, SD failures, log drops and capture drops. The previous stopped run's reason was User requested stop.
+
+The HEX SHA-256 matched the dev22 build recorded above. The 134-baud trigger entered HalfKay and exactly one recovery target was found. The hidden command-line loader successfully programmed 214016 bytes (2.6% usage) and rebooted; no graphical loader was launched.
+
+Post-restart USB confirmed:
+
+```
+id: SkiDrive_1757338
+firmware: 1.2.1-dev22
+hardware: SKIDRIVE_T41_PROTO_A
+operating_mode: obd
+state: not_prepared
+sd_mounted: true
+oled_ready: true
+logging_fault: false
+sd_failures: 0
+log_drops: 0
+capture_drops: 0
+can_esr1: 262272
+stop_reason: none
+```
+
+OBD mode had been entered by the time of the query; no physical button actions were observed by the installation tool. The nonzero CAN status is retained here rather than described as a clean live-CAN result. CAN was disconnected under the user's confirmation, and this check establishes firmware/identity and USB-reported recording counters, not successful ECU communication. No CAN traffic comparison or physical warning-screen test was performed. No SD configuration or existing recording was deleted or overwritten by the installation procedure. Preparation replies, upload output and post-restart replies remain under ignored build/dev22-bench.
