@@ -1,6 +1,6 @@
 # SkiDrive OBD/CAN Logger
 
-Current firmware: **1.2.1-dev22**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
+Current firmware: **1.2.1-dev23**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
 
 ## Startup and the single button
 
@@ -39,7 +39,7 @@ CAN mode is listen-only: standard/extended data and remote frames are received w
 
 CAN ASC time starts at **0.000000 on the first captured frame**. OBD ASC time starts at **the first submitted request**, including support discovery. Rotation and communication recovery keep the same origin; a new recording resets it. Pre-request matching OBD traffic is retained as explicitly marked power-on-time comments, not fabricated negative ASC timestamps. See [timebase details](docs/first-event-timebase.md).
 
-No traffic or lost ECU communication shows ERROR / NO TRAFFIC / LINK LOST and keeps the selected mode armed. **Silence never automatically exposes SD.** CAN resumes in the same file when traffic returns. OBD uses bounded connection probes and refreshes discovery after valid contact returns. A stuck transmission or bus-off can require a controller restart; software queues drain first, and `COMM_CAPTURE_GAP` explicitly warns that bus frames may have been missed during that restart. This is not a loss-free recovery claim.
+No CAN traffic shows NO TRAFFIC; confirmed OBD communication loss shows LINK LOST, with ERROR activity, while keeping the selected mode armed. From dev23, five seconds without a measurement reply alone is not a lost-link decision: two missed connection probes or an actual communication-recovery state are required. Recent activity can instead become WAIT briefly while a probe is outstanding. [Observed spare-ECU case and correction](docs/test-reports/2026-12-07-dev23-false-link-lost.md). **Silence never automatically exposes SD.** CAN resumes in the same file when traffic returns. OBD uses bounded connection probes and refreshes discovery after valid contact returns. A stuck transmission or bus-off can require a controller restart; software queues drain first, and `COMM_CAPTURE_GAP` explicitly warns that bus frames may have been missed during that restart. This is not a loss-free recovery claim.
 
 Actual queue drops, receive overruns, SD failures or failure to halt safely are integrity faults. They stop recording and remain visible; they are not hidden by an automatic restart. Select SD deliberately to retrieve files. Once SD is exposed over USB MTP, complete transfers and restart before recording again. Serial `stop`/`close` and `prepare_update` also deliberately request safe storage access. A duration limit alone does not grant host storage access.
 

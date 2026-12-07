@@ -71,6 +71,10 @@ try {
   if ($LASTEXITCODE) { throw 'Exit confirmation compilation failed' }
   & ./build/test_exit_confirmation.exe
   if ($LASTEXITCODE) { throw 'Exit confirmation tests failed' }
+  & g++ -std=c++11 -Wall -Wextra -Werror tests/test_obd_link_status.cpp -o build/test_obd_link_status.exe
+  if ($LASTEXITCODE) { throw 'OBD link-status compilation failed' }
+  & ./build/test_obd_link_status.exe
+  if ($LASTEXITCODE) { throw 'OBD link-status tests failed' }
   & g++ -std=c++11 -Wall -Wextra -Werror tests/test_communication_recovery.cpp -o build/test_communication_recovery.exe
   if ($LASTEXITCODE) { throw 'Communication recovery compilation failed' }
   & ./build/test_communication_recovery.exe

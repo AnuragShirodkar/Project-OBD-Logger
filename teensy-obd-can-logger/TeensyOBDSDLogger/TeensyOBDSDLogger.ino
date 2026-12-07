@@ -25,6 +25,7 @@
 #include "CommunicationRecovery.h"
 #include "RoundDelay.h"
 #include "ExitConfirmation.h"
+#include "ObdLinkStatus.h"
 constexpr char FIRMWARE_VERSION[]=SKIDRIVE_FIRMWARE_VERSION;
 automatic::CanStopGuard canStopGuard;
 bool firmwareUpdateRequested=false;
@@ -849,10 +850,11 @@ void updateDisplay(){
   if(!splashStarted){splashAt=now;splashStarted=true;}
 
   const bool recentReply=canMode()?automatic::canTrafficRecent(canFrameSeen,lastCanFrameAt,now):
-    obdReplySeen && uint32_t(now-lastObdReplyAt)<5000;
+    automatic::obdReplyRecent(obdReplySeen,lastObdReplyAt,now);
   const bool intentionalWait=!canMode()&&running&&roundDelay.paused()&&!communicationLost;
-  const bool lost=!canMode()&&(missedProbes>=2 ||
-    (obdReplySeen && !intentionalWait && uint32_t(now-lastContact)>=5000) || !strcmp(stopDisplay,"ECU disconnected"));
+  // No measurement reply for five seconds can trigger a probe, but does not
+  // prove link loss. Require failed probes or actual controller recovery.
+  const bool lost=!canMode()&&automatic::obdLinkLost(missedProbes,communicationLost,communicationRecovery.active());
   const bool fault=loggingFault || (closing&&!configGood) ||
     (finished&&!completedClean);
   const bool flowing=recentReply && !intentionalWait && !closing && !finished && !fault;
