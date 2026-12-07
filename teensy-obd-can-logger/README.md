@@ -1,6 +1,6 @@
 # SkiDrive OBD/CAN Logger
 
-Current firmware: **1.2.1-dev25**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
+Current firmware: **1.2.1-dev26**. One Classical CAN channel, one selected mode at a time. The previous OBD-only project is preserved separately. Flowchart PDFs describe their dated firmware snapshots and have not been changed for this update.
 
 ## Startup and the single button
 
@@ -23,7 +23,7 @@ Existing configurations and logs are never deleted or moved. The next unused mod
 
 ## OBD polling
 
-The firmware first discovers per-ECU support maps for Modes 01, 02 (freeze frame 00), 06 and 09. It follows advertised ranges through E0, with bounded retries and up to eight observed responders. Configured requests are skipped only when the relevant evidence confirms unsupported. Missing maps, silence and inventory overflow remain uncertain, rather than unsupported.
+The firmware first discovers per-ECU support maps for Modes 01, 02 (freeze frame 00), 06 and 09. It follows advertised ranges through E0, with bounded retries and up to eight observed responders. From dev26, each service's two base-map attempts keep full 70 ms collection windows. Later advertised support-map requests can finish as soon as all expected responders complete; unknown evidence or inventory overflow keeps the full window. This discovers responding ECUs, not every ECU physically installed in a vehicle. Configured requests are skipped only when the relevant evidence confirms unsupported. Missing maps, silence and inventory overflow remain uncertain, rather than unsupported.
 
 Enabled requests then run continuously in round-robin order, **one transaction at a time**, without a per-job interval or extra 10 ms request gap. The initial-response deadline is **70 ms from submission**, not reloaded by each initial reply. When every expected ECU has completed a terminal reply, the next request can begin immediately after processing/queue checks. An unknown/incomplete responder set retains the full collection window. One quick ECU reply does not justify ignoring another expected ECU.
 

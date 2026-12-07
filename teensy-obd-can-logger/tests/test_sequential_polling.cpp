@@ -53,5 +53,38 @@ int main(){
   inventory.overflow=true;assert(inventory.expected(rpm,2,expected,true)==0);
   automatic::Job jobs[256];automatic::Schedule order;order.begin();
   for(unsigned i=0;i<768;++i)assert(order.select(jobs,256)==int(i%256));
+  // Discovery keeps two base collection windows, then uses advertised
+  // continuation-map responders rather than waiting 70 ms unconditionally.
+  uint8_t mapRequest[3];uint32_t discovered[8];
+  const uint8_t baseMap[]={0x41,0,0,0,0,1};
+  for(unsigned responders=1;responders<=3;responders+=2){
+    automatic::Discovery scan;scan.begin();
+    assert(scan.request(mapRequest)==2);
+    assert(scan.expected(mapRequest,2,discovered,true)==0);
+    for(unsigned i=0;i<responders;++i)assert(scan.receive(0x7e8+i,baseMap,sizeof baseMap));
+    scan.finishTransaction();assert(scan.attemptNumber()==2);
+    assert(scan.expected(mapRequest,2,discovered,true)==0);
+    // A reply alone cannot close the second base collection window early.
+    assert(core.start(mapRequest,2,address,20000,nullptr,0));
+    core.receive(frame(0x7e8,{6,0x41,0,0,0,0,1}),20006);
+    core.tick(20006);assert(core.busy());core.tick(20070);assert(!core.busy());
+    scan.finishTransaction();assert(scan.request(mapRequest)==2&&mapRequest[1]==0x20);
+    size_t count=scan.expected(mapRequest,2,discovered,true);assert(count==responders);
+    assert(core.start(mapRequest,2,address,20100,discovered,count));
+    for(unsigned i=0;i<responders;++i){
+      core.receive(frame(0x7e8+i,{6,0x41,0x20,0,0,0,0}),20106+i*4);
+      core.tick(20106+i*4);assert(core.busy()==(i+1<responders));
+    }
+    assert(core.start(mapRequest,2,address,20200,discovered,count));
+    if(responders>1)core.receive(frame(0x7e8,{6,0x41,0x20,0,0,0,0}),20206);
+    core.tick(20269);assert(core.busy());core.tick(20270);assert(!core.busy());
+    scan.overflow=true;assert(scan.expected(mapRequest,2,discovered,true)==0);
+  }
+  automatic::Discovery uncertain;uncertain.begin();
+  assert(uncertain.receive(0x7e8,baseMap,sizeof baseMap));
+  assert(uncertain.observe(0x7e9)); // No map from this known ECU.
+  uncertain.finishTransaction();uncertain.finishTransaction();uncertain.request(mapRequest);
+  assert(uncertain.expected(mapRequest,2,discovered,true)==0);
+  uint8_t otherRequest[]={1,12};assert(uncertain.expected(otherRequest,2,discovered,true)==0);
   puts("PASS: 6/15 ms early completion, multi-ECU wait, exact 70 ms initial deadline, late arrival, long VIN/pending and 256-job sequence");
 }

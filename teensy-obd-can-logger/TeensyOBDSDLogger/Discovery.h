@@ -82,7 +82,22 @@ public:
   // Early completion only when every discovered ECU has a known support answer.
   // Unknown support / no bitmap / overflow keeps the full collection window.
   size_t expected(const uint8_t *p,size_t n,uint32_t *ids,bool includeUncertain=false)const {
-    if(active||overflow||!count||!n)return 0;
+    if(overflow||!count||!p||!n)return 0;
+    if(active){
+      // Each service's two base-map attempts retain full collection windows:
+      // a service may expose responders absent from other services.
+      if(!range||n!=(modeAt(modeIndex)==2?3u:2u)||p[0]!=modeAt(modeIndex)||
+         p[1]!=range*32||(n==3&&p[2]!=0))return 0;
+      size_t used=0;
+      for(size_t i=0;i<count;++i){
+        // The preceding bitmap advertises whether this ECU supports the
+        // next map. Missing evidence must not permit early completion.
+        const auto status=support(i,p[0],p[1],n==3?p[2]:0);
+        if(status==Unknown||status==NotApplicable)return 0;
+        if(status==Supported)ids[used++]=ecus[i].id;
+      }
+      return used;
+    }
     if(n<2){
       if(!includeUncertain)return 0;
       for(size_t i=0;i<count;++i)ids[i]=ecus[i].id;

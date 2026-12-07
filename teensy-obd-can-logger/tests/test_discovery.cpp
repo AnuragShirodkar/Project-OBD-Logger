@@ -14,8 +14,11 @@ int main(){
   assert(d.support(0,1,2)==Discovery::Unsupported&&d.support(0,1,0x20)==Discovery::Supported);
   assert(d.support(0,1,0x21)==Discovery::Unknown&&d.support(1,1,0x21)==Discovery::Unsupported);
   d.finishTransaction();assert(d.attemptNumber()==2);d.finishTransaction();d.request(request);assert(request[1]==0x20);
+  uint32_t mapExpected[8];
+  assert(d.expected(request,2,mapExpected,true)==1&&mapExpected[0]==0x7e8);
   uint8_t wrong[]={0x41,0,0,0,0,0};assert(!d.receive(0x7e8,wrong,sizeof wrong));
   d.finishTransaction();assert(d.attemptNumber()==2);d.finishTransaction();d.request(request);assert(request[0]==2&&request[1]==0);
+  assert(d.expected(request,3,mapExpected,true)==0); // New service collects new responders.
   assert(d.support(0,1,0x21)==Discovery::Unknown); // No response must not become unsupported.
   uint8_t freeze[]={0x42,0,0,0,0x10,0,0};assert(d.receive(0x7e8,freeze,sizeof freeze));
   assert(d.support(0,2,12)==Discovery::Supported&&d.support(0,2,12,1)==Discovery::Unknown);
