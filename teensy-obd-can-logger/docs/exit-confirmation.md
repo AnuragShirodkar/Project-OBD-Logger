@@ -1,4 +1,4 @@
-# Accidental-exit protection — dev22
+# Accidental-exit protection (updated in dev32)
 
 Applies to OBD and CAN operation, including startup/discovery and an OBD round wait. The same pin-40 button is used; no new button, LED, USB command, JSON key or status-reply field is added.
 
@@ -6,8 +6,8 @@ Applies to OBD and CAN operation, including startup/discovery and an OBD round w
 
 - Short press during operation: show **Exit logging?** with NO outlined first. The opening tap is consumed; it must not also toggle the answer to YES.
 - Short press in the warning: toggle NO/YES. The selected answer has a rounded frame. Serial also reports the selection.
-- Hold two seconds on NO: dismiss the warning; continue the same recording.
-- Hold two seconds on YES: stop new requests, finish the active transaction within its existing deadlines, halt CAN, drain captured records, save/flush/finalize and close the log. Then show CAN/OBD/SD selection, with SD initially framed. Until closure completes, show SAVING. No USB SD access occurs just from exiting to this menu.
+- Hold one second on NO: dismiss the warning; continue the same recording.
+- Hold one second on YES: stop new requests, finish the active transaction within its existing deadlines, halt CAN, drain captured records, save/flush/finalize and close the log. Then show CAN/OBD/SD selection, with SD initially framed. Until closure completes, show SAVING. No USB SD access occurs just from exiting to this menu.
 - Ten seconds without input: dismiss the warning and return to the operational display. A fresh press restarts this inactivity deadline. A confirmation hold in progress is not expired under the user.
 
 Recording and receive processing continue while the warning is open. NO or inactivity cancellation does not stop/restart the file, reset timestamps/counters or reset the OBD round countdown. This is an overlay, not a pause. A separately configured duration limit, serial stop/update preparation or actual recording fault can still end the run and override the warning. Communication recovery follows its existing rules.

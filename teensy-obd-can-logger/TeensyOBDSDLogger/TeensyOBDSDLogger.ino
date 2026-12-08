@@ -574,11 +574,11 @@ void openModeMenu(){
   const bool allowObd=healthy&&sdMounted&&storageDirectoriesGood&&
     (obdConfigPresent||(!namedConfigs&&legacyConfigAvailable&&!legacyConfigCan));
   modeSelection.begin(allowCan,allowObd);
-  queueConsole("SELECT_MODE SD; short press cycles SD/CAN/OBD; hold 2 seconds to confirm\n");
+  queueConsole("SELECT_MODE SD; short press cycles SD/CAN/OBD; hold 1 second to confirm\n");
 }
 void pollUserButton(){
   const uint32_t now=millis();
-  const unsigned events=userButton.update(digitalRead(MODE4_BUTTON_PIN)==LOW,now);
+  const unsigned events=userButton.update(digitalRead(MODE4_BUTTON_PIN)==LOW,now,modeSelection.active||exitConfirmation.active);
   if(fileTransferActive&&sdMode&&!firmwareUpdateRequested){
     if(sdExitPending){
       if(events&automatic::UserButton::ShortPress){sdExitPending=false;cancelMtpReturnToMenu();}
@@ -592,7 +592,7 @@ void pollUserButton(){
       }
     }else if(events&automatic::UserButton::ShortPress){
       exitConfirmation.begin(now);
-      queueConsole("EXIT_SD; finish file copies; NO default, tap changes, hold 2 seconds confirms\n");
+      queueConsole("EXIT_SD; finish file copies; NO default, tap changes, hold 1 second confirms\n");
     }
     return;
   }
@@ -602,7 +602,7 @@ void pollUserButton(){
     }
     const auto result=exitConfirmation.update(events,userButton.holding(),now);
     if(events&automatic::UserButton::ShortPress)
-      note("EXIT_CHOICE",exitConfirmation.yes?"YES selected; hold 2 seconds to confirm":"NO selected; hold 2 seconds to keep recording");
+      note("EXIT_CHOICE",exitConfirmation.yes?"YES selected; hold 1 second to confirm":"NO selected; hold 1 second to keep recording");
     if(result==automatic::ExitConfirmation::ConfirmExit){
       menuAfterClose=true;switchRequested=false;sdAccessRequested=false;stopRequested=true;
       note("EXIT_CONFIRMED","Saving and closing before returning to CAN/OBD/SD selection");
@@ -615,7 +615,7 @@ void pollUserButton(){
   if(modeSelection.active){
     const bool confirmed=modeSelection.update(events);
     if(events&automatic::UserButton::ShortPress){
-      queueConsole("SELECT_MODE ");queueConsole(automatic::menuModeName(modeSelection.choice));queueConsole("; hold 2 seconds to confirm\n");
+      queueConsole("SELECT_MODE ");queueConsole(automatic::menuModeName(modeSelection.choice));queueConsole("; hold 1 second to confirm\n");
     }
     if(confirmed){
       if(modeSelection.choice==automatic::MenuMode::Sd)enterSdMode();
@@ -636,7 +636,7 @@ void pollUserButton(){
   if(events&automatic::UserButton::ShortPress){
     if(configGood&&!finished&&!stopRequested&&!loggingFault){
       exitConfirmation.begin(now);
-      note("EXIT_WARNING","Exit logging? NO selected; tap toggles; hold 2 seconds confirms; idle 10 seconds cancels");
+      note("EXIT_WARNING","Exit logging? NO selected; tap toggles; hold 1 second confirms; idle 10 seconds cancels");
     }else openModeMenu();
     return;
   }
@@ -983,7 +983,7 @@ void updateDisplay(){
     oled.setCursor(29,22);oled.print("NO");oled.setCursor(79,22);oled.print("YES");
   }else if(modeSelection.active){
     drawDisplayBadge(0,25,"SEL");
-    drawDisplayBadge(40,28,userButton.holding()?"HOLD":"2s");drawDisplayBadge(85,43,storage);
+    drawDisplayBadge(40,28,userButton.holding()?"HOLD":"1s");drawDisplayBadge(85,43,storage);
     // Fixed label positions; only the outline moves with the selected mode.
     // Leave a clear gap below the top badges and keep the frame inside 128x32.
     const int frameX=modeSelection.choice==automatic::MenuMode::Can?0:

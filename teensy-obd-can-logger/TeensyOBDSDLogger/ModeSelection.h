@@ -6,21 +6,21 @@ namespace automatic {
 // first be released. Long holds never generate a short press on release.
 class UserButton {
   bool initialized=false,candidate=false,stable=true,armed=false,fired=false;
-  uint32_t changedAt=0,pressedAt=0;
+  uint32_t changedAt=0,pressedAt=0,holdMs=2000;
 public:
   enum { Pressed=1, Released=2, LongPress=4, ShortPress=8 };
-  unsigned update(bool rawPressed,uint32_t now){
+  unsigned update(bool rawPressed,uint32_t now,bool selecting=false){
     if(!initialized){initialized=true;candidate=rawPressed;changedAt=now;}
     if(rawPressed!=candidate){candidate=rawPressed;changedAt=now;}
     unsigned events=0;
     if(candidate!=stable&&uint32_t(now-changedAt)>=30){
       stable=candidate;
       if(!stable){
-        if(armed&&!fired&&uint32_t(now-pressedAt)<2000)events|=ShortPress;
+        if(armed&&!fired&&uint32_t(now-pressedAt)<holdMs)events|=ShortPress;
         armed=true;fired=false;events|=Released;
-      }else if(armed){pressedAt=now;events|=Pressed;}
+      }else if(armed){pressedAt=now;holdMs=selecting?1000:2000;events|=Pressed;}
     }
-    if(stable&&armed&&!fired&&uint32_t(now-pressedAt)>=2000){fired=true;events|=LongPress;}
+    if(stable&&armed&&!fired&&uint32_t(now-pressedAt)>=holdMs){fired=true;events|=LongPress;}
     return events;
   }
   bool holding()const{return stable&&armed;}

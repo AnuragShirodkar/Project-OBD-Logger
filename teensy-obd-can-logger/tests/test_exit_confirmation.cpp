@@ -43,9 +43,9 @@ int main(){
   button.update(false,400);
   event=button.update(false,430);warning.update(event,button.holding(),430);assert(warning.yes);
   event=button.update(true,500);warning.update(event,button.holding(),500);
-  event=button.update(true,530);warning.update(event,button.holding(),530);
-  event=button.update(true,2529);assert(warning.update(event,button.holding(),2529)==ExitConfirmation::None);
-  event=button.update(true,2530);assert(warning.update(event,button.holding(),2530)==ExitConfirmation::ConfirmExit);
+  event=button.update(true,530,true);warning.update(event,button.holding(),530);
+  event=button.update(true,1529);assert(warning.update(event,button.holding(),1529)==ExitConfirmation::None);
+  event=button.update(true,1530);assert(warning.update(event,button.holding(),1530)==ExitConfirmation::ConfirmExit);
   assert(!button.holdPending()&&!button.update(true,8000));
   button.update(false,8010);assert(button.update(false,8040)==UserButton::Released);
   // Dismissing an overlay does not restart the independent round wait.

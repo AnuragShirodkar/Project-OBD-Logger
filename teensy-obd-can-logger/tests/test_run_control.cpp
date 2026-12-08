@@ -49,10 +49,10 @@ int main(){
   // releasing in operating mode must neither clear DTCs nor switch modes.
   UserButton confirm;ModeSelection menu;menu.begin();
   confirm.update(false,0);confirm.update(false,30);
-  confirm.update(true,100);assert(!menu.update(confirm.update(true,130)));
+  confirm.update(true,100);assert(!menu.update(confirm.update(true,130,true)));
   assert(confirm.holdPending());
-  assert(!menu.update(confirm.update(true,2129))&&menu.active);
-  assert(menu.update(confirm.update(true,2130))&&!menu.active);
+  assert(!menu.update(confirm.update(true,1129,true))&&menu.active);
+  assert(menu.update(confirm.update(true,1130,true))&&!menu.active);
   assert(!confirm.holdPending()); // Do not show HOLD CLEAR for consumed confirmation.
   assert(!confirm.update(true,8000));
   confirm.update(false,8010);assert(confirm.update(false,8040)==UserButton::Released);
