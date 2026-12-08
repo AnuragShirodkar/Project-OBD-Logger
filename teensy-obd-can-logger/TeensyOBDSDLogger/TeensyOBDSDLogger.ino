@@ -29,6 +29,8 @@
 #include "AutomaticRequests.h"
 #include "ObdTextFormat.h"
 #include "src/mtp/SdExitGuard.h"
+#include "TimeoutTiming.h"
+automatic::TimeoutTiming timeoutTiming;
 constexpr char FIRMWARE_VERSION[]=SKIDRIVE_FIRMWARE_VERSION;
 automatic::CanStopGuard canStopGuard;
 bool firmwareUpdateRequested=false;
@@ -211,6 +213,20 @@ void recordAt(uint32_t when,const char *kind,uint32_t id,const char *text){
   else queueConsole(line);
 }
 void note(const char *kind,const char *text){recordAt(millis(),kind,0,text);}
+void finishTimeoutTiming(uint32_t at,bool hasNext){
+  const auto &t=timeoutTiming;
+  if(t.report(at)){
+    char request[15]={},next[16]="none",line[300];
+    for(unsigned i=0;i<t.length;++i)snprintf(request+2*i,3,"%02X",t.request[i]);
+    if(hasNext)snprintf(next,sizeof next,"%lu",(unsigned long)logMilliseconds(at));
+    snprintf(line,sizeof line,"%7lu  TIMEOUT_TIMING  request=%s due_ms=%lu handled_ms=%lu next_submit_ms=%s checked_late_ms=%lu rx_peak_after_due=%lu tick_blocked_checks=%lu sd_write_ms_after_due=%lu round_wait=%u\n",
+      (unsigned long)logMilliseconds(at),request,(unsigned long)logMilliseconds(t.start+t.window),
+      (unsigned long)logMilliseconds(t.handled),next,(unsigned long)t.lateMs(t.handled),
+      (unsigned long)t.queuedPeak,(unsigned long)t.blockedChecks,(unsigned long)t.writeMs,unsigned(t.roundWait));
+    obdWrite(line);
+  }
+  timeoutTiming.tracking=timeoutTiming.timedOut=false;
+}
 void raw(const char *kind,const obd::Frame &f,uint32_t when){
   const uint64_t captured=captureNowUs();
   if(!strcmp(kind,"TX_SUBMIT")){logTimebase.start(captured,when);traceRequestAt=when;}
@@ -257,7 +273,9 @@ void writeFileBatch(File &file,char *buffer,size_t &used){
   if(!used)return;
   if(sdGood){
     transferCapture();
+    uint32_t writeStartMs=millis();
     uint32_t start=captureTimer.now();size_t written=file.write((const uint8_t*)buffer,used);
+    timeoutTiming.observeWrite(writeStartMs,millis());
     storageUsed+=written;
     uint32_t elapsed=captureTimer.now()-start;++sdWrites;if(elapsed>sdWriteMaxUs)sdWriteMaxUs=elapsed;
     transferCapture();
@@ -393,7 +411,12 @@ public:
     const uint32_t criticalCycles=ARM_DWT_CYCCNT-criticalStart;
     if(criticalCycles>txCriticalMaxCycles)txCriticalMaxCycles=criticalCycles;
     interrupts();
-    if(accepted==1){raw(f.data[0]==0x30?"FLOW_TX_SUBMIT":"TX_SUBMIT",f,millis());return true;}
+    if(accepted==1){
+      const uint32_t submitted=millis();
+      raw(f.data[0]==0x30?"FLOW_TX_SUBMIT":"TX_SUBMIT",f,submitted);
+      if(f.data[0]!=0x30)finishTimeoutTiming(submitted,true);
+      return true;
+    }
     note("TX_FAILED","No free hardware mailbox");return false;
   }
   void event(const char *kind,uint32_t id,const uint8_t *p,size_t n)override{
@@ -406,10 +429,15 @@ public:
       }
     }
     if(!strcmp(kind,"NO_RESPONSE_TIMEOUT")){
+      timeoutTiming.timedOut=true;timeoutTiming.handled=millis();
       if(connectionProbe)++missedProbes;
       if(uint32_t(millis()-lastContact)>=5000)probeNeeded=true;
     }
-    if(!strcmp(kind,"REQUEST_END"))connectionProbe=false;
+    if(!strcmp(kind,"REQUEST_END")){
+      connectionProbe=false;
+      if(!timeoutTiming.timedOut)timeoutTiming.tracking=false;
+    }
+    if(!strcmp(kind,"CANCELLED"))timeoutTiming.tracking=false;
     if(mode4Feedback.active){
       if(!strcmp(kind,"REQUEST_END")||!strcmp(kind,"CANCELLED")){
         if(!strcmp(kind,"CANCELLED"))mode4Feedback.observe(kind,id,p,n);
@@ -494,6 +522,7 @@ bool startRequest(const uint8_t *p,size_t n){
   note("REQUEST_TIMING",detail);
   memcpy(traceRequestBytes,p,n);traceRequestLength=n;traceRequestAt=now;traceExchangeShown=false;
   if(!diagnostics.start(p,n,addressing,now,expected,count))return false;
+  timeoutTiming.begin(now,config.responseTimeout,p,uint8_t(n));
   return true;
 }
 
@@ -831,6 +860,7 @@ void summary(){
 }
 void stopRun(const char *reason){
   if(closing||finished)return;
+  finishTimeoutTiming(millis(),false);
   exitConfirmation.dismiss();
   lastStopReason=reason;
   roundDelay.reset();scheduledRequest=scheduledLast=false;
@@ -1040,6 +1070,7 @@ void loop(){
   Captured c;
   if(configGood){
     transferCapture();
+    if(timeoutTiming.tracking)timeoutTiming.observeQueue(millis(),capturePending(),false);
     // Reserve space for decoded messages; RX remains buffered during slow SD writes.
     for(unsigned i=0;i<128&&logCount<logCapacity-512&&popCapture(c);++i){
       obd::Frame f={};f.id=c.frame.id;f.extended=c.frame.flags.extended;f.len=c.frame.len;
@@ -1102,7 +1133,9 @@ void loop(){
     }
     else {
       if(stopRequested&&!running&&!diagnostics.busy())stopRun(menuAfterClose?"User confirmed exit to menu":switchRequested?"Mode switch requested":"User stopped during startup/discovery");
-      if(capturePending()==0)diagnostics.tick(millis());
+      const uint32_t pending=capturePending(),checkedAt=millis();
+      if(timeoutTiming.tracking)timeoutTiming.observeQueue(checkedAt,pending,true);
+      if(!pending)diagnostics.tick(checkedAt);
       if(transactionEnded){
         transactionEnded=false;
         if(txPending()){
@@ -1249,6 +1282,7 @@ void loop(){
       if(running&&uint32_t(now-summaryAt)>=1000){summaryAt=now;summary();}
     }
   }
+  if(timeoutTiming.timedOut && roundDelay.paused())timeoutTiming.roundWait=true;
   if(closing&&capturePending()==0&&!finalSummary){
     finalSummary=true;summary();note("CAPTURE_DRAINED","All queued frames processed; final SD flush follows");
   }

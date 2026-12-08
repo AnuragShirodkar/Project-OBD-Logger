@@ -1,4 +1,5 @@
 #include "../TeensyOBDSDLogger/DiagnosticCore.h"
+#include "../TeensyOBDSDLogger/TimeoutTiming.h"
 #include <assert.h>
 #include <vector>
 #include <string>
@@ -18,6 +19,25 @@ obd::Frame frame(uint32_t id,std::initializer_list<uint8_t> p,bool ext=false){
   for(auto b:p) { f.data[i++]=b; } return f;
 }
 int main(){
+  {
+    automatic::TimeoutTiming t;
+    const uint8_t request[]={9,0x17};
+    const uint32_t start=0xfffffff0u;
+    t.begin(start,70,request,2);
+    t.observeWrite(start+3,start+12);
+    t.observeWrite(start+65,start+77);
+    t.observeQueue(start+68,100,true);
+    t.observeQueue(start+77,12,true);
+    assert(t.writeMs==7 && t.queuedPeak==12 && t.blockedChecks==1);
+    t.handled=start+80;t.timedOut=true;
+    t.observeQueue(start+82,14,true);
+    assert(t.blockedChecks==1 && t.queuedPeak==14 && t.lateMs(t.handled)==10);
+    assert(t.report(start+90) && t.request[1]==0x17);
+    t.begin(100,70,request,2);
+    assert(!t.report(200) && t.writeMs==0 && t.queuedPeak==0);
+    t.timedOut=true;
+    assert(!t.report(171) && t.report(172));
+  }
   // Replay queued frames using capture time. Start near timer wrap and defer tick.
   for (uint32_t gap : {999u, 1000u, 1500u}) {
     Fake sink;
