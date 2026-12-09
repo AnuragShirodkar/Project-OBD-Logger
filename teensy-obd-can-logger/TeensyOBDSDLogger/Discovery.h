@@ -17,7 +17,7 @@ private:
     return false;
   }
   bool missingExpected()const{
-    if(range==0)return true; // Repeat base discovery once to catch a missed ECU.
+    if(range==0)return false; // One full collection window per service.
     for(size_t i=0;i<count;++i){const auto &e=ecus[i];
       if((e.known[modeIndex]&(1u<<(range-1)))&&(e.maps[modeIndex][range-1]&1u)&&!(e.known[modeIndex]&(1u<<range)))return true;
     }
@@ -84,7 +84,7 @@ public:
   size_t expected(const uint8_t *p,size_t n,uint32_t *ids,bool includeUncertain=false)const {
     if(overflow||!count||!p||!n)return 0;
     if(active){
-      // Each service's two base-map attempts retain full collection windows:
+      // Each service's base-map request retains its full collection window:
       // a service may expose responders absent from other services.
       if(!range||n!=(modeAt(modeIndex)==2?3u:2u)||p[0]!=modeAt(modeIndex)||
          p[1]!=range*32||(n==3&&p[2]!=0))return 0;

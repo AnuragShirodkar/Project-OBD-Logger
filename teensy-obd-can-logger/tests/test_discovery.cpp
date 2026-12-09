@@ -4,7 +4,7 @@
 using automatic::Discovery;
 int main(){
   Discovery silent;silent.begin();unsigned silentCount=0;
-  while(silent.busy()){silent.finishTransaction();++silentCount;}assert(silentCount==8&&silent.count==0);
+  while(silent.busy()){silent.finishTransaction();++silentCount;}assert(silentCount==4&&silent.count==0);
   Discovery negative;negative.begin();assert(negative.observe(0x7e8));assert(negative.support(0,1,12)==Discovery::Unknown);
   Discovery d;d.begin();uint8_t request[3];assert(d.request(request)==2&&request[0]==1&&request[1]==0);
   uint8_t a[]={0x41,0,0x80,0x10,0,1}; // PID 01, 0C and next-range support.
@@ -13,7 +13,7 @@ int main(){
   assert(d.support(0,1,1)==Discovery::Supported&&d.support(0,1,12)==Discovery::Supported);
   assert(d.support(0,1,2)==Discovery::Unsupported&&d.support(0,1,0x20)==Discovery::Supported);
   assert(d.support(0,1,0x21)==Discovery::Unknown&&d.support(1,1,0x21)==Discovery::Unsupported);
-  d.finishTransaction();assert(d.attemptNumber()==2);d.finishTransaction();d.request(request);assert(request[1]==0x20);
+  d.finishTransaction();assert(d.attemptNumber()==1);d.request(request);assert(request[1]==0x20);
   uint32_t mapExpected[8];
   assert(d.expected(request,2,mapExpected,true)==1&&mapExpected[0]==0x7e8);
   uint8_t wrong[]={0x41,0,0,0,0,0};assert(!d.receive(0x7e8,wrong,sizeof wrong));
@@ -45,8 +45,6 @@ int main(){
   uint8_t first[]={0x41,0,0,0x10,0,0}; // PID 0C.
   uint8_t second[]={0x41,0,0,0x08,0,0}; // PID 0D.
   assert(live.receive(0x7e8,first,sizeof first));
-  live.finishTransaction();
-  assert(live.busy()&&live.request(request)==2&&request[0]==1);
   assert(live.receive(0x7e9,second,sizeof second));
   live.finishTransaction();
   assert(!live.busy());

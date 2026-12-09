@@ -53,7 +53,7 @@ int main(){
   inventory.overflow=true;assert(inventory.expected(rpm,2,expected,true)==0);
   automatic::Job jobs[256];automatic::Schedule order;order.begin();
   for(unsigned i=0;i<768;++i)assert(order.select(jobs,256)==int(i%256));
-  // Discovery keeps two base collection windows, then uses advertised
+  // Discovery keeps one base collection window, then uses advertised
   // continuation-map responders rather than waiting 70 ms unconditionally.
   uint8_t mapRequest[3];uint32_t discovered[8];
   const uint8_t baseMap[]={0x41,0,0,0,0,1};
@@ -62,9 +62,7 @@ int main(){
     assert(scan.request(mapRequest)==2);
     assert(scan.expected(mapRequest,2,discovered,true)==0);
     for(unsigned i=0;i<responders;++i)assert(scan.receive(0x7e8+i,baseMap,sizeof baseMap));
-    scan.finishTransaction();assert(scan.attemptNumber()==2);
-    assert(scan.expected(mapRequest,2,discovered,true)==0);
-    // A reply alone cannot close the second base collection window early.
+    // A reply alone cannot close the base collection window early.
     assert(core.start(mapRequest,2,address,20000,nullptr,0));
     core.receive(frame(0x7e8,{6,0x41,0,0,0,0,1}),20006);
     core.tick(20006);assert(core.busy());core.tick(20070);assert(!core.busy());
