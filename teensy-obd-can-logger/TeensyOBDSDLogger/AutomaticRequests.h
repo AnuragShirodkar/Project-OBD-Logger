@@ -4,6 +4,7 @@
 namespace automatic {
 enum class AutoRequestResult { Ready, NoEvidence, ScanActive, CapacityExceeded };
 inline bool advertisedByAny(const Discovery &discovery,uint8_t mode,uint8_t identifier){
+  if(mode==2&&identifier!=2&&discovery.allSnapshotsEmpty())return false;
   for(size_t i=0;i<discovery.count;++i)
     if(discovery.support(i,mode,identifier,0)==Discovery::Supported)return true;
   return false;

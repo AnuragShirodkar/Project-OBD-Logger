@@ -4,6 +4,9 @@
 #include <cstdio>
 using namespace automatic;
 static void reply(Discovery &d,uint32_t ecu,const uint8_t *request,uint32_t bits){
+  if(request[0]==2&&request[1]==2){
+    const uint8_t saved[]={0x42,2,0,1,0x33};assert(d.receive(ecu,saved,sizeof saved));return;
+  }
   uint8_t p[7]={};p[0]=request[0]+0x40;p[1]=request[1];
   const unsigned offset=request[0]==2?3:2;
   for(unsigned i=0;i<4;++i)p[offset+i]=uint8_t(bits>>(24-i*8));

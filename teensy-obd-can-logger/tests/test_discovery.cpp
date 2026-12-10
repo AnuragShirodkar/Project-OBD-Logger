@@ -4,7 +4,7 @@
 using automatic::Discovery;
 int main(){
   Discovery silent;silent.begin();unsigned silentCount=0;
-  while(silent.busy()){silent.finishTransaction();++silentCount;}assert(silentCount==4&&silent.count==0);
+  while(silent.busy()){silent.finishTransaction();++silentCount;}assert(silentCount==5&&silent.count==0);
   Discovery negative;negative.begin();assert(negative.observe(0x7e8));assert(negative.support(0,1,12)==Discovery::Unknown);
   Discovery d;d.begin();uint8_t request[3];assert(d.request(request)==2&&request[0]==1&&request[1]==0);
   uint8_t a[]={0x41,0,0x80,0x10,0,1}; // PID 01, 0C and next-range support.
@@ -34,11 +34,32 @@ int main(){
   // All ranges terminate without wrapping past E0; verify PID FF bit mapping.
   d.begin();steps=0;while(d.busy()){
     size_t n=d.request(request);uint8_t response[7]={};response[0]=request[0]+0x40;response[1]=request[1];
+    if(d.probingSnapshot()){d.finishTransaction();continue;}
     unsigned offset=n==3?3:2;response[offset+3]=request[1]==0xE0?2:3;
     if(request[1]==0xE0){response[offset+3]=3;assert(!d.receive(0x7e8,response,offset+4));response[offset+3]=2;}
     assert(d.receive(0x7e8,response,offset+4));d.finishTransaction();assert(++steps<=64);
   }
   assert(d.support(0,1,0xff)==Discovery::Supported);
+  // A missing or malformed response cannot establish absence of frame 00.
+  for(unsigned scenario=0;scenario<4;++scenario){
+    Discovery scan;scan.begin();scan.finishTransaction(); // Mode 01 -> Mode 02 base.
+    const uint8_t base[]={0x42,0,0,0x40,0x10,0,1};
+    assert(scan.receive(0x7e8,base,sizeof base)&&scan.receive(0x7e9,base,sizeof base));
+    scan.finishTransaction();
+    assert(scan.request(request)==3&&request[0]==2&&request[1]==2&&request[2]==0);
+    const uint8_t empty[]={0x42,2,0,0,0},saved[]={0x42,2,0,1,0x33};
+    assert(scan.receive(0x7e8,empty,5));
+    if(scenario==0||scenario==3)assert(scan.receive(0x7e9,empty,5));
+    if(scenario==1)assert(scan.receive(0x7e9,saved,5));
+    if(scenario==2)assert(!scan.receive(0x7e9,empty,4));
+    if(scenario==3)scan.overflow=true;
+    scan.finishTransaction();scan.request(request);
+    assert(request[0]==(scenario==0?6:2)); // Only unanimous absence skips later Mode 02 ranges.
+    while(scan.busy())scan.finishTransaction();
+    assert(scan.skipEmptySnapshot(freezeRequest,3)==(scenario==0));
+    const uint8_t frame1[]={2,12,1},probe[]={2,2,0};
+    assert(!scan.skipEmptySnapshot(frame1,3)&&!scan.skipEmptySnapshot(probe,3));
+  }
   // Fallback stops after Mode 01 and retains support from either ECU.
   Discovery live;
   live.begin(true);

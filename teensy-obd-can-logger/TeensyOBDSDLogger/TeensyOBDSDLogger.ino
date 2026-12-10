@@ -477,7 +477,9 @@ public:
     if(!strcmp(kind,"POSITIVE")){
       obd::traceReadiness(exchangeWrite,id,p,n);
       if(discovery.busy()){
-        if(discovery.receive(id,p,n))recordAt(millis(),"DISCOVERY_MAP",id,"Validated support bitmap stored");
+        if(discovery.probingSnapshot()){
+          if(discovery.receive(id,p,n))recordAt(millis(),"FREEZE_FRAME_00",id,(p[3]||p[4])?"Saved":"No stored frame");
+        }else if(discovery.receive(id,p,n))recordAt(millis(),"DISCOVERY_MAP",id,"Validated support bitmap stored");
         else recordAt(millis(),"DISCOVERY_INVALID",id,"Support bitmap not stored; malformed or ECU capacity exceeded");
       }
     }
@@ -1208,11 +1210,12 @@ void loop(){
             size_t enabledCount=0;
             for(size_t j=0;j<config.count;++j){
               auto &job=config.jobs[j];auto support=discovery.requestSupport(job.bytes,job.length);
-              job.enabled=support!=automatic::Discovery::Unsupported;
+              const bool emptySnapshot=discovery.skipEmptySnapshot(job.bytes,job.length);
+              job.enabled=!emptySnapshot&&support!=automatic::Discovery::Unsupported;
               if(job.enabled)++enabledCount;
               snprintf(b,sizeof b,"job=%u mode=%02X identifier=%02X frame=%02X action=%s reason=%s",
                 unsigned(j+1),job.bytes[0],job.length>1?job.bytes[1]:0,job.length>2?job.bytes[2]:0,
-                job.enabled?"KEEP":"SKIP",config.automaticRequests?"AUTO_CONFIRMED_MAP":support==automatic::Discovery::Unsupported?"ALL_DISCOVERED_ECUS_UNSUPPORTED":automatic::Discovery::name(support));
+                job.enabled?"KEEP":"SKIP",emptySnapshot?"NO_STORED_FRAME_00":config.automaticRequests?"AUTO_CONFIRMED_MAP":support==automatic::Discovery::Unsupported?"ALL_DISCOVERED_ECUS_UNSUPPORTED":automatic::Discovery::name(support));
               note("PID_FILTER",b);
             }
             snprintf(b,sizeof b,"%s=%u enabled=%u skipped=%u; %s",
