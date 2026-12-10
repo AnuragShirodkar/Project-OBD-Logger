@@ -82,5 +82,24 @@ int main(){
   assert(config.address.extended&&config.address.tx==0x18DB33F1&&config.count==0);
   full.ecus[0].id=0x18DAF110;
   assert(buildAutomaticRequests(full,config.jobs,MAX_AUTO_REQUESTS,config.count)==AutoRequestResult::Ready&&config.count==992);
+  Discovery watch;watch.begin();watch.finishTransaction();
+  const uint8_t base[]={0x42,0,0,0x40,0x10,0,1},empty[]={0x42,2,0,0,0},saved[]={0x42,2,0,1,0x33};
+  assert(watch.receive(0x7e8,base,sizeof base));watch.finishTransaction();
+  assert(watch.receive(0x7e8,empty,5));
+  while(watch.busy())watch.finishTransaction();
+  assert(watch.allSnapshotsEmpty());
+  assert(!watch.recordSnapshot(0x7e8,saved,4)&&watch.allSnapshotsEmpty());
+  assert(watch.recordSnapshot(0x7e9,saved,5)&&!watch.allSnapshotsEmpty());
+  watch.refreshSnapshotMaps();watch.request(request);assert(request[0]==2&&request[1]==0);
+  assert(watch.receive(0x7e9,base,sizeof base));watch.finishTransaction();
+  watch.request(request);assert(request[1]==0x20);
+  reply(watch,0x7e9,request,0x80000000);watch.finishTransaction();watch.finishTransaction();
+  assert(!watch.busy());
+  config.count=1;config.jobs[0]=Job();auto &rpm=config.jobs[0];rpm.length=3;rpm.bytes[0]=2;rpm.bytes[1]=12;
+  rpm.enabled=false;rpm.sent=9;config.automaticRequests=false;
+  enableSnapshotJobs(watch,config);assert(config.count==1&&rpm.enabled&&rpm.sent==9);
+  config.automaticRequests=true;enableSnapshotJobs(watch,config);
+  assert(config.count==3&&rpm.sent==9&&config.jobs[2].bytes[1]==0x21);
+  enableSnapshotJobs(watch,config);assert(config.count==3);
   puts("PASS: empty/missing config selection, four-service positive-map union, no guessed jobs, deduplication, frame 00, 992-entry full capacity and no partial generation");
 }

@@ -47,6 +47,8 @@ const char *stopDisplay="Stopped";
 const char *lastStopReason="none";
 automatic::Discovery discovery;
 bool discoveryStarted=false;
+bool watchSnapshot=false,snapshotProbe=false,snapshotFound=false;
+uint32_t lastSnapshotCheck=0;
 bool automaticScanWaiting=false;
 uint32_t nextAutomaticScan=0;
 uint8_t traceRequestBytes[7]={};size_t traceRequestLength=0;
@@ -475,6 +477,10 @@ public:
       if(!discovery.observe(id))recordAt(millis(),"DISCOVERY_OVERFLOW",id,"ECU inventory capacity exceeded");
     if(n==3 && p[0]==0x7F){recordAt(millis(),"NRC",id,nrcName(p[2]));obdStatus(nrcName(p[2]),id);}
     if(!strcmp(kind,"POSITIVE")){
+      if(snapshotProbe&&n==5&&p[0]==0x42&&p[1]==2&&p[2]==0){
+        discovery.recordSnapshot(id,p,n);
+        if(p[3]||p[4])snapshotFound=true;
+      }
       obd::traceReadiness(exchangeWrite,id,p,n);
       if(discovery.busy()){
         if(discovery.probingSnapshot()){
@@ -492,6 +498,7 @@ void beginCommunicationRecovery(const char *reason){
   if(closing||finished||communicationRecovery.active())return;
   markCommunicationLost(reason);
   roundDelay.reset();scheduledRequest=scheduledLast=false;
+  snapshotProbe=snapshotFound=false;
   diagnostics.cancel();transactionEnded=false;
   if(mode4Requested){mode4Requested=false;mode4Feedback.finish(millis());note("MODE04_CANCELLED","Communication lost; require a new user hold after recovery");}
   noInterrupts();captureEnabled=false;
@@ -519,7 +526,7 @@ void pollCommunicationRecovery(){
 bool startRequest(const uint8_t *p,size_t n){
   if(canMode()||!configGood)return false;
   uint32_t now=millis();
-  uint32_t expected[8];size_t count=discovery.expected(p,n,expected,true);
+  uint32_t expected[8];size_t count=snapshotProbe?0:discovery.expected(p,n,expected,true);
   char detail[100];snprintf(detail,sizeof detail,"min_gap_ms=0 initial_timeout_ms=70 expected_ecus=%u early_completion=%u",unsigned(count),unsigned(count>0||addressing.rx!=0));
   note("REQUEST_TIMING",detail);
   memcpy(traceRequestBytes,p,n);traceRequestLength=n;traceRequestAt=now;traceExchangeShown=false;
@@ -718,6 +725,7 @@ void resetRunState(){
   exitConfirmation.dismiss();menuAfterClose=false;
   communicationLost=rediscoveryRequested=canQuiet=false;nextConnectionProbe=communicationGaps=0;
   communicationRecovery=automatic::CommunicationRecovery();
+  watchSnapshot=snapshotProbe=snapshotFound=false;
   roundDelay.reset();scheduledRequest=scheduledLast=false;completedRounds=0;
   mode4Requested=false;mode4Feedback=automatic::Mode4Feedback();
   discovery=automatic::Discovery();schedule=automatic::Schedule();
@@ -1145,7 +1153,18 @@ void loop(){
           // Freeze acknowledgement + complete queue drain/flush still gate ready.
           beginCommunicationRecovery("Transmission unconfirmed");
           note("TX_UNCONFIRMED","Rearming controller; keep current mode/log; not a successful ECU exchange");
-        }else if(discovery.busy()&&!closing)discovery.finishTransaction();
+        }else if(snapshotProbe){
+          snapshotProbe=false;
+          if(snapshotFound&&!closing){
+            watchSnapshot=false;discovery.refreshSnapshotMaps();
+            note("FREEZE_FRAME_FOUND","Stored frame 00 detected; refreshing Mode 02 support");
+          }
+          snapshotFound=false;
+        }else if(discovery.busy()&&!closing){
+          bool refresh=discovery.refreshingMaps();
+          discovery.finishTransaction();
+          if(refresh&&!discovery.busy())automatic::enableSnapshotJobs(discovery,config);
+        }
         else if(scheduledRequest&&!closing){
           if(scheduledLast){
             ++completedRounds;
@@ -1182,10 +1201,11 @@ void loop(){
         }else {
           char b[140];snprintf(b,sizeof b,"ECUs=%u overflow=%u; maps used for early completion and conservative PID filtering",unsigned(discovery.count),unsigned(discovery.overflow));note("DISCOVERY_DONE",b);
           if(!discovery.count)note("DISCOVERY_UNKNOWN","No valid support maps; absence is not proof of unsupported data");
+          watchSnapshot=discovery.allSnapshotsEmpty();
           bool automaticReady=true;
           if(config.automaticRequests){
             const auto result=automatic::buildAutomaticRequests(discovery,config.jobs,automatic::MAX_AUTO_REQUESTS,config.count);
-            automaticReady=result==automatic::AutoRequestResult::Ready;
+            automaticReady=result==automatic::AutoRequestResult::Ready||(watchSnapshot&&result==automatic::AutoRequestResult::NoEvidence);
             if(result==automatic::AutoRequestResult::CapacityExceeded||result==automatic::AutoRequestResult::ScanActive){
               loggingFault=true;note("AUTO_POLL_FAILED","Generated request list could not be built completely; no truncation permitted");
               stopRun("Automatic request generation failed");
@@ -1211,19 +1231,20 @@ void loop(){
             for(size_t j=0;j<config.count;++j){
               auto &job=config.jobs[j];auto support=discovery.requestSupport(job.bytes,job.length);
               const bool emptySnapshot=discovery.skipEmptySnapshot(job.bytes,job.length);
-              job.enabled=!emptySnapshot&&support!=automatic::Discovery::Unsupported;
+              const bool periodicCheck=watchSnapshot&&job.length==3&&job.bytes[0]==2&&job.bytes[1]==2&&job.bytes[2]==0;
+              job.enabled=!periodicCheck&&!emptySnapshot&&support!=automatic::Discovery::Unsupported;
               if(job.enabled)++enabledCount;
               snprintf(b,sizeof b,"job=%u mode=%02X identifier=%02X frame=%02X action=%s reason=%s",
                 unsigned(j+1),job.bytes[0],job.length>1?job.bytes[1]:0,job.length>2?job.bytes[2]:0,
-                job.enabled?"KEEP":"SKIP",emptySnapshot?"NO_STORED_FRAME_00":config.automaticRequests?"AUTO_CONFIRMED_MAP":support==automatic::Discovery::Unsupported?"ALL_DISCOVERED_ECUS_UNSUPPORTED":automatic::Discovery::name(support));
+                job.enabled?"KEEP":"SKIP",periodicCheck?"PERIODIC_FRAME_CHECK":emptySnapshot?"NO_STORED_FRAME_00":config.automaticRequests?"AUTO_CONFIRMED_MAP":support==automatic::Discovery::Unsupported?"ALL_DISCOVERED_ECUS_UNSUPPORTED":automatic::Discovery::name(support));
               note("PID_FILTER",b);
             }
             snprintf(b,sizeof b,"%s=%u enabled=%u skipped=%u; %s",
               config.automaticRequests?"generated":"configured",unsigned(config.count),unsigned(enabledCount),unsigned(config.count-enabledCount),
               config.automaticRequests?"positive bitmap evidence only":"unknown support retained");note("PID_FILTER_SUMMARY",b);
             obdStatus(discovery.count?"Discovery complete":"Discovery complete: no ECU detected");
-            if(!enabledCount){stopDisplay="No enabled requests";stopRun(stopDisplay);return;}
-            runStart=millis();lastContact=runStart;running=true;
+            if(!enabledCount&&!watchSnapshot){stopDisplay="No enabled requests";stopRun(stopDisplay);return;}
+            runStart=millis();lastSnapshotCheck=runStart;lastContact=runStart;running=true;
             schedule.begin();note("RUN_START","Sequential polling; one transaction at a time; no interval or extra request gap");
           }
         }
@@ -1250,6 +1271,9 @@ void loop(){
               const uint8_t probe[]={0x01,0x00};connectionProbe=true;probeNeeded=false;++transaction;
               if(!startRequest(probe,sizeof probe))beginCommunicationRecovery("Recovery probe TX failed");
             }
+          }else if(discovery.refreshingMaps()){
+            uint8_t request[3];size_t length=discovery.request(request);++transaction;
+            if(!startRequest(request,length))beginCommunicationRecovery("Freeze-frame support refresh TX failed");
           }else if(probeNeeded&&!roundDelay.paused()){
             const uint8_t probe[]={0x01,0x00};
             connectionProbe=true;probeNeeded=false;++transaction;
@@ -1268,6 +1292,10 @@ void loop(){
               if(mode4Feedback.active){mode4Feedback.finish(millis());note("MODE04_NOT_CONFIRMED","Transmission failed");}
               beginCommunicationRecovery("Manual Mode 04 transmission failed");
             }
+          }else if(watchSnapshot&&uint32_t(now-lastSnapshotCheck)>=30000u){
+            const uint8_t request[]={2,2,0};lastSnapshotCheck=now;snapshotProbe=true;++transaction;
+            note("FREEZE_FRAME_RECHECK","Checking for newly stored frame 00");
+            if(!startRequest(request,sizeof request))beginCommunicationRecovery("Freeze-frame recheck TX failed");
           }else if(!roundDelay.paused()){
             int index=schedule.select(config.jobs,config.count);
             if(index>=0){auto &j=config.jobs[index];++transaction;

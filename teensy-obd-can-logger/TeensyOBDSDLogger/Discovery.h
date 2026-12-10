@@ -12,7 +12,7 @@ public:
   Ecu ecus[8];size_t count=0;bool overflow=false;
 private:
   unsigned modeIndex=0,range=0,attempt=0;bool active=false,liveOnly=false;
-  bool checkingSnapshot=false;
+  bool checkingSnapshot=false, refreshingSnapshotMaps=false;
   static uint8_t modeAt(unsigned i){const uint8_t modes[]={1,2,6,9};return modes[i];}
   bool continuation()const{
     for(size_t i=0;i<count;++i)if((ecus[i].known[modeIndex]&(1u<<range))&&(ecus[i].maps[modeIndex][range]&1u))return true;
@@ -28,6 +28,14 @@ private:
 public:
   void begin(bool liveDataOnly=false){*this=Discovery();active=true;liveOnly=liveDataOnly;}
   bool busy()const{return active;}
+  void refreshSnapshotMaps(){
+    modeIndex=1;range=attempt=0;active=true;refreshingSnapshotMaps=true;
+    for(size_t i=0;i<count;++i){
+      ecus[i].known[1]=0;
+      for(auto &map:ecus[i].maps[1])map=0;
+    }
+  }
+  bool refreshingMaps()const{return refreshingSnapshotMaps;}
   bool probingSnapshot()const{return checkingSnapshot;}
   bool allSnapshotsEmpty()const{
     if(!count||overflow)return false;
@@ -44,18 +52,19 @@ public:
     if(count==8){overflow=true;return false;}
     ecus[count++].id=id;return true;
   }
+  bool recordSnapshot(uint32_t id,const uint8_t *p,size_t n){
+    if(!p||n!=5||p[0]!=0x42||p[1]!=2||p[2]!=0||!observe(id))return false;
+    for(size_t i=0;i<count;++i)if(ecus[i].id==id){
+      if(p[3]||p[4])ecus[i].snapshot=Snapshot::Saved;
+      else if(ecus[i].snapshot==Snapshot::Unknown)ecus[i].snapshot=Snapshot::Empty;
+      return true;
+    }
+    return false;
+  }
   // Only feed validated, fully assembled positive responses from the active exchange.
   bool receive(uint32_t id,const uint8_t *p,size_t n){
     if(!active||!p)return false;
-    if(checkingSnapshot){
-      if(n!=5||p[0]!=0x42||p[1]!=2||p[2]!=0||!observe(id))return false;
-      for(size_t i=0;i<count;++i)if(ecus[i].id==id){
-        if(p[3]||p[4])ecus[i].snapshot=Snapshot::Saved;
-        else if(ecus[i].snapshot==Snapshot::Unknown)ecus[i].snapshot=Snapshot::Empty;
-        return true;
-      }
-      return false;
-    }
+    if(checkingSnapshot)return recordSnapshot(id,p,n);
     unsigned offset=modeAt(modeIndex)==2?3:2;
     if(n!=offset+4||p[0]!=modeAt(modeIndex)+0x40||p[1]!=range*32||(offset==3&&p[2]!=0))return false;
     if(obd::invalidData(obd::validateData(p,n)))return false;
@@ -67,11 +76,12 @@ public:
   }
   void finishTransaction(){
     if(!active)return;
-    if(modeAt(modeIndex)==2 && range==0 && !checkingSnapshot){checkingSnapshot=true;return;}
+    if(modeAt(modeIndex)==2 && range==0 && !refreshingSnapshotMaps && !checkingSnapshot){checkingSnapshot=true;return;}
     checkingSnapshot=false;
     if(attempt==0&&missingExpected()){++attempt;return;}
     attempt=0;
     if(range<7&&continuation()&&!(modeAt(modeIndex)==2&&allSnapshotsEmpty())){++range;return;}
+    if(refreshingSnapshotMaps){active=refreshingSnapshotMaps=false;return;}
     range=0;if(++modeIndex==(liveOnly?1u:4u))active=false;
   }
   Support support(size_t ecu,uint8_t mode,uint8_t pid,uint8_t frame=0)const{
